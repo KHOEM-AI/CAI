@@ -9,6 +9,9 @@ export const PROJECTS = [
   { id: "KHOEM_AI",  role: "Language and code",                   km: "ភាសា និងកូដ" },
   { id: "KEI",       role: "Keyboard + protection system",        km: "ក្ដារចុច + ប្រព័ន្ធការពារ" },
   { id: "CAI",       role: "Photo object counting + photo location scan", km: "ស្គេនរូបថតរាប់ចំនួន & ស្គែនរូបថតទីតាំង" },
+  { id: "CIDC",      role: "Code and language data core",         km: "ទិន្នន័យកណ្តាលនៃកូដ និងភាសា" },
+  { id: "MI-K-VISION-3D", role: "3D studio",                      km: "ស្ទូឌីយោ 3D" },
+  { id: "VTH",       role: "Portfolio (certificates)",            km: "VTH Portfolio (វិញ្ញាបនបត្រ)" },
 ];
 
 // KEI home-screen layout taken from the UI mockup
