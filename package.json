@@ -1,0 +1,9 @@
+{
+  "name": "cai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CAI: scan photos, count objects and record GPS location",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
