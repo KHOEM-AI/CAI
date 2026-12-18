@@ -1,6 +1,7 @@
 // CAI share server · Google sign-in (no passwords) · 2-person location sharing · own-device tracking
 // run: node share-server.mjs [port]   (default 127.0.0.1:5181; CAI_SHARE_HOST=0.0.0.0 to open it up)
 // it also serves cai-scan.html at "/" so one public (tunnel) address gives the page AND the API
+import * as geo from "./geo.mjs";
 import http from "node:http";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -223,6 +224,17 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     if (me.deviceId && route !== "POST /device/report") throw err(403, "forbidden");
 
     if (route === "GET /me") return send(res, 200, { email: me.email, name: me.name });
+    if (route === "GET /geocode" || route === "GET /resolve" || route === "GET /myip") {
+      const q = new URL(req.url, "http://x").searchParams;
+      try {
+        if (route === "GET /geocode") return send(res, 200, await geo.forward(q.get("q")));
+        if (route === "GET /resolve") return send(res, 200, await geo.resolveShort(q.get("u")));
+        const own = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+        return send(res, 200, await geo.ipCity(own));
+      } catch (e) {
+        return send(res, 502, { error: "lookup failed" });
+      }
+    }
     if (route === "POST /auth/logout") { delete db.sessions[me.key]; save(); return send(res, 200, { ok: true }); }
 
     // ---- own devices (one account) ----

@@ -411,4 +411,60 @@ setInterval(()=>{if(tok&&me)refresh()},30000);
 if(tok)call('/me').then(j=>{me=j;paint();refresh()}).catch(()=>{});
 const VIEWS=['cam','r360','gps','share','hist','res','set'],fromHash=()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view)show(v)};
 addEventListener('hashchange',fromHash);fromHash();
-})();</script><!--/share-js--></body></html>
+})();</script><!--/share-js--><script>
+/*cai-geo*/
+(() => {
+  const box = document.createElement("div");
+  box.style.cssText = "margin:12px;padding:10px;border:1px solid #444;border-radius:12px";
+  const title = document.createElement("b");
+  title.textContent = "ស្វែងរកទីតាំង (អាសយដ្ឋាន / link)";
+  const row = document.createElement("div");
+  row.style.cssText = "display:flex;gap:6px;margin-top:6px";
+  const inp = document.createElement("input");
+  inp.style.cssText = "flex:1;min-width:0";
+  inp.placeholder = "ផ្សារធំ ភ្នំពេញ ឬ maps.app.goo.gl/...";
+  const go = document.createElement("button");
+  go.textContent = "ស្វែងរក";
+  const ipb = document.createElement("button");
+  ipb.textContent = "IP ខ្ញុំ";
+  const out = document.createElement("div");
+  out.style.cssText = "margin-top:8px;font-size:14px;word-break:break-word";
+  row.append(inp, go, ipb);
+  box.append(title, row, out);
+  document.body.appendChild(box);
+
+  const get = async (p) => (await fetch(p, { credentials: "same-origin" })).json();
+  const line = (lat, lon, name) => {
+    const d = document.createElement("div");
+    const a = document.createElement("a");
+    a.href = "https://www.openstreetmap.org/?mlat=" + +lat + "&mlon=" + +lon + "#map=17/" + +lat + "/" + +lon;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = (+lat).toFixed(6) + ", " + (+lon).toFixed(6);
+    d.append(a, name ? " — " + name : "");
+    out.appendChild(d);
+  };
+  const run = async (fn) => {
+    out.textContent = "...";
+    try {
+      const j = await fn();
+      out.textContent = "";
+      if (j.error) return void (out.textContent = "មិនបាន៖ " + j.error);
+      if (j.results) return j.results.length ? j.results.forEach((r) => line(r.lat, r.lon, r.name)) : void (out.textContent = "រកមិនឃើញ");
+      if (j.city !== undefined) return line(j.lat, j.lon, "ប្រហែល៖ " + [j.city, j.region, j.country].filter(Boolean).join(", "));
+      line(j.lat, j.lon, "");
+    } catch (e) {
+      out.textContent = "មានបញ្ហាបណ្ដាញ";
+    }
+  };
+  go.onclick = () => {
+    const v = inp.value.trim();
+    if (!v) return;
+    const c = v.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
+    if (c) { out.textContent = ""; return line(c[1], c[2], ""); }
+    run(() => get(/^https?:\/\//i.test(v) ? "/resolve?u=" + encodeURIComponent(v) : "/geocode?q=" + encodeURIComponent(v)));
+  };
+  ipb.onclick = () => run(() => get("/myip"));
+})();
+</script>
+</body></html>

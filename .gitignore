@@ -6,3 +6,4 @@ node_modules/
 client_secret*.json
 .cai-share.json
 __pycache__/
+*.bak
