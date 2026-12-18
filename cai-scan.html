@@ -434,6 +434,13 @@ const p={};for(const n of['camera','microphone','geolocation','notifications']){
 await call('/device/status',b)}catch(e){try{toast('monitor: '+(e.message||e))}catch(x){}}}
 setInterval(()=>{if(!document.hidden)monReport()},300000);
 setTimeout(async()=>{if(!tok)return;await monReport();try{await call('/activity',{type:'app_open'})}catch(e){}},4000);
+/*remember*/
+(()=>{const m=$('#sh-min'),u=$('#sh-mutual'),t=$('#sh-to');if(!m||!u)return;const K='cai:shareform';
+const load=()=>{const f=ls.get(K,null);if(!f)return;if(f.min!==undefined&&[...m.options].some(o=>o.value===String(f.min)))m.value=String(f.min);if(typeof f.mutual==='boolean')u.checked=f.mutual;if(t&&f.to&&!t.value)t.value=f.to};
+const save=()=>ls.set(K,{min:m.value,mutual:u.checked,to:t?t.value.trim().toLowerCase():''});
+load();m.addEventListener('change',save);u.addEventListener('change',save);if(t)t.addEventListener('change',save);
+const o=window.shareOpen;if(o)window.shareOpen=async(...a)=>{const r=await o(...a);load();return r};
+})();
 })();</script><!--/share-js--><script src="photo-origin.js"></script><script src="photo-locate.js"></script>
 <svg id="cai-icons" style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
