@@ -34,6 +34,7 @@ test("server writes its own audit events and a client cannot forge them", async 
 });
 test("failed sign-in is recorded with no email and nothing else", async () => {
   assert.equal((await call("/auth/google", { credential: "bad" })).s, 401);
+  app.flush();
   const d = JSON.parse(fs.readFileSync(dbFile, "utf8"));
   assert.equal(d.activity._anon.length, 1);
   assert.equal(d.activity._anon[0].type, "login_failed");

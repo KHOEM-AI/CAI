@@ -30,3 +30,18 @@ test("device state: login, known device, known state, private per account", asyn
   const d = (await call("/devices", undefined, A)).j.devices[0];
   assert.equal(d.state, "closed"); assert.ok(Date.now() - d.stateT < 5000);
 });
+
+test("open time starts when the app becomes visible and is not reset by repeats", async () => {
+  const A = await login("nina");
+  await call("/device", { id: "phone-09", name: "P", kind: "phone" }, A);
+  await call("/device/state", { id: "phone-09", state: "open" }, A);
+  const t1 = (await call("/devices", undefined, A)).j.devices[0].openT;
+  assert.ok(t1);
+  await new Promise((r) => setTimeout(r, 20));
+  await call("/device/state", { id: "phone-09", state: "open" }, A);
+  assert.equal((await call("/devices", undefined, A)).j.devices[0].openT, t1);
+  await call("/device/state", { id: "phone-09", state: "hidden" }, A);
+  await new Promise((r) => setTimeout(r, 20));
+  await call("/device/state", { id: "phone-09", state: "open" }, A);
+  assert.ok((await call("/devices", undefined, A)).j.devices[0].openT > t1);
+});

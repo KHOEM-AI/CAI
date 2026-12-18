@@ -312,7 +312,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       const b = await body(req), d = (db.devices[me.email] || {})[String(b.id)];
       if (!d) throw err(404, "not_found");
       if (!["open", "hidden", "closed"].includes(b.state)) throw err(400, "bad_body");
-      d.state = b.state; d.stateT = Date.now();
+      if (b.state === "open" && (d.state !== "open" || !d.openT)) d.openT = Date.now(); d.state = b.state; d.stateT = Date.now();
       save();
       return send(res, 200, { ok: true });
     }

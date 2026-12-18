@@ -351,7 +351,7 @@ const mob=/Mobi|Android|iPhone/.test(navigator.userAgent);
 let track=!!ls.get('cai:track',false),awake=!!ls.get('cai:awake',false),devName=ls.get('cai:devname','')||(mob?'Phone':'Computer');
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const msg=t=>{$('#sh-msg').textContent=t},hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-const seen=l=>hm(l.t)+(l.acc?' ±'+l.acc+'m':'')+(l.state==='closed'?' <span class="warn">បិទ '+hm(l.stateT)+'</span>':Date.now()-l.t>3e5?' <span class="warn">ចាស់ · ទំនងបិទ</span>':'');
+const seen=l=>hm(l.t)+' ('+(m=>m<1?'ឥឡូវ':m<60?m+' នាទីមុន':Math.round(m/60)+' ម៉ោងមុន')(Math.floor((Date.now()-l.t)/6e4))+')'+(l.acc?' ±'+l.acc+' ម៉ែត្រ':'')+(l.state==='open'&&l.openT&&l.status&&Date.now()-l.status.t<42e4?' · បើក '+Math.max(1,Math.round((Date.now()-l.openT)/6e4))+' នាទី':'')+(l.state==='closed'?' <span class="warn">បិទ '+hm(l.stateT)+'</span>':Date.now()-l.t>3e5?' <span class="warn">ចាស់ · ទំនងបិទ</span>':'');
 const emb=g=>`<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${g.lon-.004},${g.lat-.003},${g.lon+.004},${g.lat+.003}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`;
 const lk=g=>`<a href="${mapUrl(g)}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg></a> <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}" target="_blank" rel="noopener"><svg><use href="#i-nav"/></svg></a> <a href="#" data-shareloc="${g.lat},${g.lon}"><svg><use href="#i-share"/></svg></a>`;
 async function shareLoc(g){const url=mapUrl(g),text='ទីតាំង: '+g.lat+', '+g.lon;
