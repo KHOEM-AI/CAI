@@ -173,10 +173,78 @@ function totals(){const t={};if(!ses)return t;const ks=new Set();ses.shots.forEa
  ks.forEach(k=>{const a=ses.shots.map(s=>cn(s)[k]||0),b=a.length?(cfg.agg==='max'?Math.max(...a):a.reduce((x,y)=>x+y,0)):0,v=b+(ses.adj[k]||0);if(v>0)t[k]=v});return t}
 const sgps=()=>ses&&(ses.shots.find(s=>s.gps)||{}).gps||null,anyg=()=>sgps()||(ses&&ses.gps)||window.__me||null;
 const mapUrl=g=>`https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=18/${g.lat}/${g.lon}`;
+/*CA-START*/
+// រាប់វត្ថុអ្វីក៏បាន: user draws a box on ONE example; we find look-alikes by normalised cross-correlation (offline, no model, any object/material).
+function caGray(d,w,h){const g=new Float32Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];return g}
+function caSample(g,W,H,x,y){x=Math.min(W-1,Math.max(0,x));y=Math.min(H-1,Math.max(0,y));const x0=x|0,y0=y|0,x1=Math.min(W-1,x0+1),y1=Math.min(H-1,y0+1),fx=x-x0,fy=y-y0,a=g[y0*W+x0],b=g[y0*W+x1],c=g[y1*W+x0],d=g[y1*W+x1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
+function caShrink(g,W,H,nw,nh){const o=new Float32Array(nw*nh);for(let y=0;y<nh;y++){const y0=Math.floor(y*H/nh),y1=Math.max(y0+1,Math.floor((y+1)*H/nh));for(let x=0;x<nw;x++){const x0=Math.floor(x*W/nw),x1=Math.max(x0+1,Math.floor((x+1)*W/nw));let s=0,n=0;for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){s+=g[j*W+i];n++}o[y*nw+x]=s/n}}return o}
+function caScan(g0,W0,H0,box,o){o=o||{};const scales=o.scales||[.8,1,1.25],MIN=o.min==null?.45:o.min;
+ let f=Math.min(1,Math.sqrt((o.area||380)/(box.w*box.h)),(o.maxSide||640)/Math.max(W0,H0));
+ const W=Math.max(8,Math.round(W0*f)),H=Math.max(8,Math.round(H0*f)),g=f<1?caShrink(g0,W0,H0,W,H):g0,rx=W/W0,ry=H/H0;
+ const bx=box.x*rx,by=box.y*ry,bw=box.w*rx,bh=box.h*ry,tw0=Math.round(bw),th0=Math.round(bh);
+ if(Math.min(tw0,th0)<5)return{error:'small'};
+ const S=new Float64Array((W+1)*(H+1)),Q=new Float64Array((W+1)*(H+1));
+ for(let y=0;y<H;y++){let rs=0,rq=0;for(let x=0;x<W;x++){const v=g[y*W+x];rs+=v;rq+=v*v;S[(y+1)*(W+1)+x+1]=S[y*(W+1)+x+1]+rs;Q[(y+1)*(W+1)+x+1]=Q[y*(W+1)+x+1]+rq}}
+ const rect=(A,x,y,w,h)=>A[(y+h)*(W+1)+x+w]-A[y*(W+1)+x+w]-A[(y+h)*(W+1)+x]+A[y*(W+1)+x];
+ const st=Math.max(1,Math.round(Math.min(tw0,th0)/8)),cands=[];
+ for(const sc of scales){const tw=Math.max(4,Math.round(tw0*sc)),th=Math.max(4,Math.round(th0*sc));if(tw>=W||th>=H)continue;
+  const N=tw*th,T=new Float32Array(N);let m=0;
+  for(let j=0;j<th;j++)for(let i=0;i<tw;i++){const v=caSample(g,W,H,bx+(i+.5)*bw/tw-.5,by+(j+.5)*bh/th-.5);T[j*tw+i]=v;m+=v}
+  m/=N;let nn=0;for(let i=0;i<N;i++){T[i]-=m;nn+=T[i]*T[i]}
+  if(Math.sqrt(nn/N)<2)return{error:'flat'};
+  const ts=Math.sqrt(nn/N);nn=Math.sqrt(nn);for(let i=0;i<N;i++)T[i]/=nn;
+  const gw=Math.floor((W-tw)/st)+1,gh=Math.floor((H-th)/st)+1,map=new Float32Array(gw*gh);
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const x=gx*st,y=gy*st,sI=rect(S,x,y,tw,th),vt=rect(Q,x,y,tw,th)-sI*sI/N;if(vt<N*4)continue;
+   let dot=0;for(let j=0;j<th;j++){const b=(y+j)*W+x,tb=j*tw;for(let i=0;i<tw;i++)dot+=g[b+i]*T[tb+i]}const ex=Math.abs(Math.log(Math.sqrt(vt/N)/ts))-.2;map[gy*gw+gx]=dot/Math.sqrt(vt)*(ex>0?Math.exp(-ex*ex/.125):1)}
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const v=map[gy*gw+gx];if(v<MIN)continue;let ok=true;
+   for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++){const X=gx+dx,Y=gy+dy;if((dx||dy)&&X>=0&&Y>=0&&X<gw&&Y<gh&&map[Y*gw+X]>v){ok=false;break}}
+   if(ok)cands.push({cx:(gx*st+tw/2)/rx,cy:(gy*st+th/2)/ry,w:tw/rx,h:th/ry,s:v})}}
+ return{cands}}
+function caPick(cands,thr){const a=[];cands.filter(c=>c.s>=thr).sort((p,q)=>q.s-p.s).forEach(c=>{if(!a.some(k=>{const w=Math.min(c.w,k.w),h=Math.min(c.h,k.h);return Math.abs(c.cx-k.cx)<.55*w&&Math.abs(c.cy-k.cy)<.55*h}))a.push(c)});return a}
+/*CA-END*/
+let ca=null;
+function caOpen(){if(!ses||!ses.shots.length)return;const im=ses.shots[ses.shots.length-1].im,sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*sc),H=Math.round(im.naturalHeight*sc);
+ const el=document.createElement('div');el.id='ca';el.style.cssText='position:fixed;inset:0;z-index:20;overflow:auto;padding:12px;background:var(--bg)';
+ el.innerHTML=`<div class="card" style="margin-top:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🎯 រាប់វត្ថុអ្វីក៏បាន</h3><button id="ca-x" aria-label="Close">✕</button></div>
+ <div class="mu" id="ca-h" style="margin-top:6px">១) អូសគូសប្រអប់ជុំវិញវត្ថុ <b>១</b> ដែលចង់រាប់ (ឧ. សរសៃដែក ១) → app រកវត្ថុដូចគ្នាទាំងអស់ · ២) ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម</div>
+ <canvas id="ca-c" style="width:100%;touch-action:none;border-radius:12px;margin-top:8px;display:block"></canvas>
+ <div class="row" style="margin-top:8px">ភាពស្រដៀង <input id="ca-th" type="range" min="40" max="95" step="1" value="70" style="flex:1"><b id="ca-thv">70%</b></div>
+ <div class="mu">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
+ <div class="row" style="margin-top:8px"><b id="ca-n" style="font-size:30px;min-width:56px;text-align:center">0</b><input id="ca-l" type="text" maxlength="60" placeholder="ឈ្មោះវត្ថុ (ឧ. សរសៃដែក)" style="flex:1;min-width:120px"></div>
+ <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs">សម្អាត</button></div>
+ <div class="mu" style="margin-top:6px">ស្វែងរកតាមរូបរាង/ពណ៌ ដូច្នេះដំណើរការលើវត្ថុអ្វីក៏បាន ដោយគ្មានម៉ូដែល · វត្ថុដែលវិលខុសគ្នាខ្លាំង ឬមានស្រមោលខ្លាំង អាចខ្វះ → ចុចបន្ថែមដោយដៃ ។ ត្រូវតែពិនិត្យលទ្ធផលជាមួយភ្នែក ។</div></div>`;
+ document.body.appendChild(el);const cv=el.querySelector('#ca-c');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
+ ca={el,cv,cx,W,H,base:cx.getImageData(0,0,W,H),box:null,cands:null,thr:70,add:[],rm:[],drag:null,gray:null};
+ const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
+ cv.onpointerdown=e=>{const p=pt(e);ca.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,cx:e.clientX,cy:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+ cv.onpointermove=e=>{if(!ca||!ca.drag)return;const p=pt(e);ca.drag.x1=p.x;ca.drag.y1=p.y;caDraw()};
+ cv.onpointerup=e=>{if(!ca||!ca.drag)return;const d=ca.drag;ca.drag=null;const moved=Math.hypot(e.clientX-d.cx,e.clientY-d.cy)>8,x=Math.max(0,Math.min(d.x0,d.x1)),y=Math.max(0,Math.min(d.y0,d.y1)),w=Math.min(W,Math.max(d.x0,d.x1))-x,h=Math.min(H,Math.max(d.y0,d.y1))-y;
+  if(moved&&w>=6&&h>=6)caRun({x,y,w,h});else caTap(d.x0,d.y0)};
+ cv.onpointercancel=()=>{if(ca)ca.drag=null;caDraw()};
+ $('#ca-th').oninput=e=>{ca.thr=+e.target.value;caUpd()};$('#ca-x').onclick=caClose;$('#ca-ok').onclick=caApply;
+ $('#ca-rs').onclick=()=>{ca.box=null;ca.cands=null;ca.add=[];ca.rm=[];$('#ca-h').textContent='គូសប្រអប់ជុំវិញវត្ថុ ១ ឡើងវិញ ឬចុចរាប់ដោយដៃ';caUpd()};
+ caUpd()}
+function caClose(){if(ca&&ca.el)ca.el.remove();ca=null}
+function caMarks(){if(!ca)return[];let m=ca.cands?caPick(ca.cands,ca.thr/100).map(p=>({x:p.cx,y:p.cy,w:p.w,h:p.h,src:'auto'})):[];
+ m=m.filter(p=>!ca.rm.some(q=>Math.abs(q.x-p.x)<p.w*.5&&Math.abs(q.y-p.y)<p.h*.5));
+ const dw=ca.box?ca.box.w:Math.max(12,ca.W/50),dh=ca.box?ca.box.h:dw;ca.add.forEach((a,i)=>m.push({x:a.x,y:a.y,w:dw,h:dh,src:'add',ai:i}));return m}
+function caTap(x,y){const m=caMarks();let hit=-1,bd=1e9;m.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(Math.abs(p.x-x)<=p.w/2&&Math.abs(p.y-y)<=p.h/2&&d<bd){bd=d;hit=i}});
+ if(hit<0)ca.add.push({x,y});else{const p=m[hit];if(p.src==='add')ca.add.splice(p.ai,1);else ca.rm.push({x:p.x,y:p.y})}caUpd()}
+function caRun(box){ca.box=box;ca.add=[];ca.rm=[];ca.cands=null;$('#ca-h').textContent='កំពុងរាប់…';caDraw();
+ setTimeout(()=>{if(!ca)return;try{if(!ca.gray)ca.gray=caGray(ca.base.data,ca.W,ca.H);const r=caScan(ca.gray,ca.W,ca.H,box);
+  if(r.error){ca.box=null;$('#ca-h').textContent=r.error==='flat'?'ប្រអប់ដែលគូសរាបស្មើពេក (គ្មានលម្អិត) · គូសជុំវិញវត្ថុឱ្យឃើញគែម':'ប្រអប់តូចពេក · គូសធំជាងនេះ ឬថតរូបឱ្យជិតជាងនេះ'}
+  else{ca.cands=r.cands;$('#ca-h').textContent='រួច · ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម · រំកិល "ភាពស្រដៀង" ដើម្បីកែ'}}catch(e){ca.box=null;$('#ca-h').textContent='រាប់មិនបាន: '+e.message}caUpd()},30)}
+function caDraw(){if(!ca)return;const{cx,W,H}=ca,lw=Math.max(2,W/300);cx.putImageData(ca.base,0,0);cx.lineWidth=lw;
+ caMarks().forEach(p=>{cx.strokeStyle=p.src==='add'?'#ff9800':'#00e676';cx.beginPath();cx.ellipse(p.x,p.y,Math.max(3,p.w/2),Math.max(3,p.h/2),0,0,6.2832);cx.stroke()});
+ cx.setLineDash([8,5]);cx.strokeStyle='#ffeb3b';if(ca.box)cx.strokeRect(ca.box.x,ca.box.y,ca.box.w,ca.box.h);
+ if(ca.drag){const d=ca.drag;cx.strokeStyle='#fff';cx.strokeRect(Math.min(d.x0,d.x1),Math.min(d.y0,d.y1),Math.abs(d.x1-d.x0),Math.abs(d.y1-d.y0))}cx.setLineDash([])}
+function caUpd(){if(!ca)return;$('#ca-thv').textContent=ca.thr+'%';$('#ca-n').textContent=caMarks().length;caDraw()}
+function caApply(){if(!ca)return;const n=caMarks().length,label=($('#ca-l').value.trim().slice(0,60))||'វត្ថុ';if(!n)return toast('មិនទាន់មានអ្វីត្រូវរាប់');
+ ses.cac=ses.cac||{};ses.adj[label]=(ses.adj[label]||0)-(ses.cac[label]||0)+n;ses.cac[label]=n;caClose();renderOut();toast('បន្ថែម '+n+' × '+label)}
 function renderOut(){const o=$('#out');if(!ses||!ses.shots.length){o.innerHTML='';return}const t=totals(),ks=Object.keys(t),last=ses.shots[ses.shots.length-1],r=last.runs[last.cur],g=sgps();
  $('#cph').style.backgroundImage=`url(${last.th})`;
  const cf=k=>{const c=r.conf[k];return c?`<span class="mu"> ${Math.round(c.avg*100)}%${c.min<.6?' <span class="warn">⚠ min '+Math.round(c.min*100)+'%</span>':''}</span>`:''},W=[];
- if(!r.n)W.push('AI មិនឃើញវត្ថុក្នុងរូបនេះ · សាកស្កេនឡើងវិញ ឬបន្ថែមដោយដៃ');
+ if(!r.n)W.push('AI មិនឃើញវត្ថុក្នុងរូបនេះ (ម៉ូដែលស្គាល់តែ ~80 ប្រភេទ) · ប្រើ 🎯 រាប់អ្វីក៏បាន ឬសាកស្កេនឡើងវិញ ឬបន្ថែមដោយដៃ');
  if(last.q.dark)W.push('រូបងងឹតពេក (ប៉ាន់ស្មាន)');if(last.q.blur)W.push('រូបអាចព្រិល (ប៉ាន់ស្មាន)');
  if(Object.values(r.conf).some(c=>c.min<.6))W.push('មានវត្ថុដែល AI មិនសូវប្រាកដ (<60%) · សូមពិនិត្យ ឬស្កេនឡើងវិញ');
  if(r.dup)W.push(cfg.dd?'បានដក '+r.dup+' ប្រអប់ដែលប្រហែលស្ទួន':'មាន '+r.dup+' ប្រអប់ដែលប្រហែលស្ទួន');
@@ -188,12 +256,12 @@ function renderOut(){const o=$('#out');if(!ses||!ses.shots.length){o.innerHTML='
  ${last.runs.length>1?`<div class="row" style="margin-top:6px">${last.runs.map((x,i)=>`<button data-run="${i}" ${i===last.cur?'style="border-color:var(--g)"':''}>#${i+1} · ${x.n}</button>`).join('')}</div>`:''}
  <div class="row" style="margin-top:8px"><input id="nl" type="text" placeholder="បន្ថែមដោយដៃ (ឧ. ដើមឈើ)" style="flex:1"><button id="na">+</button></div>
  <div style="margin-top:8px">${g?`📍 ${g.lat}, ${g.lon} <span class="mu">(GPS ក្នុងរូប)</span> <a href="${mapUrl(g)}" target="_blank" rel="noopener">ផែនទី</a>`:'📍 មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}${ses.gps?`<br><span class="mu">ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${ses.gps.lat}, ${ses.gps.lon}</span>`:''}</div>
- <div class="row" style="margin-top:10px"><button class="big" id="sv" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">Save</b></button><button id="rsc">Rescan</button><button id="ai" ${cap.scan?'':'disabled title="KI មិនទាន់មាន /scan"'}>AI ជួយ${cap.scan?'':' (មិនទាន់មាន)'}</button><button id="e1">CSV</button><button id="e2">JSON</button></div>
+ <div class="row" style="margin-top:10px"><button class="big" id="sv" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">Save</b></button><button id="cab">🎯 រាប់អ្វីក៏បាន</button><button id="rsc">Rescan</button><button id="ai" ${cap.scan?'':'disabled title="KI មិនទាន់មាន /scan"'}>AI ជួយ${cap.scan?'':' (មិនទាន់មាន)'}</button><button id="e1">CSV</button><button id="e2">JSON</button></div>
  <div class="mu" style="margin-top:6px">Rescan៖ ប្តូរ Confidence ក្នុង Settings រួចស្កេនម្តងទៀត · លទ្ធផលចាស់នៅរក្សា</div></div>`;
  $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;ses.adj[b.dataset.k]=(ses.adj[b.dataset.k]||0)+Number(b.dataset.d);renderOut()};
  $$('[data-run]').forEach(b=>b.onclick=()=>{last.cur=+b.dataset.run;renderOut()});
  $('#na').onclick=()=>{const l=$('#nl').value.trim().slice(0,60);if(l){ses.adj[l]=(ses.adj[l]||0)+1;renderOut()}};
- $('#sv').onclick=save;$('#rsc').onclick=rescan;$('#ai').onclick=askAI;$('#e1').onclick=()=>exp('csv');$('#e2').onclick=()=>exp('json');renderGps()}
+ $('#cab').onclick=caOpen;$('#sv').onclick=save;$('#rsc').onclick=rescan;$('#ai').onclick=askAI;$('#e1').onclick=()=>exp('csv');$('#e2').onclick=()=>exp('json');renderGps()}
 async function save(){const t=totals(),g=cfg.sg?sgps():null,rec={id:ses.id,time:ses.time,mode:ses.mode,n:ses.shots.length,hasGps:!!sgps(),gps:g,counts:t,th:ses.shots[0].th};
  hist=hist.filter(h=>h.id!==rec.id);hist.push(rec);hist=hist.slice(-30);ls.set('cai:hist',hist);toast('រក្សាទុកក្នុងទូរស័ព្ទ ✔');
  if(!cap.scans)return say('រក្សាទុកក្នុងទូរស័ព្ទរួច (KI មិនទាន់មាន /scans)','ok');
