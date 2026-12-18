@@ -5,7 +5,7 @@ import urllib.request
 import http.server as h
 
 KI = "http://127.0.0.1:5001"
-ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan")}
+ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan"), ("POST", "/v1/location")}
 MAX_BODY = 8 * 1024 * 1024
 PUBLIC = {"/", "/index.html", "/cai-scan.html"}  # only the app page is served, never source files
 

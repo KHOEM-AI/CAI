@@ -60,3 +60,7 @@
 **Your controls:** stop sharing, delete links, clear history, clear scans, remove devices, block users. For whole-account export or deletion contact [email].
 
 **Limits:** no background tracking (the page must be open); the data file is not encrypted at rest; not for children; not for emergencies.
+
+
+## Device location sent to KI (optional)
+The GPS view has a button "Send device location to KI". Only when you press it, the app reads your device location (lat, lng, accuracy, time) and sends it to your own KI server (POST /v1/location) under a random device id stored in this browser. Nothing is sent automatically. Delete with DELETE /v1/location/<deviceId>.
