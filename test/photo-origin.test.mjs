@@ -44,3 +44,13 @@ test("helpers", () => {
   assert.equal(nameInfo("1000226844.jpg").type, "copy");
   assert.equal(placeText({}), "");
 });
+
+test("deviceInfo labels file facts vs name guesses", () => {
+  const P = globalThis.PhOrigin;
+  const rows = P.deviceInfo({ Make: "Samsung", Model: "SM-A546E", Software: "A546EXXU" }, P.nameInfo("IMG-20260101-WA0001.jpg"));
+  const by = (l) => rows.find((r) => r.label === l);
+  assert.equal(by("ម៉ាក").src, "file");
+  assert.equal(by("ម៉ូដែល").value, "SM-A546E");
+  assert.equal(by("កម្មវិធី (ទាយពីឈ្មោះ)").src, "guess");
+  assert.deepEqual(P.deviceInfo(null, P.nameInfo("x.jpg")), []);
+});

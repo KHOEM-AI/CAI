@@ -43,6 +43,23 @@
     return [...new Set(parts.map((s) => s.trim()))].join(", ");
   }
 
+  // Device / app facts. Each row says where it came from: "file" = written in the file, "guess" = from the file name.
+  function deviceInfo(m, ni) {
+    const rows = [];
+    const str = (v) => (typeof v === "string" || typeof v === "number") && String(v).trim() ? String(v).trim() : "";
+    const add = (label, v, src) => { if (v) rows.push({ label, value: v, src }); };
+    if (m) {
+      add("ម៉ាក", str(m.Make), "file");
+      add("ម៉ូដែល", str(m.Model), "file");
+      add("កែវថត", str(m.LensModel), "file");
+      add("Software", str(m.Software), "file");
+      add("កម្មវិធីបង្កើត", str(m.CreatorTool), "file");
+    }
+    if (ni && ni.app) add("កម្មវិធី (ទាយពីឈ្មោះ)", ni.app, "guess");
+    else if (ni && ni.type === "camera") add("ប្រភព (ទាយពីឈ្មោះ)", "កាមេរ៉ាទូរស័ព្ទ", "guess");
+    return rows;
+  }
+
   // m: exifr result (or null), f: {name,type,lastModified}, dim: {w,h}|null, scr: {w,h} device pixels
   function analyse(m, f, dim, scr) {
     const g = m && m.latitude != null && m.longitude != null ? { latitude: m.latitude, longitude: m.longitude } : null;
@@ -88,10 +105,11 @@
       tip += " ឈ្មោះជាលេខរត់ មិនមែនឈ្មោះកាមេរ៉ាដើមទេ។ ដើម្បីរក្សា GPS៖ (១) បើក Camera → Location tags (២) ថតរូបថ្មី (៣) ជ្រើសតាម Files/Documents មិនមែន Photos។";
     if (!g && place) tip += " ឯកសារមានអត្ថបទទីកន្លែង៖ " + place + " (ចុចស្វែងរកឈ្មោះ)។";
 
-    return { kind, status, tip: tip.trim(), timeLabel, phone, gps: g, place, nameType: ni.type, screenLike: screenLike(dim, scr) };
+    const device = deviceInfo(m, ni);
+    return { kind, status, tip: tip.trim(), timeLabel, phone, gps: g, place, device, nameType: ni.type, screenLike: screenLike(dim, scr) };
   }
 
-  const api = { analyse, nameInfo, screenLike, placeText };
+  const api = { analyse, nameInfo, screenLike, placeText, deviceInfo };
   root.PhOrigin = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
