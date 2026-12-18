@@ -5,3 +5,4 @@ node_modules/
 *secret*
 client_secret*.json
 .cai-share.json
+__pycache__/
