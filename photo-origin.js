@@ -85,7 +85,7 @@
       kind = "partial"; status = "មិនទាន់មានភស្តុតាងគ្រប់គ្រាន់"; tip = "មាន EXIF ខ្លះ តែគ្មាន GPS។";
     }
     if (ni.type === "copy" && !g)
-      tip += " ឈ្មោះជាលេខរត់ (រូបចម្លងពី Gallery/Picker) មិនមែនឈ្មោះកាមេរ៉ាដើមទេ។";
+      tip += " ឈ្មោះជាលេខរត់ មិនមែនឈ្មោះកាមេរ៉ាដើមទេ។ ដើម្បីរក្សា GPS៖ (១) បើក Camera → Location tags (២) ថតរូបថ្មី (៣) ជ្រើសតាម Files/Documents មិនមែន Photos។";
     if (!g && place) tip += " ឯកសារមានអត្ថបទទីកន្លែង៖ " + place + " (ចុចស្វែងរកឈ្មោះ)។";
 
     return { kind, status, tip: tip.trim(), timeLabel, phone, gps: g, place, nameType: ni.type, screenLike: screenLike(dim, scr) };
