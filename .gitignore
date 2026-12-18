@@ -7,3 +7,4 @@ client_secret*.json
 .cai-share.json
 __pycache__/
 *.bak
+photos.json
