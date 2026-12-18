@@ -1,6 +1,3 @@
-import { readFileSync as _prd, writeFileSync as _pwr } from "node:fs";
-const _PF = new URL("./photos.json", import.meta.url).pathname;
-const _pdb = () => { try { return JSON.parse(_prd(_PF, "utf8")); } catch { return {}; } };
 // CAI share server · Google sign-in (no passwords) · 2-person location sharing · own-device tracking
 // run: node share-server.mjs [port]   (default 127.0.0.1:5181; CAI_SHARE_HOST=0.0.0.0 to open it up)
 // it also serves cai-scan.html at "/" so one public (tunnel) address gives the page AND the API
@@ -231,8 +228,6 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       const q = new URL(req.url, "http://x").searchParams;
       try {
         if (!geo.allow(me.email || "anon")) return send(res, 429, { error: "too many requests" });
-        if (route === "GET /photo/add") { const id = String(q.get("id") || "").trim(); const lat = Number(q.get("lat")), lon = Number(q.get("lon")); if (!/^[A-Za-z0-9_-]{1,40}$/.test(id) || !isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return send(res, 400, { error: "bad input" }); const db = _pdb(); db["p" + id] = { lat, lon, name: String(q.get("name") || "").slice(0, 100), t: Date.now() }; _pwr(_PF, JSON.stringify(db)); return send(res, 200, { ok: true, id }); }
-        if (route === "GET /photo") { const p = _pdb()["p" + String(q.get("id") || "").trim()]; return send(res, p ? 200 : 404, p || { error: "not found" }); }
         if (route === "GET /geocode") { const k = String(q.get("q") || "").trim().toLowerCase(); return send(res, 200, await geo.cached("g:" + k, () => geo.forward(q.get("q")))); }
         if (route === "GET /resolve") { const k = String(q.get("u") || ""); return send(res, 200, await geo.cached("r:" + k, () => geo.resolveShort(k))); }
         const own = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();

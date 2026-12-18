@@ -1,4 +1,8 @@
 import os
+import json
+import re
+import time
+import urllib.parse
 import sys
 import urllib.error
 import urllib.request
@@ -9,6 +13,8 @@ ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"
 MAX_BODY = 8 * 1024 * 1024
 GEO = "http://127.0.0.1:5182"
 GEO_PATHS = {"/geocode", "/resolve"}
+PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos.json")
+PHOTO_PATHS = {"/photo", "/photo/add"}
 PUBLIC = {"/", "/index.html", "/cai-scan.html"}  # only the app page is served, never source files
 
 
@@ -71,7 +77,35 @@ class H(h.SimpleHTTPRequestHandler):
             code, data = 502, b'{"error":"geo unreachable"}'
         self.reply(code, data)
 
+    def photo(self):
+        u = urllib.parse.urlparse(self.path)
+        q = urllib.parse.parse_qs(u.query)
+        g = lambda k: (q.get(k) or [""])[0].strip()
+        pid = g("id")
+        if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", pid):
+            return self.reply(400, b'{"error":"bad id"}')
+        try:
+            with open(PHOTOS, encoding="utf-8") as f:
+                db = json.load(f)
+        except Exception:
+            db = {}
+        if u.path == "/photo/add":
+            try:
+                lat, lon = float(g("lat")), float(g("lon"))
+            except ValueError:
+                return self.reply(400, b'{"error":"bad input"}')
+            if not (abs(lat) <= 90 and abs(lon) <= 180):
+                return self.reply(400, b'{"error":"bad input"}')
+            db[pid] = {"lat": lat, "lon": lon, "name": g("name")[:100], "t": int(time.time() * 1000)}
+            with open(PHOTOS, "w", encoding="utf-8") as f:
+                json.dump(db, f)
+            return self.reply(200, json.dumps({"ok": True, "id": pid}).encode())
+        p = db.get(pid)
+        return self.reply(200 if p else 404, json.dumps(p or {"error": "not found"}).encode())
+
     def do_GET(self):
+        if self.path.split("?")[0] in PHOTO_PATHS:
+            return self.photo()
         if self.path.split("?")[0] in GEO_PATHS:
             return self.geo_proxy()
         if self.path.startswith("/ki/"):
