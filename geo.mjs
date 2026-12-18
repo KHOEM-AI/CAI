@@ -8,17 +8,46 @@ async function throttle() {
   last = Date.now();
 }
 
+async function search(q) {
+  await throttle();
+  const url =
+    "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=kh&accept-language=km,en&q=" +
+    encodeURIComponent(q);
+  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(TIMEOUT) });
+  if (!r.ok) throw new Error("geocoder " + r.status);
+  const j = await r.json();
+  return j.map((x) => ({ lat: +x.lat, lon: +x.lon, name: x.display_name }));
+}
+
+// ឈ្មោះដែលអ្នកប្រើវាយ (អក្សរតូច) -> ឈ្មោះដែល OpenStreetMap ស្គាល់។ បន្ថែមបានតាមចិត្ត។
+const ALIASES = {
+  "ផ្សារធំ": "ផ្សារធំថ្មី",
+  "ផ្សារធំ ភ្នំពេញ": "ផ្សារធំថ្មី",
+  "central market": "Phsar Thmey",
+  "ផ្សារថ្មី ដូនពេញ": "ផ្សារធំថ្មី",
+  "ផ្សារថ្មី ភ្នំពេញ": "ផ្សារធំថ្មី",
+};
+
 export async function forward(q) {
   q = String(q || "").trim().slice(0, 200);
   if (!q) return { error: "empty query" };
-  await throttle();
-  const url =
-    "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&accept-language=km,en&q=" +
-    encodeURIComponent(q);
-  const r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(TIMEOUT) });
-  if (!r.ok) return { error: "geocoder " + r.status };
-  const j = await r.json();
-  return { results: j.map((x) => ({ lat: +x.lat, lon: +x.lon, name: x.display_name })) };
+  q = ALIASES[q.toLowerCase()] || q;
+  const w = q.split(" ").filter(Boolean);
+  const tries = [];
+  for (let n = w.length; n >= 1 && tries.length < 3; n--) tries.push({ t: w.slice(0, n).join(" "), dropped: w.slice(n) });
+  try {
+    for (const { t, dropped } of tries) {
+      const results = await search(t);
+      if (results.length) {
+        const score = (r) => dropped.filter((d) => r.name.includes(d)).length;
+        results.sort((a, b) => score(b) - score(a));
+        return { results };
+      }
+    }
+    return { results: [] };
+  } catch (e) {
+    return { error: String(e.message || e) };
+  }
 }
 
 const PATTERNS = [
@@ -70,7 +99,7 @@ export async function cached(key, fn) {
   const hit = CACHE.get(key);
   if (hit && hit.exp > Date.now()) return hit.val;
   const val = await fn();
-  if (!val.error) {
+  if (!val.error && !(Array.isArray(val.results) && !val.results.length)) {
     if (CACHE.size >= MAX) CACHE.delete(CACHE.keys().next().value);
     CACHE.set(key, { exp: Date.now() + TTL, val });
   }
