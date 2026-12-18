@@ -60,6 +60,8 @@ test("device status: another account cannot touch my device, a gadget key cannot
 
 test("activity: login needed, only known types, private per account, can be cleared", async () => {
   const A = await login("mona"), B = await login("bora");
+  await call("/activity/clear", {}, A);
+  await call("/activity/clear", {}, B);
   assert.equal((await call("/activity")).s, 401);
   assert.equal((await call("/activity", { type: "nope" }, A)).s, 400);
   assert.equal((await call("/activity", { type: "scan", note: "x".repeat(200) }, A)).s, 200);

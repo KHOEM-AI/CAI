@@ -173,6 +173,17 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     } catch { throw err(400, "bad_body"); }
   }
 
+  const AUDIT = { "POST /auth/logout": "logout", "POST /device/remove": "device_remove", "POST /device/key": "device_key", "POST /share": "share_create", "POST /share/respond": "share_respond", "POST /share/stop": "share_stop", "POST /share/stop-all": "share_stop_all", "POST /link": "link_create", "POST /link/stop": "link_stop", "POST /history/settings": "history_setting", "POST /history/clear": "history_clear", "POST /scan/clear": "scan_clear" };
+  function audit(email, type) {
+    try {
+      db.activity ||= {};
+      const k = email ? String(email).toLowerCase() : "_anon", list = (db.activity[k] ||= []), n = Date.now();
+      list.push({ t: n, type, note: "", src: "server" });
+      const cap = k === "_anon" ? 100 : 500;
+      while (list.length > cap || (list.length && list[0].t < n - 30 * DAY)) list.shift();
+      save();
+    } catch (e) { console.error("audit failed:", e.message); }
+  }
   async function handle(req, res) {
     const o = req.headers.origin;
     if (o) {
@@ -214,7 +225,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       if (!clientId) throw err(503, "no_client_id");
       const b = await body(req);
       let u;
-      try { u = await verify(String(b.credential || "")); } catch (e) { console.error("auth failed:", e.message); throw err(401, "bad_token"); }
+      try { u = await verify(String(b.credential || "")); audit(u.email, "login"); } catch (e) { console.error("auth failed:", e.message); audit(null, "login_failed"); throw err(401, "bad_token"); }
       return send(res, 200, { token: newSession(u), email: u.email, name: u.name });
     }
 
@@ -222,6 +233,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     if (!me) throw err(401, "unauthorized");
     if (limited("u" + me.key, 240)) throw err(429, "rate");
     if (me.deviceId && route !== "POST /device/report") throw err(403, "forbidden");
+    if (AUDIT[route]) { const e0 = me.email; res.on("finish", () => { if (res.statusCode === 200) audit(e0, AUDIT[route]); }); }
 
     if (route === "GET /me") return send(res, 200, { email: me.email, name: me.name });
     if (route === "GET /geocode" || route === "GET /resolve" || route === "GET /myip") {

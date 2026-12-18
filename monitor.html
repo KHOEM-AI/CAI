@@ -11,6 +11,7 @@ button{padding:8px 12px;border-radius:8px;border:1px solid var(--ln);background:
 </style></head><body>
 <h1>CAI Monitoring Center</h1><div id="msg" class="m"></div>
 <div class="card"><h2>ទិដ្ឋភាពទូទៅ</h2><div id="ov" class="m"></div></div>
+<div class="card"><h2>ទិន្នន័យរបស់ខ្ញុំ</h2><div class="m">ទាញយកទិន្នន័យទាំងអស់ជា JSON (backup)។ ឯកសារមានទីតាំង សូមរក្សាទុកឲ្យមានសុវត្ថិភាព។</div><button id="dl">ទាញយក JSON</button></div>
 <div class="card"><h2>ឧបករណ៍</h2><div id="dev"></div></div>
 <div class="card"><h2>ប្រវត្តិសកម្មភាព</h2><div id="act"></div><button id="clr">លុបប្រវត្តិ</button></div>
 <script>
@@ -40,9 +41,11 @@ async function load(){
    r.append(el('m','ទីតាំង: '+ago(x.t)));D.append(r)}
   if(!d.devices.length)D.append(el('m','មិនទាន់មាន'));
   const A=$('#act');A.replaceChildren();
-  for(const e of a.events.slice(0,50)){const r=el('row');r.append(el('',e.type+(e.note?' · '+e.note:'')));r.append(el('m',new Date(e.t).toLocaleString()));A.append(r)}
+  for(const e of a.events.slice(0,50)){const r=el('row');r.append(el('',(e.src==='server'?'🛡 ':'')+(AL[e.type]||e.type)+(e.note?' · '+e.note:'')));r.append(el('m',new Date(e.t).toLocaleString()));A.append(r)}
   if(!a.events.length)A.append(el('m','មិនទាន់មាន'));
  }catch(e){$('#msg').textContent='កំហុស: '+(e.message==='bad_token'||e.message==='HTTP 401'?'សូម Login ម្ដងទៀតក្នុងទំព័រ Share':e.message)}}
+const AL={app_open:'បើក app',scan:'ស្កេន',permission_change:'ប្ដូរសិទ្ធិ',setting_change:'ប្ដូរការកំណត់',sync:'សមកាលកម្ម',login:'Login',login_failed:'Login បរាជ័យ',logout:'Logout',device_remove:'លុបឧបករណ៍',device_key:'ចេញ key ឧបករណ៍',share_create:'ផ្ញើសំណើចែករំលែក',share_respond:'ឆ្លើយតបការចែករំលែក',share_stop:'បិទការចែករំលែក',share_stop_all:'បិទការចែករំលែកទាំងអស់',link_create:'បង្កើត link',link_stop:'បិទ link',history_setting:'ប្ដូរការកំណត់ប្រវត្តិ',history_clear:'លុបប្រវត្តិទីតាំង',scan_clear:'លុបប្រវត្តិស្កេន'};
+$('#dl').onclick=async()=>{try{const o={exportedAt:new Date().toISOString()};for(const [k,p] of [['devices','/devices'],['activity','/activity'],['stats','/stats'],['scans','/scans'],['history','/history']])o[k]=await call(p);const u=URL.createObjectURL(new Blob([JSON.stringify(o,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='cai-export-'+new Date().toISOString().slice(0,10)+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){$('#msg').textContent='ទាញយកមិនបាន: '+e.message}};
 $('#clr').onclick=async()=>{if(!confirm('លុបប្រវត្តិសកម្មភាពទាំងអស់?'))return;try{await call('/activity/clear',{});load()}catch(e){}};
 load();setInterval(()=>{if(!document.hidden)load()},30000);
 </script></body></html>
