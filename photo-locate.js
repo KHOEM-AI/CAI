@@ -66,9 +66,11 @@
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const dimOf = async f => { try { const b = await createImageBitmap(f); const r = { w: b.width, h: b.height }; if (b.close) b.close(); return r; } catch (e) { return null; } };
   const scr = () => { const k = window.devicePixelRatio || 1; return { w: Math.round(screen.width * k), h: Math.round(screen.height * k) }; };
+  let lastMeta = null;
   const read = async f => {
     let m = null;
     try { m = await exifr.parse(f, { gps: true, tiff: true, exif: true, xmp: true, iptc: true }); } catch (e) {}
+    lastMeta = m;
     return PhOrigin.analyse(m, f, await dimOf(f), scr());
   };
   const setFiles = list => {
@@ -116,7 +118,14 @@
       • ម៉ោង: ${a.timeLabel}<br>
       • ទូរស័ព្ទថត: ${a.phone || unk}<br>
       • ទីកន្លែងក្នុងឯកសារ: ${a.place ? esc(a.place) : unk}<br>
-      • <b>ស្ថានភាព: ${a.status}</b><br>${a.tip ? "• " + esc(a.tip) : ""}`;
+      • <b>ស្ថានភាព: ${a.status}</b><br>${a.tip ? "• " + esc(a.tip) : ""}<br>
+      <b>ឧបករណ៍/កម្មវិធី</b><br>${a.device.length ? a.device.map(r => `• ${esc(r.label)}: ${esc(r.value)} <i>(${r.src === "file" ? "ពីឯកសារ" : "ទាយ"})</i>`).join("<br>") : "• គ្មានព័ត៌មានក្នុងឯកសារ"}<br>
+      <button id="phK" style="padding:6px;margin-top:6px">🧾 មើល metadata ទាំងអស់</button><pre id="phKo" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:11px;max-height:160px;overflow:auto"></pre>`;
+    $("phK").onclick = () => {
+      const o = $("phKo"), k = lastMeta ? Object.keys(lastMeta) : [];
+      o.textContent = k.length ? `key ${k.length}៖ ` + k.join(", ") : "អាន metadata មិនបាន (ឯកសារគ្មាន EXIF/XMP/IPTC)";
+      o.style.display = o.style.display === "none" ? "block" : "none";
+    };
     $("phL").style.display = g ? "none" : "block";
     if (g) { await save(g.latitude, g.longitude, "exif", f.name); $("phM").style.display = "none"; }
     else { say("រូបគ្មាន GPS ជ្រើសវិធីខាងក្រោម (រក្សាទុកជា ប៉ាន់ស្មាន)"); await showManual(); if (a.place) $("phQ").value = a.place; }
