@@ -351,7 +351,7 @@ const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const msg=t=>{$('#sh-msg').textContent=t},hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const seen=l=>hm(l.t)+(l.acc?' ±'+l.acc+'m':'')+(Date.now()-l.t>3e5?' <span class="warn">ចាស់</span>':'');
 const emb=g=>`<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${g.lon-.004},${g.lat-.003},${g.lon+.004},${g.lat+.003}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`;
-const lk=g=>`<a href="${mapUrl(g)}" target="_blank" rel="noopener">📍</a> <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}" target="_blank" rel="noopener">🧭</a> <a href="#" data-shareloc="${g.lat},${g.lon}">📤</a>`;
+const lk=g=>`<a href="${mapUrl(g)}" target="_blank" rel="noopener"><svg><use href="#i-pin"/></svg></a> <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}" target="_blank" rel="noopener"><svg><use href="#i-nav"/></svg></a> <a href="#" data-shareloc="${g.lat},${g.lon}"><svg><use href="#i-share"/></svg></a>`;
 async function shareLoc(g){const url=mapUrl(g),text='ទីតាំង: '+g.lat+', '+g.lon;
  try{if(navigator.share)await navigator.share({title:'KHOEM-AI',text,url});else{await navigator.clipboard.writeText(text+' '+url);toast('បានចម្លង link ទីតាំង')}}catch(e){if(e&&e.name!=='AbortError')toast('ចែករំលែកមិនបាន')}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-shareloc]');if(!a)return;e.preventDefault();const[la,lo]=a.dataset.shareloc.split(',').map(Number);if(isFinite(la)&&isFinite(lo))shareLoc({lat:la,lon:lo})});
@@ -380,7 +380,7 @@ function render(){
  $('#sh-inl').innerHTML=S.in.length?S.in.map(s=>s.state==='pending'?`<div class="r"><span>${esc(s.fromName)}${s.mutual?' ⇄':''}<br><span class="mu">${esc(s.from)} · ${DUR[s.minutes]}${s.mutual?' · ទៅវិញទៅមក':''}</span></span><span>${act('yes',s.id,'យល់ព្រម')} ${act('no',s.id,'បដិសេធ')} ${act('blk',s.id,'ទប់ស្កាត់')}</span></div>`:`<div class="r"><span>${esc(s.fromName)}<br><span class="mu">${s.loc?'ទីតាំង '+seen(s.loc):'មិនទាន់មានទីតាំង'} · ${s.until?'ដល់ '+hm(s.until):'24/7'}</span></span><span>${s.loc?lk(s.loc)+' '+act('map',s.id,'ផែនទី'):''} ${back(s.from)?'':act('back',s.id,'ចែករំលែកត្រឡប់')} ${act('stop',s.id,'បិទ')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
  const c=S.in.find(s=>s.id===sel&&s.state==='active'&&s.loc);
  $('#sh-map').innerHTML=c?emb(c.loc):'';
- $('#sh-dev').innerHTML=D.length?D.map(d=>`<div class="r"><span>${d.kind==='phone'?'📱':d.kind==='camera'?'📷':'💻'} ${esc(d.name)}${d.id===devId?' <span class="mu">(នេះ)</span>':''}${d.keyed?' 🔑':''}<br><span class="mu">${d.t?seen(d):'គ្មានទីតាំង'}</span></span><span>${d.t?lk(d)+' ':''}${act('key',d.id,'🔑')} ${act('drm',d.id,'🗑')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
+ $('#sh-dev').innerHTML=D.length?D.map(d=>`<div class="r"><span>${d.kind==='phone'?'📱':d.kind==='camera'?'📷':'💻'} ${esc(d.name)}${d.id===devId?' <span class="mu">(នេះ)</span>':''}${d.keyed?' 🔑':''}<br><span class="mu">${d.t?seen(d):'គ្មានទីតាំង'}</span></span><span>${d.t?lk(d)+' ':''}${act('key',d.id,'<svg><use href="#i-key"/></svg>')} ${act('drm',d.id,'<svg><use href="#i-trash"/></svg>')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
  $('#sh-dreg').textContent=track?'ឈប់តាមដានឧបករណ៍នេះ':'តាមដានឧបករណ៍នេះ';
  $('#sh-blk').classList.toggle('hide',!B.length);$('#sh-bl').innerHTML=B.map(e=>`<div class="r"><span>${esc(e)}</span>${act('unb',e,'ដោះចេញ')}</div>`).join('');
  const n=S.in.filter(s=>s.state==='pending').length,tb=document.querySelector('.tabs [data-v="share"]');if(tb)tb.textContent='👥 Share'+(n?' ('+n+')':'')}
@@ -444,5 +444,7 @@ addEventListener('hashchange',fromHash);fromHash();
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></symbol>
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM2 7h20v4H2zM12 7v13M12 7s-1-4-4-4-3 4 4 4zM12 7s1-4 4-4 3 4-4 4z"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 2.2L13 21z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8"/></symbol>
 </svg>
 </body></html>
