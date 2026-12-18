@@ -65,18 +65,26 @@
     const g = m && m.latitude != null ? m : null;
     const dt = m && (m.DateTimeOriginal || m.CreateDate);
     const phone = m && (m.Make || m.Model) ? `${m.Make || ""} ${m.Model || ""}`.trim() : null;
-    const flags = [];
-    if (!m || !Object.keys(m).length) flags.push("គ្មាន EXIF ទាំងស្រុង (ប្រហែលត្រូវបានលុប ឬ screenshot)");
-    if (m && m.Software) flags.push("Software: " + m.Software);
-    if (f.size < 150000) flags.push("ទំហំតូច (ប្រហែលបង្រួម)");
-    if (/screenshot/i.test(f.name)) flags.push("ឈ្មោះបង្ហាញថា screenshot");
-    const status = g ? "មានភស្តុតាង (EXIF GPS)" : "មិនទាន់មានភស្តុតាងគ្រប់គ្រាន់";
+    const hasCam = !!(m && (m.Make || m.Model));
+    const sw = m && m.Software ? String(m.Software) : "";
+    const noExif = !m || !Object.keys(m).length;
+    const shot = /screenshot/i.test(f.name) || /\.png$/i.test(f.name) || (!hasCam && /^(android|[A-Z]{2}\d[A-Z]\.)/.test(sw));
+    const fmt = t => new Date(t).toLocaleString();
+    let tl;
+    if (dt && hasCam) tl = fmt(dt) + " (ទុកចិត្តបាន)";
+    else if (dt) tl = fmt(dt) + " (ម៉ោងបង្កើតឯកសារ មិនមែនពេលថត)";
+    else tl = fmt(f.lastModified) + " (ម៉ោងកែឯកសារ មិនមែនពេលថត)";
+    let status, tip = "";
+    if (g) status = "មានភស្តុតាង (EXIF GPS)";
+    else if (hasCam && dt) { status = "រូបថតពិត តែគ្មាន GPS"; tip = "ម្ចាស់បិទ Location tags ឬកម្មវិធីលុប GPS។ សួរម្ចាស់ផ្ញើរូបដើមជា File ឬមើល Google Maps Timeline ម៉ោង " + fmt(dt); }
+    else if (shot) { status = "ទំនងជា screenshot ឬរូបរក្សាទុកឡើងវិញ"; tip = "ម៉ោងមិនមែនពេលថត ហើយគ្មានទីតាំង។ ត្រូវរករូបដើម។"; }
+    else if (noExif) { status = "ត្រូវបានលុប metadata ទាំងអស់"; tip = "ដឹងទីតាំងពីរូបមិនបានទេ។ សួរប្រភពដើម។"; }
+    else { status = "មិនទាន់មានភស្តុតាងគ្រប់គ្រាន់"; tip = "មាន EXIF ខ្លះ តែគ្មាន GPS។"; }
     $("phC").innerHTML = `<b>Photo Origin Analysis</b><br>
       • GPS: ${g ? g.latitude.toFixed(5) + ", " + g.longitude.toFixed(5) : unk}<br>
-      • ពេលថត: ${dt ? new Date(dt).toLocaleString() : unk}<br>
+      • ម៉ោង: ${tl}<br>
       • ទូរស័ព្ទថត: ${phone || unk}<br>
-      • សញ្ញា: ${flags.length ? flags.join("; ") : "គ្មាន"}<br>
-      • <b>ស្ថានភាព: ${status}</b>`;
+      • <b>ស្ថានភាព: ${status}</b><br>${tip ? "• " + tip : ""}`;
     if (g) { await save(g.latitude, g.longitude, "exif", f.name); $("phM").style.display = "none"; }
     else { say("រូបគ្មាន GPS ជ្រើសវិធីខាងក្រោម (រក្សាទុកជា ប៉ាន់ស្មាន)"); showManual(); }
   };
