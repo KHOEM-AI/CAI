@@ -409,7 +409,7 @@ on('#sh-dreg',async()=>{try{
 $('#v-share').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  try{if(a==='yes'||a==='no')await call('/share/respond',{id,accept:a==='yes'});
   else if(a==='blk')await call('/share/respond',{id,accept:false,block:true});
-  else if(a==='stop')await call('/share/stop',{id});
+  else if(a==='stop'){if(!confirm('បិទការចែករំលែកនេះ?'))return;await call('/share/stop',{id})}
   else if(a==='map')sel=id;
   else if(a==='back'){const s=S.in.find(x=>x.id===id);if(s){await call('/share',{to:s.from,minutes:s.minutes});toast('បានផ្ញើសំណើត្រឡប់')}}
   else if(a==='unb')await call('/unblock',{email:id});
