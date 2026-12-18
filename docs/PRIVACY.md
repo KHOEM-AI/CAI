@@ -64,3 +64,7 @@
 
 ## Device location sent to KI (optional)
 The GPS view has a button "Send device location to KI". Only when you press it, the app reads your device location (lat, lng, accuracy, time) and sends it to your own KI server (POST /v1/location) under a random device id stored in this browser. Nothing is sent automatically. Delete with DELETE /v1/location/<deviceId>.
+
+
+### Optional repeat (every 1/5/10/15 min)
+If you press "Start automatic sending", the page sends your device location to your KI server on that interval, only while this page stays open and the screen is on (the screen is kept awake). You must press Start every time; it never starts by itself and stops after 3 failures in a row or when you press Stop.
