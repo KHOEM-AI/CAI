@@ -7,6 +7,7 @@ import http.server as h
 KI = "http://127.0.0.1:5001"
 ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan")}
 MAX_BODY = 8 * 1024 * 1024
+PUBLIC = {"/", "/index.html", "/cai-scan.html"}  # only the app page is served, never source files
 
 
 def ki_token():
@@ -61,6 +62,8 @@ class H(h.SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path.startswith("/ki/"):
             return self.ki_proxy()
+        if self.path.split("?")[0].split("#")[0] not in PUBLIC:
+            return self.reply(404, b'{"error":"not found"}')
         super().do_GET()
 
     def do_POST(self):

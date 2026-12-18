@@ -2,6 +2,8 @@ import { useState } from "react";
 // @ts-ignore — plain ES module, no type declarations
 import { CAI_UI, CAI_LINKS, PROJECTS } from "./cai_registry.mjs";
 
+const VIEWS: Record<string, string> = CAI_LINKS.views;
+
 type Action = { id: string; label: string; sub: string };
 
 const GREEN = "#22e07a";
@@ -36,7 +38,7 @@ export default function CAIHome({ onAction, base = "/cai/" }: { onAction?: (id: 
 
       <div role="tablist" style={{ display: "flex", background: PANEL, borderRadius: 16, padding: 4, marginBottom: 14 }}>
         {CAI_UI.tabs.map((t: string) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); go(CAI_LINKS.views[t] ?? CAI_LINKS.home); }}
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); go(VIEWS[t] ?? CAI_LINKS.home); }}
             style={{ flex: 1, padding: 12, borderRadius: 12, border: 0, cursor: "pointer",
               background: tab === t ? "#12392a" : "transparent", color: tab === t ? GREEN : "#b8c4be", fontWeight: 600 }}>
             {t}
@@ -85,7 +87,7 @@ export default function CAIHome({ onAction, base = "/cai/" }: { onAction?: (id: 
 
       <nav style={{ position: "fixed", bottom: 0, left: 0, right: 0, maxWidth: 480, margin: "0 auto", display: "flex", background: PANEL, borderTop: "1px solid #1c2a24" }}>
         {CAI_UI.nav.map((n: string) => (
-          <button key={n} onClick={() => { setNav(n); go(CAI_LINKS.views[n] ?? CAI_LINKS.home); }}
+          <button key={n} onClick={() => { setNav(n); go(VIEWS[n] ?? CAI_LINKS.home); }}
             style={{ flex: 1, padding: "14px 0", background: "transparent", border: 0, color: nav === n ? GREEN : "#8a9a92", cursor: "pointer" }}>
             {n}
           </button>
