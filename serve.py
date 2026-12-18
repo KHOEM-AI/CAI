@@ -7,6 +7,8 @@ import http.server as h
 KI = "http://127.0.0.1:5001"
 ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan"), ("POST", "/v1/location")}
 MAX_BODY = 8 * 1024 * 1024
+GEO = "http://127.0.0.1:5182"
+GEO_PATHS = {"/geocode", "/resolve"}
 PUBLIC = {"/", "/index.html", "/cai-scan.html"}  # only the app page is served, never source files
 
 
@@ -59,7 +61,19 @@ class H(h.SimpleHTTPRequestHandler):
             code, data = 502, b'{"error":"KI unreachable"}'
         self.reply(code, data)
 
+    def geo_proxy(self):
+        try:
+            with urllib.request.urlopen(GEO + self.path, timeout=15) as r:
+                code, data = r.status, r.read()
+        except urllib.error.HTTPError as e:
+            code, data = e.code, e.read()
+        except Exception:
+            code, data = 502, b'{"error":"geo unreachable"}'
+        self.reply(code, data)
+
     def do_GET(self):
+        if self.path.split("?")[0] in GEO_PATHS:
+            return self.geo_proxy()
         if self.path.startswith("/ki/"):
             return self.ki_proxy()
         if self.path.split("?")[0].split("#")[0] not in PUBLIC:
