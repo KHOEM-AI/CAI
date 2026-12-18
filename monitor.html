@@ -18,6 +18,7 @@ const $=s=>document.querySelector(s);
 const rd=k=>{const v=localStorage.getItem(k);try{return JSON.parse(v)}catch(e){return v}};
 const tok=rd('cai:sharetok')||'',API=String(rd('cai:shareapi')||('http://'+(location.hostname||'localhost')+':5181')).replace(/\/+$/,'');
 const call=async(p,body)=>{const r=await fetch(API+p,{method:body===undefined?'GET':'POST',headers:{...(body!==undefined?{'Content-Type':'application/json'}:{}),Authorization:'Bearer '+tok},body:body===undefined?undefined:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'HTTP '+r.status);return j};
+const hm=t=>t?new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'—';
 const ago=t=>{if(!t)return'មិនទាន់មាន';const s=Math.round((Date.now()-t)/1000);return s<90?s+' វិនាទីមុន':s<5400?Math.round(s/60)+' នាទីមុន':s<172800?Math.round(s/3600)+' ម៉ោងមុន':Math.round(s/86400)+' ថ្ងៃមុន'};
 const PL={camera:'កាមេរ៉ា',microphone:'មីក្រូហ្វូន',geolocation:'ទីតាំង',notifications:'ជូនដំណឹង'},PS={granted:'អនុញ្ញាត',denied:'បដិសេធ',prompt:'មិនទាន់សួរ'};
 const el=(c,t)=>{const e=document.createElement('div');if(c)e.className=c;if(t!==undefined)e.textContent=t;return e};
@@ -34,6 +35,8 @@ async function load(){
    if(st.battery)r.append(el('m '+(st.battery.level<20&&!st.battery.charging?'bad':''),'ថ្ម '+st.battery.level+'%'+(st.battery.charging?' (កំពុងសាក)':'')));
    if(st.net)r.append(el('m',(st.net.online?'online':'offline')+' · '+st.net.type));
    if(st.perms)for(const k of Object.keys(st.perms))r.append(el('m '+(st.perms[k]==='denied'?'bad':''),(PL[k]||k)+': '+(PS[st.perms[k]]||st.perms[k])));
+   {const stale=!st.t||Date.now()-st.t>600000,S={open:'● App បើក',hidden:'◐ App នៅផ្ទៃក្រោយ'};
+   r.append(el('m '+(!stale&&x.state!=='closed'?'ok':''),x.state==='closed'?'○ App បានបិទ · '+hm(x.stateT):stale?'○ ទំនងបិទ · ឃើញចុងក្រោយ '+hm(st.t||x.t):(S[x.state]||'● App បើក')))}
    r.append(el('m','ទីតាំង: '+ago(x.t)));D.append(r)}
   if(!d.devices.length)D.append(el('m','មិនទាន់មាន'));
   const A=$('#act');A.replaceChildren();

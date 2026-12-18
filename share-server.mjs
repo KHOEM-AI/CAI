@@ -296,6 +296,14 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       save();
       return send(res, 200, { ok: true });
     }
+    if (route === "POST /device/state") {
+      const b = await body(req), d = (db.devices[me.email] || {})[String(b.id)];
+      if (!d) throw err(404, "not_found");
+      if (!["open", "hidden", "closed"].includes(b.state)) throw err(400, "bad_body");
+      d.state = b.state; d.stateT = Date.now();
+      save();
+      return send(res, 200, { ok: true });
+    }
     if (route === "POST /activity") {
       const b = await body(req);
       if (!["app_open", "scan", "permission_change", "setting_change", "sync"].includes(b.type)) throw err(400, "bad_body");
