@@ -308,7 +308,6 @@ $('#rf').onclick=()=>{ring=0;rp();toast('បញ្ចប់ 360° · កែល�
 $('#gk').onclick=async()=>{say('កំពុងយកទីតាំង…');const g=await devGps();if(!g){say('យកទីតាំងមិនបាន (បើកការអនុញ្ញាត GPS)');return}let id=ls.get('cai:dev',null);if(!id){id='cai-'+Math.random().toString(36).slice(2,8);ls.set('cai:dev',id)}try{const r=await fetch(KI.replace(/\/api$/,'')+'/v1/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id,lat:g.lat,lng:g.lon,accuracy:g.acc,ts:Date.now()})});say(r.ok?'ផ្ញើទីតាំងទៅ KI ✔':'KI error '+r.status)}catch(e){say('KI មិនឆ្លើយតប')}};
 /*KI-AUTO-START*/
 let _ka=null,_kw=null,_kf=0;
-window.caiDevLabel=function(){try{var u=navigator.userAgentData,b='';if(u&&u.brands){var x=u.brands.filter(function(e){return!/not.?a.?brand/i.test(e.brand)});b=x.length?x[x.length-1].brand:''}var p=(u&&u.platform)||navigator.platform||'';return(p+(b?' · '+b:'')).slice(0,60)}catch(e){return''}};
 const kiSendLoc=async()=>{const g=await devGps();if(!g)return'gps';let id=ls.get('cai:dev',null);if(!id){id='cai-'+Math.random().toString(36).slice(2,8);ls.set('cai:dev',id)}try{const r=await fetch(KI.replace(/\/api$/,'')+'/v1/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id,lat:g.lat,lng:g.lon,accuracy:g.acc,ts:Date.now()})});return r.ok?'ok':'KI '+r.status}catch(e){return'offline'}};
 const kiAutoStop=async m=>{clearInterval(_ka);_ka=null;try{if(_kw){await _kw.release();_kw=null}}catch(e){}const b=$('#ga');if(b)b.textContent='▶️ ចាប់ផ្ដើមផ្ញើស្វ័យប្រវត្តិ';if(m)say(m)};
 const kiAutoTick=async()=>{if(document.hidden)return;const s=await kiSendLoc();if(s==='ok'){_kf=0;say('ផ្ញើទីតាំង '+new Date().toLocaleTimeString()+' ✔')}else{_kf++;say('ផ្ញើមិនបាន: '+s+' ('+_kf+'/3)');if(_kf>=3)kiAutoStop('បញ្ឈប់ស្វ័យប្រវត្តិ ព្រោះបរាជ័យ 3 ដងជាប់គ្នា')}};
@@ -380,7 +379,7 @@ function render(){
  const back=e=>S.out.some(o=>o.to===e);
  $('#sh-inl').innerHTML=S.in.length?S.in.map(s=>s.state==='pending'?`<div class="r"><span>${esc(s.fromName)}${s.mutual?' ⇄':''}<br><span class="mu">${esc(s.from)} · ${DUR[s.minutes]}${s.mutual?' · ទៅវិញទៅមក':''}</span></span><span>${act('yes',s.id,'យល់ព្រម')} ${act('no',s.id,'បដិសេធ')} ${act('blk',s.id,'ទប់ស្កាត់')}</span></div>`:`<div class="r"><span>${esc(s.fromName)}<br><span class="mu">${s.loc?'ទីតាំង '+seen(s.loc):'មិនទាន់មានទីតាំង'} · ${s.until?'ដល់ '+hm(s.until):'24/7'}</span></span><span>${s.loc?lk(s.loc)+' '+act('map',s.id,'ផែនទី'):''} ${back(s.from)?'':act('back',s.id,'ចែករំលែកត្រឡប់')} ${act('stop',s.id,'បិទ')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
  const c=S.in.find(s=>s.id===sel&&s.state==='active'&&s.loc);
- $('#sh-map').innerHTML=c?emb(c.loc)+(c.loc.dev?'<div class="mu">📱 '+esc(c.loc.dev)+' · ប្រាប់ដោយអ្នកផ្ញើ</div>':''):'';
+ $('#sh-map').innerHTML=c?emb(c.loc):'';
  $('#sh-dev').innerHTML=D.length?D.map(d=>`<div class="r"><span>${d.kind==='phone'?'📱':d.kind==='camera'?'📷':'💻'} ${esc(d.name)}${d.id===devId?' <span class="mu">(នេះ)</span>':''}${d.keyed?' 🔑':''}<br><span class="mu">${d.t?seen(d):'គ្មានទីតាំង'}</span></span><span>${d.t?lk(d)+' ':''}${act('key',d.id,'🔑')} ${act('drm',d.id,'🗑')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
  $('#sh-dreg').textContent=track?'ឈប់តាមដានឧបករណ៍នេះ':'តាមដានឧបករណ៍នេះ';
  $('#sh-blk').classList.toggle('hide',!B.length);$('#sh-bl').innerHTML=B.map(e=>`<div class="r"><span>${esc(e)}</span>${act('unb',e,'ដោះចេញ')}</div>`).join('');
@@ -392,7 +391,7 @@ function startWatch(){if(watch!=null||!navigator.geolocation)return;watch=naviga
 function stopWatch(){if(watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watch);watch=null;unwake()}
 function wantWatch(){if(tok&&(S.out.some(s=>s.state==='active')||track)){startWatch();wake()}else stopWatch()}
 async function push(force){if(!tok||!pos||(!force&&Date.now()-lastPush<10000))return;lastPush=Date.now();
- try{if(S.out.some(s=>s.state==='active'))await call('/loc',Object.assign({},pos,window.caiDevLabel()?{dev:window.caiDevLabel()}:{}));if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob?'phone':'laptop'},pos))}catch(e){}}
+ try{if(S.out.some(s=>s.state==='active'))await call('/loc',pos);if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob?'phone':'laptop'},pos))}catch(e){}}
 async function refresh(){if(!tok)return;
  try{const[a,b,c]=await Promise.all([call('/shares'),call('/devices'),call('/blocks')]);S=a;D=b.devices;B=c.blocks;render();wantWatch();push(true)}catch(e){if(view==='share')toast(er(e))}}
 window.shareOpen=async()=>{$('#sh-api').placeholder=A0;$('#sh-api').value=ls.get('cai:shareapi','')||'';$('#sh-dn').value=devName;$('#sh-awake').checked=awake;
