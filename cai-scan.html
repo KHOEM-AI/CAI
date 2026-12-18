@@ -314,7 +314,20 @@ const kiAutoTick=async()=>{if(document.hidden)return;const s=await kiSendLoc();i
 $('#ga').onclick=async()=>{if(_ka)return kiAutoStop('បានបញ្ឈប់');const n=+$('#gn').value||5;_kf=0;try{if(navigator.wakeLock)_kw=await navigator.wakeLock.request('screen')}catch(e){}_ka=setInterval(kiAutoTick,n*60000);$('#ga').textContent='⏹ បញ្ឈប់ការផ្ញើស្វ័យប្រវត្តិ';say('ផ្ញើរៀងរាល់ '+n+' នាទី · រក្សាអេក្រង់បើក');kiAutoTick()};
 document.addEventListener('visibilitychange',async()=>{if(_ka&&!document.hidden&&navigator.wakeLock){try{_kw=await navigator.wakeLock.request('screen')}catch(e){}}});
 /*KI-AUTO-END*/
-$('#glink').onclick=()=>{const t=prompt('បិទភ្ជាប់ link ផែនទី (Google Maps / OpenStreetMap)');if(!t)return;let u=t.trim();try{u=decodeURIComponent(u)}catch(e){}const P=[/@(-?\d+\.\d+),(-?\d+\.\d+)/,/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),(-?\d+\.\d+)/,/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/,/mlat=(-?\d+\.\d+)&mlon=(-?\d+\.\d+)/,/^geo:(-?\d+\.\d+),(-?\d+\.\d+)/];let a,b;for(const p of P){const m=u.match(p);if(m){a=+m[1];b=+m[2];break}}if(!(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180))return toast(/goo\.gl|maps\.app/.test(u)?'link ខ្លីមិនទាន់គាំទ្រ សូមប្រើ link ពេញ':'រកកូអរដោនេក្នុង link មិនឃើញ');const g={lat:a,lon:b,src:'link'};if(ses){ses.gps=g;renderOut()}else{window.__me=g;mapOn=1}renderGps()};
+async function expandInput(u){
+  const get=async p=>(await fetch(p,{credentials:'same-origin'})).json();
+  try{
+    if(/^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl)\//i.test(u)){
+      const j=await get('/resolve?u='+encodeURIComponent(/^https?:/i.test(u)?u:'https://'+u));
+      if(j.url)return j.url;
+      toast('ដោះលីង link មិនបាន: '+(j.error||''));return null}
+    if(!/^(https?:|geo:|-?\d+\.\d+\s*,)|^[\w.-]+\.[a-z]{2,}\//i.test(u)){
+      const j=await get('/geocode?q='+encodeURIComponent(u)),r=j.results&&j.results[0];
+      if(r)return 'geo:'+r.lat+','+r.lon;
+      toast('រកមិនឃើញទីកន្លែង');return null}
+  }catch(e){toast('បញ្ហាបណ្ដាញ');return null}
+  return u}
+$('#glink').onclick=async()=>{const t=prompt('បិទភ្ជាប់ link ផែនទី ឬវាយឈ្មោះទីកន្លែង');if(!t)return;let u=await expandInput(t.trim());if(!u)return;try{u=decodeURIComponent(u)}catch(e){}const P=[/@(-?\d+\.\d+),(-?\d+\.\d+)/,/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),(-?\d+\.\d+)/,/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/,/mlat=(-?\d+\.\d+)&mlon=(-?\d+\.\d+)/,/^geo:(-?\d+\.\d+),(-?\d+\.\d+)/];let a,b;for(const p of P){const m=u.match(p);if(m){a=+m[1];b=+m[2];break}}if(!(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180))return toast(/goo\.gl|maps\.app/.test(u)?'link ខ្លីមិនទាន់គាំទ្រ សូមប្រើ link ពេញ':'រកកូអរដោនេក្នុង link មិនឃើញ');const g={lat:a,lon:b,src:'link'};if(ses){ses.gps=g;renderOut()}else{window.__me=g;mapOn=1}renderGps()};
 $('#gd').onclick=async()=>{say('កំពុងយកទីតាំង…');const g=await devGps();if(g){if(ses){ses.gps=g;renderOut()}else{window.__me=g;mapOn=1}}else if(!ses)toast('ថតរូបជាមុន');say(g?'បានទីតាំង':'យកទីតាំងមិនបាន (បើកការអនុញ្ញាត GPS)');renderGps()};
 $('#gh').onclick=()=>{if(!ses)return toast('ថតរូបជាមុន');const t=prompt('lat,lon (ឧ. 11.5564,104.9282)');if(!t)return;const[a,b]=t.split(',').map(Number);
  if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180){ses.gps={lat:a,lon:b,src:'manual'};renderOut()}else toast('ទម្រង់មិនត្រឹមត្រូវ')};
@@ -411,60 +424,4 @@ setInterval(()=>{if(tok&&me)refresh()},30000);
 if(tok)call('/me').then(j=>{me=j;paint();refresh()}).catch(()=>{});
 const VIEWS=['cam','r360','gps','share','hist','res','set'],fromHash=()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view)show(v)};
 addEventListener('hashchange',fromHash);fromHash();
-})();</script><!--/share-js--><script>
-/*cai-geo*/
-(() => {
-  const box = document.createElement("div");
-  box.style.cssText = "margin:12px;padding:10px;border:1px solid #444;border-radius:12px";
-  const title = document.createElement("b");
-  title.textContent = "ស្វែងរកទីតាំង (អាសយដ្ឋាន / link)";
-  const row = document.createElement("div");
-  row.style.cssText = "display:flex;gap:6px;margin-top:6px";
-  const inp = document.createElement("input");
-  inp.style.cssText = "flex:1;min-width:0";
-  inp.placeholder = "ផ្សារធំ ភ្នំពេញ ឬ maps.app.goo.gl/...";
-  const go = document.createElement("button");
-  go.textContent = "ស្វែងរក";
-  const ipb = document.createElement("button");
-  ipb.textContent = "IP ខ្ញុំ";
-  const out = document.createElement("div");
-  out.style.cssText = "margin-top:8px;font-size:14px;word-break:break-word";
-  row.append(inp, go, ipb);
-  box.append(title, row, out);
-  document.body.appendChild(box);
-
-  const get = async (p) => (await fetch(p, { credentials: "same-origin" })).json();
-  const line = (lat, lon, name) => {
-    const d = document.createElement("div");
-    const a = document.createElement("a");
-    a.href = "https://www.openstreetmap.org/?mlat=" + +lat + "&mlon=" + +lon + "#map=17/" + +lat + "/" + +lon;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = (+lat).toFixed(6) + ", " + (+lon).toFixed(6);
-    d.append(a, name ? " — " + name : "");
-    out.appendChild(d);
-  };
-  const run = async (fn) => {
-    out.textContent = "...";
-    try {
-      const j = await fn();
-      out.textContent = "";
-      if (j.error) return void (out.textContent = "មិនបាន៖ " + j.error);
-      if (j.results) return j.results.length ? j.results.forEach((r) => line(r.lat, r.lon, r.name)) : void (out.textContent = "រកមិនឃើញ");
-      if (j.city !== undefined) return line(j.lat, j.lon, "ប្រហែល៖ " + [j.city, j.region, j.country].filter(Boolean).join(", "));
-      line(j.lat, j.lon, "");
-    } catch (e) {
-      out.textContent = "មានបញ្ហាបណ្ដាញ";
-    }
-  };
-  go.onclick = () => {
-    const v = inp.value.trim();
-    if (!v) return;
-    const c = v.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);
-    if (c) { out.textContent = ""; return line(c[1], c[2], ""); }
-    run(() => get(/^https?:\/\//i.test(v) ? "/resolve?u=" + encodeURIComponent(v) : "/geocode?q=" + encodeURIComponent(v)));
-  };
-  ipb.onclick = () => run(() => get("/myip"));
-})();
-</script>
-</body></html>
+})();</script><!--/share-js--></body></html>

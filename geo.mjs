@@ -62,3 +62,28 @@ export async function ipCity(ip) {
   if (!j.success) return { error: "lookup failed" };
   return { city: j.city, region: j.region, country: j.country, lat: j.latitude, lon: j.longitude, approx: true };
 }
+
+// --- cache + rate limit ---
+const CACHE = new Map();
+const TTL = 10 * 60 * 1000, MAX = 500;
+export async function cached(key, fn) {
+  const hit = CACHE.get(key);
+  if (hit && hit.exp > Date.now()) return hit.val;
+  const val = await fn();
+  if (!val.error) {
+    if (CACHE.size >= MAX) CACHE.delete(CACHE.keys().next().value);
+    CACHE.set(key, { exp: Date.now() + TTL, val });
+  }
+  return val;
+}
+const HITS = new Map();
+export function allow(key, limit = 30, windowMs = 60000) {
+  const now = Date.now();
+  const arr = (HITS.get(key) || []).filter((t) => now - t < windowMs);
+  if (arr.length >= limit) { HITS.set(key, arr); return false; }
+  arr.push(now);
+  HITS.set(key, arr);
+  if (HITS.size > 2000)
+    for (const [k, v] of HITS) if (!v.length || now - v[v.length - 1] > windowMs) HITS.delete(k);
+  return true;
+}

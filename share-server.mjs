@@ -227,8 +227,9 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     if (route === "GET /geocode" || route === "GET /resolve" || route === "GET /myip") {
       const q = new URL(req.url, "http://x").searchParams;
       try {
-        if (route === "GET /geocode") return send(res, 200, await geo.forward(q.get("q")));
-        if (route === "GET /resolve") return send(res, 200, await geo.resolveShort(q.get("u")));
+        if (!geo.allow(me.email || "anon")) return send(res, 429, { error: "too many requests" });
+        if (route === "GET /geocode") { const k = String(q.get("q") || "").trim().toLowerCase(); return send(res, 200, await geo.cached("g:" + k, () => geo.forward(q.get("q")))); }
+        if (route === "GET /resolve") { const k = String(q.get("u") || ""); return send(res, 200, await geo.cached("r:" + k, () => geo.resolveShort(k))); }
         const own = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
         return send(res, 200, await geo.ipCity(own));
       } catch (e) {
