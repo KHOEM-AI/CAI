@@ -424,5 +424,5 @@ setInterval(()=>{if(tok&&me)refresh()},30000);
 if(tok)call('/me').then(j=>{me=j;paint();refresh()}).catch(()=>{});
 const VIEWS=['cam','r360','gps','share','hist','res','set'],fromHash=()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view)show(v)};
 addEventListener('hashchange',fromHash);fromHash();
-})();</script><!--/share-js--><script src="photo-locate.js"></script>
+})();</script><!--/share-js--><script src="photo-origin.js"></script><script src="photo-locate.js"></script>
 </body></html>

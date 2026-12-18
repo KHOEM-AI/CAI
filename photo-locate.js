@@ -8,10 +8,16 @@
   d.innerHTML = `<button id="phT" style="font-size:22px;border-radius:50%;width:48px;height:48px;border:0;box-shadow:0 2px 8px #0005;float:right">🔢</button>
   <div id="phB" style="display:none;clear:both;background:#fff;color:#111;padding:10px;border-radius:12px;box-shadow:0 2px 12px #0006;margin-top:6px;width:280px;max-height:70vh;overflow:auto">
     <input id="phId" placeholder="លេខរូបថត" style="width:100%;padding:8px;box-sizing:border-box">
-    <input id="phF" type="file" accept="image/*" style="width:100%;margin:6px 0">
+    <input id="phF" type="file" accept="image/*" multiple style="width:100%;margin:6px 0">
+    <div style="display:flex;gap:4px"><input id="phU" placeholder="តំណរូបផ្ទាល់ (https://...)" style="flex:1;min-width:0;padding:8px"><button id="phUb" style="padding:8px">⬇️</button></div>
+    <div style="font-size:12px;margin:4px 0">ជ្រើសបានច្រើនរូប · ទម្លាក់ ឬ Paste រូបពីកម្មវិធីផ្សេងបាន</div>
     <button id="phA" style="padding:8px">🔍 វិភាគ</button>
     <button id="phG" style="padding:8px">📍 ថតនៅទីណា</button>
     <div id="phC" style="margin-top:8px;line-height:1.5"></div>
+    <div id="phL" style="display:none;margin-top:6px;font-size:13px">រកប្រភពតាមរូប (បើកហើយបញ្ចូលរូបដដែល)៖
+      <a href="https://lens.google.com/" target="_blank" rel="noopener">Google Lens</a> ·
+      <a href="https://yandex.com/images/" target="_blank" rel="noopener">Yandex</a> ·
+      <a href="https://tineye.com/" target="_blank" rel="noopener">TinEye</a></div>
     <div id="phM" style="display:none;margin-top:6px">
       <button id="phD" style="padding:8px;width:100%">📱 ប្រើទីតាំងទូរស័ព្ទឥឡូវ</button>
       <input id="phQ" placeholder="វាយឈ្មោះកន្លែង" style="width:100%;padding:8px;box-sizing:border-box;margin-top:6px">
@@ -50,43 +56,70 @@
     }
     setTimeout(() => mini.invalidateSize(), 200);
   };
-  const save = async (lat, lon, src, name) => {
-    const id = $("phId").value.trim();
+  const save = async (lat, lon, src, name, idOver) => {
+    const id = idOver || $("phId").value.trim();
     if (!id) return say("ដាក់លេខរូបថតជាមុន");
     const r = await fetch(`/photo/add?id=${encodeURIComponent(id)}&lat=${lat}&lon=${lon}&name=${encodeURIComponent((name || "") + "|" + src)}`);
     say(r.ok ? `✅ រក្សាទុក ${id} (${src === "exif" || src === "device" ? "មានភស្តុតាង" : "ប៉ាន់ស្មាន"})` : "រក្សាទុកមិនបាន");
   };
   $("phT").onclick = () => { const b = $("phB"); b.style.display = b.style.display === "none" ? "block" : "none"; };
-  $("phA").onclick = async () => {
-    const f = $("phF").files[0];
-    if (!f) return say("ជ្រើសរូបជាមុន");
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const dimOf = async f => { try { const b = await createImageBitmap(f); const r = { w: b.width, h: b.height }; if (b.close) b.close(); return r; } catch (e) { return null; } };
+  const scr = () => { const k = window.devicePixelRatio || 1; return { w: Math.round(screen.width * k), h: Math.round(screen.height * k) }; };
+  const read = async f => {
     let m = null;
-    try { m = await exifr.parse(f, { gps: true, tiff: true, exif: true }); } catch (e) {}
-    const g = m && m.latitude != null ? m : null;
-    const dt = m && (m.DateTimeOriginal || m.CreateDate);
-    const phone = m && (m.Make || m.Model) ? `${m.Make || ""} ${m.Model || ""}`.trim() : null;
-    const hasCam = !!(m && (m.Make || m.Model));
-    const sw = m && m.Software ? String(m.Software) : "";
-    const noExif = !m || !Object.keys(m).length;
-    const shot = /screenshot/i.test(f.name) || /\.png$/i.test(f.name) || (!hasCam && /^(android|[A-Z]{2}\d[A-Z]\.)/.test(sw));
-    const fmt = t => new Date(t).toLocaleString();
-    let tl;
-    if (dt && hasCam) tl = fmt(dt) + " (ទុកចិត្តបាន)";
-    else if (dt) tl = fmt(dt) + " (ម៉ោងបង្កើតឯកសារ មិនមែនពេលថត)";
-    else tl = fmt(f.lastModified) + " (ម៉ោងកែឯកសារ មិនមែនពេលថត)";
-    let status, tip = "";
-    if (g) status = "មានភស្តុតាង (EXIF GPS)";
-    else if (hasCam && dt) { status = "រូបថតពិត តែគ្មាន GPS"; tip = "ម្ចាស់បិទ Location tags ឬកម្មវិធីលុប GPS។ សួរម្ចាស់ផ្ញើរូបដើមជា File ឬមើល Google Maps Timeline ម៉ោង " + fmt(dt); }
-    else if (shot) { status = "ទំនងជា screenshot ឬរូបរក្សាទុកឡើងវិញ"; tip = "ម៉ោងមិនមែនពេលថត ហើយគ្មានទីតាំង។ ត្រូវរករូបដើម។"; }
-    else if (noExif) { status = "ត្រូវបានលុប metadata ទាំងអស់"; tip = "ដឹងទីតាំងពីរូបមិនបានទេ។ សួរប្រភពដើម។"; }
-    else { status = "មិនទាន់មានភស្តុតាងគ្រប់គ្រាន់"; tip = "មាន EXIF ខ្លះ តែគ្មាន GPS។"; }
+    try { m = await exifr.parse(f, { gps: true, tiff: true, exif: true, xmp: true, iptc: true }); } catch (e) {}
+    return PhOrigin.analyse(m, f, await dimOf(f), scr());
+  };
+  const setFiles = list => {
+    const dt = new DataTransfer(); [...list].forEach(x => dt.items.add(x));
+    $("phF").files = dt.files; $("phB").style.display = "block";
+    say(`ទទួលរូប ${dt.files.length} · ចុច វិភាគ`);
+  };
+  const isImg = x => /^image\//.test(x.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(x.name);
+  document.addEventListener("paste", e => { const fl = [...(e.clipboardData?.files || [])].filter(isImg); if (fl.length) setFiles(fl); });
+  $("phB").addEventListener("dragover", e => e.preventDefault());
+  $("phB").addEventListener("drop", e => { e.preventDefault(); const fl = [...e.dataTransfer.files].filter(isImg); if (fl.length) setFiles(fl); });
+  $("phUb").onclick = async () => {
+    const u = $("phU").value.trim(); if (!u) return;
+    say("កំពុងទាញរូប...");
+    try {
+      const r = await fetch(u); if (!r.ok) throw new Error("HTTP " + r.status);
+      const b = await r.blob(); if (!/^image\//.test(b.type)) throw new Error("មិនមែនតំណរូបផ្ទាល់");
+      const nm = decodeURIComponent(u.split("?")[0].split("/").pop() || "") || "url-image.jpg";
+      setFiles([new File([b], nm, { type: b.type })]);
+    } catch (e) { say("ទាញមិនបាន: " + e.message + " (គេហទំព័រអាចហាមឃាត់) · ទាញរូបជា File ដោយដៃ ឬតាម Termux រួចជ្រើសវិញ"); }
+  };
+  const batch = async fs => {
+    const id = $("phId").value.trim(); let n = 0, ok = 0; const rows = [];
+    for (const f of fs) {
+      n++; const a = await read(f);
+      let line = `${n}. ${esc(f.name)} · ${a.status}`;
+      if (a.gps) {
+        ok++; const la = a.gps.latitude.toFixed(5), lo = a.gps.longitude.toFixed(5);
+        line += ` · <a href="https://www.openstreetmap.org/?mlat=${la}&mlon=${lo}#map=18/${la}/${lo}" target="_blank" rel="noopener">${la}, ${lo}</a>`;
+        if (id) await save(a.gps.latitude, a.gps.longitude, "exif", f.name, `${id}-${n}`);
+      } else line += ` · ម៉ោង: ${a.timeLabel}`;
+      rows.push(line);
+    }
+    $("phC").innerHTML = `<b>ស្កែន ${n} រូប · មាន GPS ${ok}</b><br>` + rows.join("<br>");
+    $("phM").style.display = "none"; $("phL").style.display = ok < n ? "block" : "none";
+    say(`${ok} រូបមានភស្តុតាង${id && ok ? ` (រក្សាទុកជា ${id}-1, ${id}-2 ...)` : ""} · ${n - ok} រូបគ្មាន GPS ស្កែនម្តងមួយៗដើម្បីបញ្ចូលដោយដៃ`);
+  };
+  $("phA").onclick = async () => {
+    const fs = [...$("phF").files];
+    if (!fs.length) return say("ជ្រើសរូបជាមុន");
+    if (fs.length > 1) return batch(fs);
+    const f = fs[0], a = await read(f), g = a.gps;
     $("phC").innerHTML = `<b>Photo Origin Analysis</b><br>
       • GPS: ${g ? g.latitude.toFixed(5) + ", " + g.longitude.toFixed(5) : unk}<br>
-      • ម៉ោង: ${tl}<br>
-      • ទូរស័ព្ទថត: ${phone || unk}<br>
-      • <b>ស្ថានភាព: ${status}</b><br>${tip ? "• " + tip : ""}`;
+      • ម៉ោង: ${a.timeLabel}<br>
+      • ទូរស័ព្ទថត: ${a.phone || unk}<br>
+      • ទីកន្លែងក្នុងឯកសារ: ${a.place ? esc(a.place) : unk}<br>
+      • <b>ស្ថានភាព: ${a.status}</b><br>${a.tip ? "• " + esc(a.tip) : ""}`;
+    $("phL").style.display = g ? "none" : "block";
     if (g) { await save(g.latitude, g.longitude, "exif", f.name); $("phM").style.display = "none"; }
-    else { say("រូបគ្មាន GPS ជ្រើសវិធីខាងក្រោម (រក្សាទុកជា ប៉ាន់ស្មាន)"); showManual(); }
+    else { say("រូបគ្មាន GPS ជ្រើសវិធីខាងក្រោម (រក្សាទុកជា ប៉ាន់ស្មាន)"); await showManual(); if (a.place) $("phQ").value = a.place; }
   };
   $("phD").onclick = () => {
     say("កំពុងរកទីតាំងទូរស័ព្ទ...");
