@@ -43,6 +43,12 @@ export async function verifyGoogle(idToken, clientId) {
   return { email: String(pay.email).toLowerCase(), name: String(pay.name || pay.email).slice(0, 80) };
 }
 
+// device label sent by the sender: text only, short, no markup. It is what the sender SAYS, never proof.
+function cleanDev(v) {
+  if (typeof v !== "string") return "";
+  return v.replace(/[\u0000-\u001f\u007f<>"'&`]/g, "").trim().slice(0, 60);
+}
+
 // page a share-link opens: EN / ខ្មែរ / 中文, no account, no third-party script. The viewer's own GPS stays on their device.
 const LINK_PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>KHOEM-AI · Location</title><style>
@@ -358,6 +364,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       if (la === null || lo === null) throw err(400, "bad_body");
       if (!hasActive(me.email) && !histOn(me.email)) throw err(409, "no_active_share");
       const p = { lat: la, lon: lo, acc: num(b.acc, 0, 1e6) ?? 0, t: Date.now() };
+      const dv = cleanDev(b.dev); if (dv) { p.dev = dv; p.devSrc = "self"; }
       if (hasActive(me.email)) db.loc[me.email] = p;
       if (histOn(me.email)) pushHist(me.email, p);
       save();
@@ -373,6 +380,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
         const la = num(q && q.lat, -90, 90), lo = num(q && q.lon, -180, 180), t = num(q && q.t, n - DAY, n + 60000);
         if (la === null || lo === null || t === null) continue;
         const p = { lat: la, lon: lo, acc: num(q.acc, 0, 1e6) ?? 0, t: Math.min(t, n) };
+        const dv = cleanDev(q.dev); if (dv) { p.dev = dv; p.devSrc = "self"; }
         if (hasActive(me.email) && (!db.loc[me.email] || db.loc[me.email].t <= p.t)) db.loc[me.email] = p;
         if (histOn(me.email)) pushHist(me.email, p);
         kept++;
