@@ -2,11 +2,13 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import os from "node:os";
+import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { makeServer } from "../share-server.mjs";
 
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "cai-gps-"));
+const tmpBase = process.env.TMPDIR || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".tmp");
+fs.mkdirSync(tmpBase, { recursive: true });
+const tmp = fs.mkdtempSync(path.join(tmpBase, "cai-gps-"));
 const dbFile = path.join(tmp, "db.json"), pageFile = path.join(tmp, "page.html");
 fs.writeFileSync(pageFile, "<html><head></head><body>page</body></html>");
 const verify = async (c) => ({ email: c + "@x.com", name: c });

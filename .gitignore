@@ -9,3 +9,4 @@ cai_core
 p
 .cai-share.json*
 .cai-google-client-id
+.tmp/
