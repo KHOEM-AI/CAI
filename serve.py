@@ -15,7 +15,7 @@ GEO = "http://127.0.0.1:5182"
 GEO_PATHS = {"/geocode", "/resolve"}
 PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos.json")
 PHOTO_PATHS = {"/photo", "/photo/add"}
-PUBLIC = {"/", "/index.html", "/cai-scan.html"}  # only the app page is served, never source files
+PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js"}  # only the app page is served, never source files
 
 
 def ki_token():
