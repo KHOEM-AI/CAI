@@ -1,7 +1,7 @@
 (() => {
   if (window.__phLoc) return; window.__phLoc = 1;
   const x = document.createElement("script");
-  x.src = "https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js";
+  x.src = "vendor/jsdelivr/exifr@7.1.3/dist/full.umd.js";
   document.head.appendChild(x);
   const d = document.createElement("div");
   d.style.cssText = "position:fixed;right:12px;bottom:120px;z-index:9999;font:14px sans-serif;max-width:92vw";
@@ -36,9 +36,9 @@
   const loadLeaflet = () => new Promise(ok => {
     if (window.L) return ok();
     const l = document.createElement("link"); l.rel = "stylesheet";
-    l.href = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(l);
+    l.href = "vendor/jsdelivr/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(l);
     const s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"; s.onload = ok; document.head.appendChild(s);
+    s.src = "vendor/jsdelivr/leaflet@1.9.4/dist/leaflet.js"; s.onload = ok; document.head.appendChild(s);
   });
   const setPick = (lat, lon, src) => {
     pick = { lat, lon, src };

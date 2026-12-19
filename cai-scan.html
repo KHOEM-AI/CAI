@@ -134,8 +134,8 @@ let cfg=Object.assign({th:50,agg:'sum',rs:8,light:0,dd:1,sg:0},ls.get('cai:cfg',
 const say=(t,k)=>{const e=$('#st');e.textContent=t;e.className=k||''},toast=(t,k)=>{const e=$('#toast');e.textContent=t;e.className=(k||'')+' on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',1800)};
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('ទាញមិនបាន'));document.head.appendChild(s)});
 async function getModel(){if(model)return model;say('កំពុងទាញម៉ូដែល (ត្រូវអ៊ីនធឺណិតលើកដំបូង)…');
- await load('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await load('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
- model=await cocoSsd.load({base:'lite_mobilenet_v2'});return model}
+ await load('vendor/jsdelivr/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await load('vendor/jsdelivr/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+ model=await cocoSsd.load({modelUrl:'vendor/coco/model.json'});return model}
 let mapOn=0,place='',cap={scans:false,scan:false};
 const cn=s=>s.runs[s.cur].counts;
 function busy(on,done){document.body.classList.toggle('busy',!!on);const b=$('#sc');b.classList.toggle('busy',!!on);b.classList.toggle('done',!!done);b.innerHTML=on?'<svg><use href="#i-loading"/></svg>':done?'<svg><use href="#i-check"/></svg>':'<svg><use href="#i-plus"/></svg>';if(done)setTimeout(()=>{b.classList.remove('done');b.innerHTML='<svg><use href="#i-plus"/></svg>'},2500)}
