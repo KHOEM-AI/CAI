@@ -10,13 +10,14 @@
   p.innerHTML = `<input id="ocId" placeholder="លេខរូបថត" style="width:100%;padding:8px;box-sizing:border-box">
     <input id="ocF" type="file" accept="image/*" style="width:100%;margin:6px 0">
     <select id="ocLang" style="width:100%;padding:8px;margin-bottom:6px">
+      <option value="khm+eng+chi_sim">ខ្មែរ + English + 中文 (៣ភាសា)</option>
       <option value="khm+eng">ខ្មែរ + អង់គ្លេស</option>
       <option value="chi_sim+eng">中文 (ចិនសាមញ្ញ) + English</option>
       <option value="chi_tra+eng">中文 (ចិនប្រពៃណី) + English</option>
       <option value="eng">English</option>
       <option value="khm">ខ្មែរ</option>
     </select>
-    <button id="ocGo" style="padding:8px;width:100%">🔤 អានអក្សរ (ខ្មែរ+អង់គ្លេស)</button>
+    <button id="ocGo" style="padding:8px;width:100%">🔤 អានអក្សរ</button>
     <div id="ocS" style="margin-top:6px"></div>
     <div id="ocQw" style="display:none;margin-top:6px">
       <input id="ocQ" placeholder="កែអក្សរនៅទីនេះ មុនស្វែងរក" style="width:100%;padding:8px;box-sizing:border-box">
@@ -27,6 +28,11 @@
         <option value="en|km">English → ខ្មែរ</option>
         <option value="km|zh">ខ្មែរ → 中文</option>
         <option value="zh|km">中文 → ខ្មែរ</option>
+        <option value="en|zh">English → 中文</option>
+        <option value="zh|en">中文 → English</option>
+        <option value="auto|km">ស្វ័យប្រវត្តិ → ខ្មែរ</option>
+        <option value="auto|en">ស្វ័យប្រវត្តិ → English</option>
+        <option value="auto|zh">ស្វ័យប្រវត្តិ → 中文</option>
       </select>
       <button id="ocDict" style="padding:8px;width:100%;margin-top:4px">📖 ន័យពាក្យ</button>
       <div id="ocDo"></div>
@@ -91,17 +97,36 @@
       });
     } catch (e) { say("កំហុស: " + e.message); }
   }
+  const scriptOf = w => /[\u1780-\u17ff]/.test(w) ? "km" : /[\u3400-\u9fff]/.test(w) ? "zh" : "en";
+  const splitWords = q => {
+    const t = q.replace(/(?<=[\u3400-\u9fff])\s+(?=[\u3400-\u9fff])/g, "");
+    const raw = t.split(/[\s,.;:!?()\[\]"'|，。；：！？、（）]+/).filter(Boolean);
+    const out = [];
+    for (const w of raw) {
+      const sc = scriptOf(w);
+      if (sc !== "en" && typeof Intl !== "undefined" && Intl.Segmenter) {
+        try {
+          for (const g of new Intl.Segmenter(sc, { granularity: "word" }).segment(w)) if (g.isWordLike) out.push(g.segment);
+          continue;
+        } catch (e) {}
+      }
+      out.push(w);
+    }
+    return out.slice(0, 12);
+  };
   $("ocQb").onclick = search;
   $("ocDict").onclick = async () => {
     const q = $("ocQ").value.trim(), O = $("ocDo");
     if (!q) return say("ដាក់អក្សរក្នុងប្រអប់ជាមុន");
-    const [from, to] = $("ocDir").value.split("|");
-    const words = q.split(/[\s,.;:!?()\[\]"'|]+/).filter(w => w.length >= 1).slice(0, 12);
+    const [from0, to] = $("ocDir").value.split("|");
+    const words = splitWords(q);
     O.innerHTML = "<i>វចនានុក្រម មិនមែនបកប្រែឃ្លា</i>";
     for (const w of words) {
       const row = document.createElement("div");
       row.style.cssText = "margin-top:4px;padding:4px;border-bottom:1px solid #ddd";
       try {
+        const from = from0 === "auto" ? scriptOf(w) : from0;
+        if (from === to) { row.textContent = `${w} (ភាសាដូចគ្នា)`; O.appendChild(row); continue; }
         const r = await fetch(`/dict?q=${encodeURIComponent(w)}&from=${from}&to=${to}`);
         const j = await r.json();
         const m = j && j.data && j.data.matches && j.data.matches.length ? j.data.matches.map(x => x.text).join(" / ") : null;
