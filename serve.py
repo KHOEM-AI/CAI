@@ -122,6 +122,13 @@ class H(h.SimpleHTTPRequestHandler):
             return self.geo_proxy()
         if self.path.startswith("/ki/"):
             return self.ki_proxy()
+        if self.path.startswith("/vendor/"):
+            rel = urllib.parse.unquote(self.path.split("?")[0].split("#")[0]).lstrip("/")
+            base = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vendor"))
+            real = os.path.realpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), rel))
+            if real.startswith(base + os.sep) and os.path.isfile(real):
+                return super().do_GET()
+            return self.reply(404, b'{"error":"not found"}')
         if self.path.startswith("/tess/") and self.path.split("?")[0][6:] in TESS:
             return super().do_GET()
         if self.path.split("?")[0].split("#")[0] not in PUBLIC:
