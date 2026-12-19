@@ -31,11 +31,25 @@ start_share() {
   done
   echo "  ✘ CAI share not ready (log: ~/cai-share.log)"; return 1
 }
+GPORT="${CAI_GEO_PORT:-5182}"; GPIDF="$HOME/.cai-geo.pid"
+stop_geo() { [ -f "$GPIDF" ] && kill "$(cat "$GPIDF")" 2>/dev/null; rm -f "$GPIDF"; pkill -f "geo-server.mjs $GPORT" 2>/dev/null; return 0; }
+start_geo() {
+  command -v node >/dev/null || { echo "  x CAI geo: node not found"; return 1; }
+  if curl -fs -m 2 "http://127.0.0.1:$GPORT/health" >/dev/null 2>&1; then echo "  ✔ CAI geo        :$GPORT (already running)"; return 0; fi
+  stop_geo
+  ( cd "$ROOT" && exec node "$ROOT/geo-server.mjs" "$GPORT" >"$HOME/cai-geo.log" 2>&1 ) &
+  echo $! > "$GPIDF"
+  for _ in $(seq 1 10); do
+    curl -fs -m 2 "http://127.0.0.1:$GPORT/health" >/dev/null 2>&1 && { echo "  ✔ CAI geo        :$GPORT"; return 0; }
+    sleep 1
+  done
+  echo "  ✘ CAI geo not ready (log: ~/cai-geo.log)"; return 1
+}
 case "${1:-run}" in
-  start)   start_cai; start_share ;;
-  stop)    stop_cai; stop_share; echo "CAI stopped" ;;
-  restart) stop_cai; stop_share; start_cai; start_share ;;
-  run)     start_cai && { start_share; trap 'stop_cai; stop_share; exit' INT TERM; wait "$(cat "$PIDF")"; } ;;
+  start)   start_cai; start_share; start_geo ;;
+  stop)    stop_cai; stop_share; stop_geo; echo "CAI stopped" ;;
+  restart) stop_cai; stop_share; stop_geo; start_cai; start_share; start_geo ;;
+  run)     start_cai && { start_share; start_geo; trap 'stop_cai; stop_share; stop_geo; exit' INT TERM; wait "$(cat "$PIDF")"; } ;;
   sync)    D="${CAI_UI_DIR:-$HOME/ai-project/AI/public/cai}"; mkdir -p "$D" && rm -f "$D/index.html" && cp "$ROOT/cai-scan.html" "$D/" && echo "  ✔ synced → $D" ;;
   tunnel)  command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_share; echo "  → add the https://….trycloudflare.com address to Google Authorized origins, then open it on the other phone"; exec cloudflared tunnel --url "http://127.0.0.1:$SPORT" ;;
   *) echo "usage: $0 [start|run|stop|restart|sync|tunnel]"; exit 1 ;;

@@ -9,6 +9,7 @@ http.createServer(async (req, res) => {
   if (req.method !== "GET") return send(res, 405, { error: "method not allowed" });
   const u = new URL(req.url, "http://x");
   try {
+    if (u.pathname === "/health") return send(res, 200, { ok: true });
     if (!geo.allow("local")) return send(res, 429, { error: "too many requests" });
     if (u.pathname === "/geocode") {
       const q = String(u.searchParams.get("q") || "").trim();
