@@ -18,15 +18,7 @@
     out.style.cssText = "margin-top:6px;font-size:14px;word-break:break-word";
 
     const onMap = (lat, lon) => {
-      try {
-        if (typeof ses === "object" && ses && typeof renderOut === "function") {
-          ses.gps = { lat: +lat.toFixed(6), lon: +lon.toFixed(6), src: "EXIF" };
-          renderOut();
-          if (typeof toast === "function") toast("បានដាក់ទីតាំងលើផែនទី");
-          return true;
-        }
-      } catch (e) {}
-      return false;
+      try { return typeof window.caiSetGps === "function" && !!window.caiSetGps(+lat.toFixed(6), +lon.toFixed(6), "EXIF"); } catch (e) { return false; }
     };
 
     b.onclick = async () => {
