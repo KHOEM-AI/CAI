@@ -154,18 +154,26 @@
     }
   };
   async function recognizeAny(w, f, img) {
-    const tries = [["png", () => img], ["file", () => f], ["url", () => URL.createObjectURL(f)]];
-    let last;
+    const tries = [["dataurl", () => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(img); })], ["png", () => img], ["file", () => f], ["url", () => URL.createObjectURL(f)]];
+    let last; const fails = [];
     for (const [name, get] of tries) {
       try {
-        const x = get();
+        const x = await get();
         if (!x) continue;
         const r = await w.recognize(x);
         console.log("OCR input accepted:", name);
         return r.data;
-      } catch (e) { last = e; console.warn("OCR input rejected:", name, e); }
+      } catch (e) { last = e; fails.push(name + ":" + ((e && (e.message || e.error)) || e)); console.warn("OCR input rejected:", name, e); }
     }
-    throw last || new Error("no readable image");
+    let st = "?";
+    try {
+      const c = document.createElement("canvas"); c.width = 300; c.height = 80;
+      const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 300, 80);
+      g.fillStyle = "#000"; g.font = "48px sans-serif"; g.fillText("HELLO 123", 10, 56);
+      const t = await (await getWorker("eng")).recognize(c.toDataURL("image/png"));
+      st = "ok:" + t.data.text.trim().slice(0, 20);
+    } catch (e2) { st = "fail:" + ((e2 && (e2.message || e2.error)) || e2); }
+    throw new Error("v3 file=" + f.type + "/" + f.size + " img=" + (img && img.size) + " | " + fails.join(" | ") + " | selftest=" + st);
   }
   $("ocGo").onclick = async () => {
     const f = $("ocF").files[0];
