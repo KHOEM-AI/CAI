@@ -9,7 +9,7 @@ import urllib.request
 import http.server as h
 
 KI = "http://127.0.0.1:5001"
-ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan"), ("POST", "/v1/location")}
+ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan"), ("POST", "/v1/location"), ("GET", "/api/geocode"), ("GET", "/api/resolve")}
 MAX_BODY = 8 * 1024 * 1024
 GEO = "http://127.0.0.1:5182"
 DICT = "http://127.0.0.1:8790/api/dictionary"
@@ -54,7 +54,8 @@ class H(h.SimpleHTTPRequestHandler):
         if n > MAX_BODY:
             return self.reply(413, b'{"error":"too large"}')
         body = self.rfile.read(n) if n else None
-        req = urllib.request.Request(KI + sub, data=body, method=self.command)
+        query = "?" + self.path.split("?", 1)[1] if "?" in self.path else ""
+        req = urllib.request.Request(KI + sub + query, data=body, method=self.command)
         if body is not None:
             req.add_header("Content-Type", "application/json")
         t = ki_token()

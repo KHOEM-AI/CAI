@@ -341,11 +341,11 @@ async function expandInput(u){
   const get=async p=>(await fetch(p,{credentials:'same-origin'})).json();
   try{
     if(/^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl)\//i.test(u)){
-      const j=await get('/resolve?u='+encodeURIComponent(/^https?:/i.test(u)?u:'https://'+u));
+      const j=await get('/ki/api/resolve?u='+encodeURIComponent(/^https?:/i.test(u)?u:'https://'+u));
       if(j.url)return j.url;
       toast('ដោះស្រាយ link មិនបាន: '+(j.error||''));return null}
     if(!/^(https?:|geo:|-?\d+\.\d+\s*,)|^[\w.-]+\.[a-z]{2,}\//i.test(u)){
-      const j=await get('/geocode?q='+encodeURIComponent(u)),rs=j.results||[];
+      const j=await get('/ki/api/geocode?q='+encodeURIComponent(u)),rs=j.results||[];
       if(rs.length===1)return 'geo:'+rs[0].lat+','+rs[0].lon;if(rs.length)return await pickPlace(rs);
       toast('រកមិនឃើញទីកន្លែង');return null}
   }catch(e){toast('បញ្ហាបណ្ដាញ');return null}
