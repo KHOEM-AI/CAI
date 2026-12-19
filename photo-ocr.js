@@ -9,6 +9,13 @@
   p.style.cssText = "display:none;position:fixed;right:12px;bottom:176px;z-index:9999;background:#fff;color:#111;padding:10px;border-radius:12px;box-shadow:0 2px 12px #0006;width:290px;max-height:60vh;overflow:auto;font:14px sans-serif";
   p.innerHTML = `<input id="ocId" placeholder="លេខរូបថត" style="width:100%;padding:8px;box-sizing:border-box">
     <input id="ocF" type="file" accept="image/*" style="width:100%;margin:6px 0">
+    <select id="ocLang" style="width:100%;padding:8px;margin-bottom:6px">
+      <option value="khm+eng">ខ្មែរ + អង់គ្លេស</option>
+      <option value="chi_sim+eng">中文 (ចិនសាមញ្ញ) + English</option>
+      <option value="chi_tra+eng">中文 (ចិនប្រពៃណី) + English</option>
+      <option value="eng">English</option>
+      <option value="khm">ខ្មែរ</option>
+    </select>
     <button id="ocGo" style="padding:8px;width:100%">🔤 អានអក្សរ (ខ្មែរ+អង់គ្លេស)</button>
     <div id="ocS" style="margin-top:6px"></div>
     <div id="ocQw" style="display:none;margin-top:6px">
@@ -20,11 +27,13 @@
   const $ = i => document.getElementById(i), say = t => $("ocS").textContent = t;
   b.onclick = () => p.style.display = p.style.display === "none" ? "block" : "none";
   const load = s => new Promise((ok, no) => { const e = document.createElement("script"); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
-  let worker = null;
-  async function getWorker() {
-    if (worker) return worker;
+  let worker = null, wLang = "";
+  async function getWorker(lang) {
+    if (worker && wLang === lang) return worker;
+    if (worker) { try { await worker.terminate(); } catch (e) {} worker = null; }
+    wLang = lang;
     if (!window.Tesseract) await load("/tess/tesseract.min.js");
-    worker = await Tesseract.createWorker("khm+eng", 1, {
+    worker = await Tesseract.createWorker(lang, 1, {
       workerPath: "/tess/worker.min.js",
       corePath: "/tess/",
       langPath: "/tess/",
@@ -78,14 +87,15 @@
     const f = $("ocF").files[0];
     if (!f) return say("ជ្រើសរូបជាមុន");
     try {
-      const w = await getWorker();
+      const w = await getWorker($("ocLang").value);
       say("កំពុងអាន...");
       const img = await shrink(f);
       const { data } = await w.recognize(img);
       const raw = (data.lines && data.lines.length)
         ? data.lines.map(l => ({ t: (l.text || "").trim(), c: l.confidence }))
         : (data.text || "").split("\n").map(s => ({ t: s.trim(), c: null }));
-      const good = raw.filter(x => x.t.length >= 4 && (x.c == null || x.c >= 60) && /[\u1780-\u17FF]{3,}|[A-Za-z]{4,}/.test(x.t));
+      raw.forEach(x => { x.t = x.t.replace(/([\u4E00-\u9FFF])\s+(?=[\u4E00-\u9FFF])/g, "$1"); });
+      const good = raw.filter(x => x.t.length >= 2 && (x.c == null || x.c >= 60) && /[\u1780-\u17FF]{3,}|[A-Za-z]{4,}|[\u4E00-\u9FFF]{2,}/.test(x.t));
       const L = $("ocL"); L.innerHTML = ""; $("ocR").innerHTML = "";
       $("ocQw").style.display = "block";
       if (!good.length) {

@@ -15,7 +15,7 @@ GEO = "http://127.0.0.1:5182"
 GEO_PATHS = {"/geocode", "/resolve", "/photo-latest"}
 PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos.json")
 PHOTO_PATHS = {"/photo", "/photo/add"}
-TESS = {"tesseract.min.js", "worker.min.js", "tesseract-core.wasm.js", "tesseract-core-simd.wasm.js", "tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js", "khm.traineddata.gz", "eng.traineddata.gz"}
+TESS = {"tesseract.min.js", "worker.min.js", "tesseract-core.wasm.js", "tesseract-core-simd.wasm.js", "tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js", "khm.traineddata.gz", "eng.traineddata.gz", "chi_sim.traineddata.gz", "chi_tra.traineddata.gz"}
 PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js", "/photo-latest.js", "/photo-origin.js", "/photo-ocr.js"}  # only the app page is served, never source files
 
 
