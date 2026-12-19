@@ -54,34 +54,27 @@ input[type=text],select{background:var(--pn2);color:inherit;border:1px solid var
 #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:#000d;color:#fff;padding:8px 14px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:9}#toast.on{opacity:1}
 a{color:#0a64c8}body.light a{color:#5aa9ff}iframe{width:100%;height:230px;border:0;border-radius:12px;margin-top:8px}
 .warn{color:#b45f00;margin-top:6px}body.light .warn{color:#ffc107}
-#st.ok{color:#0a7a3a}body.light #st.ok{color:#4cd98a}#st.er{color:#d32f2f}#st.ok::after,#st.er::after,#toast.ok::after,#toast.er::after{content:'';display:inline-block;width:14px;height:14px;margin-left:5px;vertical-align:-2px;background-color:currentColor}#st.ok::after,#toast.ok::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12l5 5L20 6'/%3E%3C/svg%3E") no-repeat center/contain}#st.er::after,#toast.er::after{-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 5l14 14M19 5L5 19'/%3E%3C/svg%3E") no-repeat center/contain}
+#st.ok{color:#0a7a3a}body.light #st.ok{color:#4cd98a}#st.er{color:#d32f2f}
 button:disabled{opacity:.4;cursor:not-allowed}label{display:flex;gap:8px;align-items:center}
 
-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}button[data-n]{display:flex;flex-direction:column;align-items:center;gap:2px}button[data-n] svg,button.sc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg.icn,button svg,a svg{width:1em;height:1em;vertical-align:-0.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:inline-block}
-#i-pin{fill:currentColor;stroke:none}
-:focus{outline:none}
-:focus-visible{outline:2px solid #0a84ff;outline-offset:2px;border-radius:6px}
-</style><style>.r svg,.mu svg,#sh-dev svg{width:18px;height:18px;flex:none;vertical-align:-3px}#sh-dev .r,#sh-in .r{align-items:center;gap:8px}#sh-dev .r>span:last-child{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}</style>
-<style>.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 32% 28%,#fff 0 10%,var(--c1) 40%,var(--c2) 100%);box-shadow:0 0 9px var(--c1),0 3px 4px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.28)}.lamp.on{--c1:#5dff93;--c2:#0b9a3d;animation:lp 2s ease-in-out infinite}.lamp.off{--c1:#ff7a7a;--c2:#b3122b}.lamp.hid{--c1:#ffd95a;--c2:#c28a00}@keyframes lp{50%{box-shadow:0 0 15px var(--c1),0 3px 4px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.28)}}.chip{display:inline-flex;align-items:center;gap:7px;margin-top:5px;margin-right:6px;padding:4px 11px 4px 8px;border-radius:999px;font-size:12px;background:linear-gradient(#fff,#dcebff);box-shadow:0 4px 8px rgba(0,70,160,.28),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,70,160,.12);color:#16335c}</style>
-<style>.phn{display:inline-block;position:relative;width:15px;height:25px;border-radius:5px;background:#0d0f14;border:2px solid #3a4150;vertical-align:-7px;margin-right:3px;box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12)}.phn::before{content:'';position:absolute;inset:3px 1px 2px;border-radius:2px;background:linear-gradient(160deg,#a8e4ff,#3a8bff 55%,#0b3fa8);box-shadow:0 0 9px #4aa8ff,inset 0 0 4px rgba(255,255,255,.7);animation:phg 2.4s ease-in-out infinite}.phn::after{content:'';position:absolute;top:.5px;left:50%;width:5px;height:1.5px;margin-left:-2.5px;border-radius:2px;background:#50586a}.phn.dim::before{filter:grayscale(.85) brightness(.45);box-shadow:none;animation:none}@keyframes phg{50%{box-shadow:0 0 15px #6cc0ff,inset 0 0 6px rgba(255,255,255,.9)}}</style>
-</head><body>
+</style></head><body>
 <div id="app">
-<header><button id="back" aria-label="Back" style="width:40px;height:40px;padding:0"><svg style="transform:rotate(90deg)"><use href="#i-chevron"/></svg></button><div class="logo"><svg width="46" height="52" viewBox="0 0 46 52"><path d="M23 2l19 8v16c0 13-8 21-19 24C12 47 4 39 4 26V10z" fill="#0a3a66" stroke="#0a84ff" stroke-width="3"/><path d="M16 14v24M16 26l14-12M16 26l14 12" stroke="#0a84ff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+<header><button id="back" aria-label="Back" style="width:40px;height:40px;padding:0">←</button><div class="logo"><svg width="46" height="52" viewBox="0 0 46 52"><path d="M23 2l19 8v16c0 13-8 21-19 24C12 47 4 39 4 26V10z" fill="#0a3a66" stroke="#0a84ff" stroke-width="3"/><path d="M16 14v24M16 26l14-12M16 26l14 12" stroke="#0a84ff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
 <div><b>KHOEM<i>-AI</i></b><small>Vision · Count · Locate</small></div></div>
-<div class="hb"><button id="bset" aria-label="Settings"><svg aria-hidden="true"><use href="#i-settings"/></svg></button><button id="bmoon" aria-label="Theme"><svg aria-hidden="true"><use href="#i-moon"/></svg></button><button id="bmore" aria-label="More"><svg aria-hidden="true"><use href="#i-dots"/></svg></button></div></header>
-<nav class="tabs"><button data-v="cam" class="on"><svg aria-hidden="true"><use href="#i-camera"/></svg> Camera</button><button data-v="r360"><svg aria-hidden="true"><use href="#i-cube"/></svg> 360° Scan</button><button data-v="gps"><svg aria-hidden="true"><use href="#i-pin"/></svg> GPS</button><button data-v="share"><svg aria-hidden="true"><use href="#i-people"/></svg> <span id="sh-tabtxt">Share</span></button></nav>
+<div class="hb"><button id="bset">⚙</button><button id="bmoon">☾</button><button id="bmore">⋯</button></div></header>
+<nav class="tabs"><button data-v="cam" class="on">📷 Camera</button><button data-v="r360">🧊 360° Scan</button><button data-v="gps">📍 GPS</button><button data-v="share">👥 Share</button></nav>
 <div id="st">ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម</div>
 
 <section id="v-cam">
  <div class="hero"><div class="ring r1"></div><div class="ring r2"></div>
   <svg viewBox="0 0 200 150"><rect x="14" y="40" width="172" height="96" rx="14" fill="#0f2f4d" stroke="#0a84ff88" stroke-width="3"/><rect x="62" y="22" width="52" height="24" rx="6" fill="#14395c"/><circle cx="100" cy="88" r="40" fill="#082540" stroke="#0a84ff" stroke-width="5"/><circle cx="100" cy="88" r="26" fill="#0b3f73" stroke="#0a84ff99" stroke-width="3"/><path d="M92 74v28M92 88l13-12M92 88l13 12" stroke="#0a84ff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
   <div class="t360">360°</div>
-  <div class="side l"><button data-a="cam"><span><svg aria-hidden="true"><use href="#i-robot"/></svg></span>Count</button><button data-a="gal"><span><svg aria-hidden="true"><use href="#i-cube"/></svg></span>Detect Objects</button><button data-a="r360"><span><svg aria-hidden="true"><use href="#i-target"/></svg></span>360° Scan</button></div>
-  <div class="side r"><button data-a="gps"><span><svg aria-hidden="true"><use href="#i-pin"/></svg></span>GPS Location</button><button data-a="map"><span><svg aria-hidden="true"><use href="#i-map"/></svg></span>Show on Map</button><button data-a="info"><span><svg aria-hidden="true"><use href="#i-image"/></svg></span>Photo Info</button></div></div>
- <button class="big" id="open"><div class="ic"><svg aria-hidden="true"><use href="#i-camera"/></svg></div><div><b>Open Camera</b><small>Take a photo &amp; AI scan (360°)</small></div><div class="go">›</div></button>
- <div class="two"><button id="gal"><b><svg aria-hidden="true"><use href="#i-image"/></svg> Choose from Gallery</b><small>Select photo &amp; scan</small></button><button id="bulk" class="bk"><b><svg aria-hidden="true"><use href="#i-folder"/></svg> Bulk Scan</b><small>Multi-Photo (360°)</small></button></div>
+  <div class="side l"><button data-a="cam"><span>🤖</span>Count</button><button data-a="gal"><span>🧊</span>Detect Objects</button><button data-a="r360"><span>🎯</span>360° Scan</button></div>
+  <div class="side r"><button data-a="gps"><span>📍</span>GPS Location</button><button data-a="map"><span>🗺</span>Show on Map</button><button data-a="info"><span>🖼</span>Photo Info</button></div></div>
+ <button class="big" id="open"><div class="ic">📷</div><div><b>Open Camera</b><small>Take a photo &amp; AI scan (360°)</small></div><div class="go">›</div></button>
+ <div class="two"><button id="gal"><b>🖼 Choose from Gallery</b><small>Select photo &amp; scan</small></button><button id="bulk" class="bk"><b>🗂 Bulk Scan</b><small>Multi-Photo (360°)</small></button></div>
  <div class="two"><div class="card" style="margin:0"><div class="ph" id="cph"></div><h3>Object Counting</h3><div class="mu">Detect and count objects from photo</div></div>
-  <div class="card" style="margin:0" id="clc"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:40px"><svg style="width:40px;height:40px"><use href="#i-pin"/></svg></div><h3>Photo Location</h3><div class="mu">Get GPS location from photo</div></div></div>
+  <div class="card" style="margin:0" id="clc"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:40px">📍</div><h3>Photo Location</h3><div class="mu">Get GPS location from photo</div></div></div>
  <div id="info" class="card hide"></div>
 </section>
 
@@ -89,8 +82,8 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
  <div class="mu">បង្វិលខ្លួនជុំវិញ ថតរូបម្តងមួយៗ ។ រូបជាន់គ្នាអាចធ្វើឱ្យរាប់ស្ទួន ដូច្នេះកែលេខ +/− ក្រោយ ។</div>
  <div class="row" style="margin-top:8px"><button class="big" id="rn" style="width:auto;padding:12px 18px;margin:0"><b>Start</b></button><button id="rf">បញ្ចប់</button><span id="rp" class="mu"></span></div></div></section>
 
-<section id="v-gps" class="hide"><div class="card"><h3>GPS</h3><div id="gl" class="mu"></div><div id="gm"></div><div class="row" style="margin-top:8px"><button id="gk"><svg aria-hidden="true"><use href="#i-send"/></svg> ផ្ញើទីតាំងឧបករណ៍ទៅ KI</button></div><div class="mu" style="margin-top:6px">ប៊ូតុងខាងលើផ្ញើម្តងពេលចុច ។</div><div class="row" style="margin-top:10px"><select id="gn"><option value="1">1</option><option value="5" selected>5</option><option value="10">10</option><option value="15">15</option></select><span class="mu">នាទី</span><button id="ga"><svg aria-hidden="true"><use href="#i-play"/></svg> ចាប់ផ្តើមផ្ញើស្វ័យប្រវត្តិ</button></div><div class="mu" style="margin-top:6px">ដំណើរការតែពេលទំព័រនេះបើក និងអេក្រង់ភ្លឺ ។ ត្រូវចុចចាប់ផ្តើមដោយខ្លួនឯងរាល់ពេល ។ ឈប់ដោយស្វ័យប្រវត្តិបើបរាជ័យ 3 ដងជាប់គ្នា ។</div>
- <div class="row" style="margin-top:8px"><button id="gmap"><svg aria-hidden="true"><use href="#i-pin"/></svg> ផែនទី</button><button id="gsh" aria-label="Share"><svg aria-hidden="true"><use href="#i-locate"/></svg></button><button id="glive"><svg aria-hidden="true"><use href="#i-people"/></svg> ផ្ទាល់</button><button id="gplace"><svg aria-hidden="true"><use href="#i-map"/></svg> ឈ្មោះទីកន្លែង</button><button id="gd"><svg aria-hidden="true"><use href="#i-locate"/></svg> ទីតាំងឧបករណ៍</button><button id="gh"><svg aria-hidden="true"><use href="#i-plus"/></svg> វាយដោយដៃ</button><button id="glink"><svg aria-hidden="true"><use href="#i-link"/></svg> link</button></div>
+<section id="v-gps" class="hide"><div class="card"><h3>GPS</h3><div id="gl" class="mu"></div><div id="gm"></div>
+ <div class="row" style="margin-top:8px"><button id="gmap">ផែនទី</button><button id="gsh">📤</button><button id="glive">👥 ផ្ទាល់</button><button id="gplace">ឈ្មោះទីកន្លែង</button><button id="gd">ទីតាំងឧបករណ៍</button><button id="gh">វាយដោយដៃ</button></div>
  <div class="mu" style="margin-top:6px">GPS ក្នុងរូប = កន្លែងដែលថតរូប មិនមែនទីតាំងពិតរបស់វត្ថុនីមួយៗ ។ Android/Chrome ច្រើនតែលុប GPS ពីរូបដែលជ្រើស ឬថតតាម browser ។ ទីតាំងឧបករណ៍/ដោយដៃមិនមែនជា GPS របស់រូបទេ ។ ផែនទី និងឈ្មោះទីកន្លែងផ្ញើកូអរដោនេទៅ OpenStreetMap តែពេលអ្នកចុច ។</div></div></section>
 
 <section id="v-hist" class="hide"><div class="card"><h3>History</h3><input id="hq" type="text" placeholder="ស្វែងរក (ពេលវេលា / ប្រភេទ)" style="width:100%;margin:6px 0"><div id="hl"></div></div></section>
@@ -99,32 +92,32 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
  <div class="row">Confidence <input id="th" type="range" min="30" max="90" step="5" style="flex:1"><b id="thv"></b></div>
  <div class="row" style="margin-top:8px">Multi-photo <select id="ag"><option value="sum">បូក (sum)</option><option value="max">ធំបំផុតក្នុងរូបមួយ (max)</option></select></div>
  <div class="row" style="margin-top:8px">360° shots <select id="rs"><option>4</option><option>6</option><option selected>8</option><option>12</option></select></div>
- <label style="margin-top:8px"><input type="checkbox" id="dd"> ដកប្រអប់ដែលប្រហែលស្ទួន (IoU &gt; 0.6)</label><label style="margin-top:8px"><input type="checkbox" id="sg"> រក្សា/នាំចេញ GPS (បិទជាលំនាំដើម)</label><div class="mu" style="margin-top:6px">រូបដើមមិនត្រូវបានកែទេ · វិភាគលើច្បាប់ចម្លងក្នុង Memory ។</div><div class="row" style="margin-top:8px"><button id="clr"><svg aria-hidden="true"><use href="#i-trash"/></svg> លុបប្រវត្តិ</button><span id="kis" class="mu"></span></div></div></section>
+ <label style="margin-top:8px"><input type="checkbox" id="dd"> ដកប្រអប់ដែលប្រហែលស្ទួន (IoU &gt; 0.6)</label><label style="margin-top:8px"><input type="checkbox" id="sg"> រក្សា/នាំចេញ GPS (បិទជាលំនាំដើម)</label><div class="mu" style="margin-top:6px">រូបដើមមិនត្រូវបានកែទេ · វិភាគលើច្បាប់ចម្លងក្នុង Memory ។</div><div class="row" style="margin-top:8px"><button id="clr">លុបប្រវត្តិ</button><span id="kis" class="mu"></span></div></div></section>
 
 <!--share-ui--><section id="v-share" class="hide">
- <div class="card" id="sh-login"><h3><svg aria-hidden="true"><use href="#i-people"/></svg> ចែករំលែកទីតាំង · ឧបករណ៍</h3>
+ <div class="card" id="sh-login"><h3>👥 ចែករំលែកទីតាំង · ឧបករណ៍</h3>
   <div class="mu" id="sh-msg">កំពុងភ្ជាប់ server…</div>
   <div id="sh-gbtn" style="margin-top:8px"></div>
   <div class="row" style="margin-top:8px"><input id="sh-api" type="text" placeholder="Server URL" style="flex:1"><button id="sh-apisave">OK</button></div></div>
  <div id="sh-main" class="hide">
-  <div class="card"><div class="row" style="justify-content:space-between"><b id="sh-me"></b><button id="sh-logout"><svg aria-hidden="true"><use href="#i-logout"/></svg> ចាកចេញ</button></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b id="sh-me"></b><button id="sh-logout">ចាកចេញ</button></div></div>
   <div class="card"><h3>ចែករំលែកទីតាំងខ្ញុំ</h3>
    <div class="row"><input id="sh-to" type="text" placeholder="អ៊ីមែលអ្នកទទួល" style="flex:1;min-width:140px"><select id="sh-min"><option value="30">កន្លះម៉ោង</option><option value="60">១ ម៉ោង</option><option value="0">24/7</option></select><button class="big" id="sh-send" style="width:auto;margin:0;padding:8px 16px"><b style="font-size:15px">ផ្ញើ</b></button></div>
    <label style="margin-top:8px"><input type="checkbox" id="sh-mutual"> ទៅវិញទៅមក (គេឃើញខ្ញុំ ហើយខ្ញុំឃើញគេ)</label>
    <label style="margin-top:6px"><input type="checkbox" id="sh-awake"> ទុកអេក្រង់បើកពេលកំពុងចែករំលែក</label>
    <div class="mu" style="margin-top:6px">អ្នកទទួលត្រូវចុច "យល់ព្រម" ជាមុន ទើបឃើញទីតាំង។ 24/7 បន្តរហូតដល់ចុច "បិទ"។ ទីតាំងផ្ញើបានតែពេល app នេះបើក។</div>
    <div id="sh-outl"></div>
-   <div class="row" style="margin-top:8px"><button id="sh-stopall" class="hide"><svg aria-hidden="true"><use href="#i-trash"/></svg> បិទការចែករំលែកទាំងអស់</button></div></div>
+   <div class="row" style="margin-top:8px"><button id="sh-stopall" class="hide">បិទការចែករំលែកទាំងអស់</button></div></div>
   <div class="card"><h3>គេចែករំលែកមកខ្ញុំ</h3><div id="sh-inl"></div><div id="sh-map"></div></div>
   <div class="card"><h3>ឧបករណ៍របស់ខ្ញុំ</h3><div id="sh-dev"></div>
    <div class="row" style="margin-top:8px"><input id="sh-dn" type="text" placeholder="ឈ្មោះឧបករណ៍នេះ" style="flex:1;min-width:120px"><button id="sh-dreg">តាមដានឧបករណ៍នេះ</button></div>
    <textarea id="sh-key" class="hide" readonly rows="5" style="width:100%;margin-top:8px;background:var(--pn2);color:inherit;border:1px solid var(--ln);border-radius:10px;padding:8px;font:11px monospace"></textarea>
-   <div class="mu" style="margin-top:6px">ឃើញទីតាំងបានតែពេល app បើកលើឧបករណ៍នោះ ហើយមានអ៊ីនធឺណិត។ ឧបករណ៍ដែលមិនអាចបើក app (កាមេរ៉ា ។ល។) ចុច <svg aria-hidden="true"><use href="#i-key"/></svg> ដើម្បីបាន key សម្រាប់ផ្ញើទីតាំងដោយ HTTP។</div></div>
+   <div class="mu" style="margin-top:6px">ឃើញទីតាំងបានតែពេល app បើកលើឧបករណ៍នោះ ហើយមានអ៊ីនធឺណិត។ ឧបករណ៍ដែលមិនអាចបើក app (កាមេរ៉ា ។ល។) ចុច 🔑 ដើម្បីបាន key សម្រាប់ផ្ញើទីតាំងដោយ HTTP។</div></div>
   <div class="card hide" id="sh-blk"><h3>បានទប់ស្កាត់</h3><div id="sh-bl"></div></div>
  </div></section><!--/share-ui--><div id="out"></div>
 <input id="fc" type="file" accept="image/*" capture="environment" hidden><input id="fg" type="file" accept="image/*" hidden><input id="fb" type="file" accept="image/*" multiple hidden><input id="fr" type="file" accept="image/*" capture="environment" hidden>
 </div>
-<nav class="nav"><button data-n="cam" class="on"><svg aria-hidden="true"><use href="#i-home"/></svg></button><button data-n="hist"><svg aria-hidden="true"><use href="#i-history"/></svg></button><button class="sc" id="sc"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button data-n="res"><svg aria-hidden="true"><use href="#i-chart"/></svg></button><button data-n="set"><svg aria-hidden="true"><use href="#i-settings"/></svg></button></nav>
+<nav class="nav"><button data-n="cam" class="on"><span>🏠</span>Home</button><button data-n="hist"><span>🕘</span>History</button><button class="sc" id="sc">⛶</button><button data-n="res"><span>📊</span>Results</button><button data-n="set"><span>⚙</span>Settings</button></nav>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KI='/ki/api';
@@ -133,17 +126,16 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const KM={person:'មនុស្ស',cat:'ឆ្មា',dog:'ឆ្កែ',bird:'បក្សី',horse:'សេះ',sheep:'ចៀម',cow:'គោ',elephant:'ដំរី',bottle:'ដប',cup:'ពែង',knife:'កាំបិត',scissors:'កន្ត្រៃ','cell phone':'ទូរស័ព្ទ',laptop:'កុំព្យូទ័រ',tv:'ទូរទស្សន៍',banana:'ចេក',apple:'ផ្លែប៉ោម',orange:'ក្រូច',car:'ឡាន',motorcycle:'ម៉ូតូ',bicycle:'កង់',truck:'ឡានដឹកទំនិញ',bus:'ឡានក្រុង','potted plant':'រុក្ខជាតិ'};
 const nm=l=>KM[l]?KM[l]+' · '+l:l;
 let cfg=Object.assign({th:50,agg:'sum',rs:8,light:0,dd:1,sg:0},ls.get('cai:cfg',{})),hist=ls.get('cai:hist',[]),ses=null,model=null,lastImg=null,ring=0,view='cam';
-const say=(t,k)=>{const e=$('#st');e.textContent=t;e.className=k||''},toast=(t,k)=>{const e=$('#toast');e.textContent=t;e.className=(k||'')+' on';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',1800)};
+const say=(t,k)=>{const e=$('#st');e.textContent=t;e.className=k||''},toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('ទាញមិនបាន'));document.head.appendChild(s)});
 async function getModel(){if(model)return model;say('កំពុងទាញម៉ូដែល (ត្រូវអ៊ីនធឺណិតលើកដំបូង)…');
- await load('vendor/jsdelivr/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await load('vendor/jsdelivr/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
- model=await cocoSsd.load({modelUrl:'vendor/coco/model.json'});return model}
+ await load('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await load('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+ model=await cocoSsd.load({base:'lite_mobilenet_v2'});return model}
 let mapOn=0,place='',cap={scans:false,scan:false};
 const cn=s=>s.runs[s.cur].counts;
-function busy(on,done){document.body.classList.toggle('busy',!!on);const b=$('#sc');b.classList.toggle('busy',!!on);b.classList.toggle('done',!!done);b.innerHTML=on?'<svg aria-hidden="true"><use href="#i-loading"/></svg>':done?'<svg aria-hidden="true"><use href="#i-check"/></svg>':'<svg aria-hidden="true"><use href="#i-plus"/></svg>';if(done)setTimeout(()=>{b.classList.remove('done');b.innerHTML='<svg aria-hidden="true"><use href="#i-plus"/></svg>'},2500)}
+function busy(on,done){document.body.classList.toggle('busy',!!on);const b=$('#sc');b.classList.toggle('busy',!!on);b.classList.toggle('done',!!done);b.textContent=on?'◔':done?'✓':'⛶';if(done)setTimeout(()=>{b.classList.remove('done');b.textContent='⛶'},2500)}
 function exifAll(buf){try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return{};let o=2;
  while(o<v.byteLength-4){const m=v.getUint16(o),len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiff(v,o+10);if((m&0xFF00)!==0xFF00)break;o+=2+len}}catch(e){}return{}}
-function gpsT(r){try{if(!(r.ds&&r.ts&&r.ts.length===3))return null;const m=/^(\d{4}):(\d\d):(\d\d)/.exec(r.ds);if(!m)return null;if(!r.ts.every(isFinite))return null;const q=x=>String(Math.floor(x)).padStart(2,'0');return m[1]+'-'+m[2]+'-'+m[3]+' '+q(r.ts[0])+':'+q(r.ts[1])+':'+q(r.ts[2])+' UTC'}catch(e){return null}}
 function tiff(v,t){const le=v.getUint16(t)===0x4949,g16=o=>v.getUint16(o,le),g32=o=>v.getUint32(o,le),out={};
  const val=(ty,n,vo)=>{const sz={1:1,2:1,3:2,4:4,5:8}[ty]||1,p=n*sz>4?t+g32(vo):vo;
   if(ty===2){let r='';for(let i=0;i<n-1;i++)r+=String.fromCharCode(v.getUint8(p+i));return r.trim()}
@@ -152,10 +144,10 @@ function tiff(v,t){const le=v.getUint16(t)===0x4949,g16=o=>v.getUint16(o,le),g32
  const ifd=(o,cb)=>{const n=g16(o);for(let i=0;i<n;i++){const e=o+2+i*12;cb(g16(e),g16(e+2),g32(e+4),e+8)}};
  let gp=0,ex=0;ifd(t+g32(t+4),(tag,ty,n,vo)=>{if(tag===0x8825)gp=g32(vo);else if(tag===0x8769)ex=g32(vo);else if(tag===0x10F)out.make=val(ty,n,vo);else if(tag===0x110)out.model=val(ty,n,vo)});
  if(ex)ifd(t+ex,(tag,ty,n,vo)=>{const x=()=>val(ty,n,vo);if(tag===0x9003)out.date=x();else if(tag===0x8827)out.iso=x();else if(tag===0x829D)out.f=(x()||[])[0];else if(tag===0x829A)out.exp=(x()||[])[0];else if(tag===0x920A)out.focal=(x()||[])[0]});
- if(gp){const r={};ifd(t+gp,(tag,ty,n,vo)=>{if(tag===1)r.la=String.fromCharCode(v.getUint8(vo));if(tag===3)r.lo=String.fromCharCode(v.getUint8(vo));if(tag===2)r.lat=val(ty,n,vo);if(tag===4)r.lon=val(ty,n,vo);if(tag===7)r.ts=val(ty,n,vo);if(tag===0x1D)r.ds=val(ty,n,vo);if(tag===0x1F)r.err=(val(ty,n,vo)||[])[0]});
-  if(r.lat&&r.lon){const d=a=>a[0]+a[1]/60+a[2]/3600,la=d(r.lat)*(r.la==='S'?-1:1),lo=d(r.lon)*(r.lo==='W'?-1:1);if(isFinite(la)&&isFinite(lo)&&(la||lo))out.gps={lat:+la.toFixed(6),lon:+lo.toFixed(6),src:'EXIF',t:gpsT(r),acc:(isFinite(r.err)?Math.round(r.err):null)}}}
+ if(gp){const r={};ifd(t+gp,(tag,ty,n,vo)=>{if(tag===1)r.la=String.fromCharCode(v.getUint8(vo));if(tag===3)r.lo=String.fromCharCode(v.getUint8(vo));if(tag===2)r.lat=val(ty,n,vo);if(tag===4)r.lon=val(ty,n,vo)});
+  if(r.lat&&r.lon){const d=a=>a[0]+a[1]/60+a[2]/3600,la=d(r.lat)*(r.la==='S'?-1:1),lo=d(r.lon)*(r.lo==='W'?-1:1);if(isFinite(la)&&isFinite(lo)&&(la||lo))out.gps={lat:+la.toFixed(6),lon:+lo.toFixed(6),src:'EXIF'}}}
  return out}
-const devGps=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);let best=null,done=false,wid=null;const fin=()=>{if(done)return;done=true;if(wid!=null)navigator.geolocation.clearWatch(wid);clearTimeout(tm);if(best&&best.acc>100&&typeof toast==='function')toast('GPS មិនទាន់ច្បាស់ ±'+best.acc+' ម៉ែត្រ · ចេញក្រៅអគារ ហើយសាកម្ដងទៀត');ok(best)};const tm=setTimeout(fin,12000);wid=navigator.geolocation.watchPosition(p=>{const c={lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),src:'device'};if(!best||c.acc<best.acc)best=c;if(best.acc<=25)fin()},()=>fin(),{enableHighAccuracy:true,maximumAge:0,timeout:12000})});
+const devGps=()=>new Promise(ok=>{if(!navigator.geolocation)return ok(null);navigator.geolocation.getCurrentPosition(p=>ok({lat:+p.coords.latitude.toFixed(6),lon:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),src:'device'}),()=>ok(null),{enableHighAccuracy:true,timeout:10000})});
 function thumb(im,boxes,max,q){const s=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*s;c.height=im.naturalHeight*s;const x=c.getContext('2d'),fs=Math.max(11,c.width/32);
  x.drawImage(im,0,0,c.width,c.height);if(boxes){x.lineWidth=Math.max(2,c.width/200);x.strokeStyle=x.fillStyle='#00e676';x.font=fs+'px sans-serif';boxes.forEach(b=>{const[a,y,w,h]=b.bbox.map(n=>n*s);x.strokeRect(a,y,w,h);x.fillText(b.class+(b.score?' '+Math.round(b.score*100)+'%':''),a+2,y+fs)})}
  return c.toDataURL('image/jpeg',q)}
@@ -164,7 +156,7 @@ function dedupe(bx){const keep=[],dup=[];bx.slice().sort((a,b)=>b.score-a.score)
 function quality(im){const w=160,h=Math.max(8,Math.round(160*im.naturalHeight/im.naturalWidth)),c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);
  const d=x.getImageData(0,0,w,h).data,g=[];let sm=0;for(let i=0;i<d.length;i+=4){const v=.3*d[i]+.59*d[i+1]+.11*d[i+2];g.push(v);sm+=v}
  let L=0,n=0;for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const i=y*w+X,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];L+=l*l;n++}return{dark:sm/g.length<45,blur:L/n<150}}
-async function runDetect(im){const m=await getModel(),bx=await m.detect(im,1000,cfg.th/100),dd=dedupe(bx),use=cfg.dd?dd.keep:bx,counts={},cf={};
+async function runDetect(im){const m=await getModel(),bx=await m.detect(im,100,cfg.th/100),dd=dedupe(bx),use=cfg.dd?dd.keep:bx,counts={},cf={};
  use.forEach(b=>{counts[b.class]=(counts[b.class]||0)+1;(cf[b.class]=cf[b.class]||[]).push(b.score)});
  const conf={};Object.keys(cf).forEach(k=>conf[k]={avg:cf[k].reduce((x,y)=>x+y,0)/cf[k].length,min:Math.min(...cf[k])});
  return{time:Date.now(),counts,conf,dup:dd.dup.length,n:use.length,prev:thumb(im,use,720,.7)}}
@@ -173,110 +165,160 @@ async function one(f){const buf=await f.arrayBuffer(),ex=exifAll(buf),im=new Ima
  return{name:f.name,size:f.size,w:im.naturalWidth,h:im.naturalHeight,date:f.lastModified,ex,gps:ex.gps||null,q:quality(im),runs:[r],cur:0,th:thumb(im,null,110,.6),im}}
 async function rescan(){const s=ses.shots[ses.shots.length-1];busy(1);say('កំពុងស្កេនឡើងវិញ…');
  try{s.runs.push(await runDetect(s.im));s.cur=s.runs.length-1;busy(0,1);say('ស្កេនឡើងវិញរួច · លទ្ធផលចាស់នៅរក្សា','ok')}catch(e){busy(0,0);say('ស្កេនមិនបាន: '+e.message,'er')}renderOut()}
-function exifLocal(d){const m=/^(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/.exec(d||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():null}
-async function nearNow(sh){try{if(!sh||sh.gps||!ses||ses.gps)return;const t=exifLocal(sh.ex&&sh.ex.date);if(t==null)return;const d=Date.now()-t;if(d>300000||d<-120000)return;say('រូបទើបថត · កំពុងយកទីតាំងទូរសព្ទ…');const g=await devGps();if(g&&ses&&!ses.gps)ses.gps={lat:g.lat,lon:g.lon,acc:g.acc,src:'device-now'}}catch(e){}}
 async function run(files,mode,append){if(!append||!ses||ses.mode!==mode){ses={id:'s'+Date.now(),time:new Date().toISOString(),mode,shots:[],adj:{}};mapOn=0;place=''}
  busy(1);let i=0,ok=0;for(const f of files){i++;if(!/^image\//.test(f.type)||f.size>25e6){toast('ឯកសារមិនត្រឹមត្រូវ (ត្រូវជារូប ≤ 25MB)');continue}
-  say('កំពុងវិភាគ '+i+'/'+files.length+'…');try{ses.shots.push(await one(f));ok++;await nearNow(ses.shots[ses.shots.length-1])}catch(e){say('វិភាគមិនបាន: '+e.message,'er')}}
+  say('កំពុងវិភាគ '+i+'/'+files.length+'…');try{ses.shots.push(await one(f));ok++}catch(e){say('វិភាគមិនបាន: '+e.message,'er')}}
  busy(0,ok);if(ok)say('វិភាគរួច · សូមពិនិត្យលទ្ធផល','ok');renderOut()}
 function totals(){const t={};if(!ses)return t;const ks=new Set();ses.shots.forEach(s=>Object.keys(cn(s)).forEach(k=>ks.add(k)));Object.keys(ses.adj).forEach(k=>ks.add(k));
  ks.forEach(k=>{const a=ses.shots.map(s=>cn(s)[k]||0),b=a.length?(cfg.agg==='max'?Math.max(...a):a.reduce((x,y)=>x+y,0)):0,v=b+(ses.adj[k]||0);if(v>0)t[k]=v});return t}
 const sgps=()=>ses&&(ses.shots.find(s=>s.gps)||{}).gps||null,anyg=()=>sgps()||(ses&&ses.gps)||window.__me||null;
 const mapUrl=g=>`https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=18/${g.lat}/${g.lon}`;
 /*CA-START*/
-// រាប់វត្ថុអ្វីក៏បាន: user draws a box on ONE example; we find look-alikes by normalised cross-correlation (offline, no model, any object/material).
+// រាប់វត្ថុអ្វីក៏បាន: user draws a box on ONE example; we find look-alikes by masked normalised cross-correlation (offline, no model, any object/material).
+// Only the central ellipse of the box is compared (3 sizes tried, best score wins), so a loosely drawn box (gaps, neighbours, background) does not hurt the match.
 function caGray(d,w,h){const g=new Float32Array(w*h);for(let i=0,j=0;i<g.length;i++,j+=4)g[i]=.299*d[j]+.587*d[j+1]+.114*d[j+2];return g}
 function caSample(g,W,H,x,y){x=Math.min(W-1,Math.max(0,x));y=Math.min(H-1,Math.max(0,y));const x0=x|0,y0=y|0,x1=Math.min(W-1,x0+1),y1=Math.min(H-1,y0+1),fx=x-x0,fy=y-y0,a=g[y0*W+x0],b=g[y0*W+x1],c=g[y1*W+x0],d=g[y1*W+x1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy}
 function caShrink(g,W,H,nw,nh){const o=new Float32Array(nw*nh);for(let y=0;y<nh;y++){const y0=Math.floor(y*H/nh),y1=Math.max(y0+1,Math.floor((y+1)*H/nh));for(let x=0;x<nw;x++){const x0=Math.floor(x*W/nw),x1=Math.max(x0+1,Math.floor((x+1)*W/nw));let s=0,n=0;for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){s+=g[j*W+i];n++}o[y*nw+x]=s/n}}return o}
-function caScan(g0,W0,H0,box,o){o=o||{};const scales=o.scales||[.7,.85,1,1.2,1.4],MIN=o.min==null?.45:o.min;
- let f=Math.min(1,Math.sqrt((o.area||380)/(box.w*box.h)),(o.maxSide||640)/Math.max(W0,H0));
+function caScan(g0,W0,H0,box,o){o=o||{};const scales=o.scales||[.8,1,1.25],MIN=o.min==null?.45:o.min,masks=o.mask?[o.mask]:[.5,.7,.9];let used=0,flat=0;
+ const f=Math.min(1,Math.sqrt((o.area||380)/(box.w*box.h)),(o.maxSide||640)/Math.max(W0,H0));
  const W=Math.max(8,Math.round(W0*f)),H=Math.max(8,Math.round(H0*f)),g=f<1?caShrink(g0,W0,H0,W,H):g0,rx=W/W0,ry=H/H0;
  const bx=box.x*rx,by=box.y*ry,bw=box.w*rx,bh=box.h*ry,tw0=Math.round(bw),th0=Math.round(bh);
  if(Math.min(tw0,th0)<5)return{error:'small'};
- const S=new Float64Array((W+1)*(H+1)),Q=new Float64Array((W+1)*(H+1));
- for(let y=0;y<H;y++){let rs=0,rq=0;for(let x=0;x<W;x++){const v=g[y*W+x];rs+=v;rq+=v*v;S[(y+1)*(W+1)+x+1]=S[y*(W+1)+x+1]+rs;Q[(y+1)*(W+1)+x+1]=Q[y*(W+1)+x+1]+rq}}
- const rect=(A,x,y,w,h)=>A[(y+h)*(W+1)+x+w]-A[y*(W+1)+x+w]-A[(y+h)*(W+1)+x]+A[y*(W+1)+x];
+ const P=W+1,PS=new Float64Array(P*H),PQ=new Float64Array(P*H); // row prefix sums of I and I*I
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=g[y*W+x];PS[y*P+x+1]=PS[y*P+x]+v;PQ[y*P+x+1]=PQ[y*P+x]+v*v}
  const st=Math.max(1,Math.round(Math.min(tw0,th0)/8)),cands=[];
- for(const sc of scales){const tw=Math.max(4,Math.round(tw0*sc)),th=Math.max(4,Math.round(th0*sc));if(tw>=W||th>=H)continue;
-  const N=tw*th,T=new Float32Array(N);let m=0;
-  for(let j=0;j<th;j++)for(let i=0;i<tw;i++){const v=caSample(g,W,H,bx+(i+.5)*bw/tw-.5,by+(j+.5)*bh/th-.5);T[j*tw+i]=v;m+=v}
-  m/=N;let nn=0;for(let i=0;i<N;i++){T[i]-=m;nn+=T[i]*T[i]}
-  if(Math.sqrt(nn/N)<2)return{error:'flat'};
-  const ts=Math.sqrt(nn/N);nn=Math.sqrt(nn);for(let i=0;i<N;i++)T[i]/=nn;
-  const gw=Math.floor((W-tw)/st)+1,gh=Math.floor((H-th)/st)+1,map=new Float32Array(gw*gh);
-  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const x=gx*st,y=gy*st,sI=rect(S,x,y,tw,th),vt=rect(Q,x,y,tw,th)-sI*sI/N;if(vt<N*4)continue;
-   let dot=0;for(let j=0;j<th;j++){const b=(y+j)*W+x,tb=j*tw;for(let i=0;i<tw;i++)dot+=g[b+i]*T[tb+i]}const ex=Math.abs(Math.log(Math.sqrt(vt/N)/ts))-.2;map[gy*gw+gx]=dot/Math.sqrt(vt)*(ex>0?Math.exp(-ex*ex/.125):1)}
+ for(const RM of masks)for(const sc of scales){const tw=Math.max(4,Math.round(tw0*sc)),th=Math.max(4,Math.round(th0*sc));if(tw>=W||th>=H)continue;
+  const A=new Int32Array(th),B=new Int32Array(th);let Nm=0; // ellipse mask: columns [A[j],B[j]) of row j
+  for(let j=0;j<th;j++){const dy=(j+.5-th/2)/(th/2),q=RM*RM-dy*dy;if(q<=0){A[j]=B[j]=0;continue}const hw=Math.sqrt(q)*tw/2;A[j]=Math.max(0,Math.round(tw/2-hw));B[j]=Math.min(tw,Math.round(tw/2+hw));Nm+=B[j]-A[j]}
+  if(Nm<12)continue;
+  const T=new Float32Array(tw*th);let m=0;
+  for(let j=0;j<th;j++)for(let i=A[j];i<B[j];i++){const v=caSample(g,W,H,bx+(i+.5)*bw/tw-.5,by+(j+.5)*bh/th-.5);T[j*tw+i]=v;m+=v}
+  m/=Nm;let nn=0;for(let j=0;j<th;j++)for(let i=A[j];i<B[j];i++){T[j*tw+i]-=m;nn+=T[j*tw+i]*T[j*tw+i]}
+  const ts=Math.sqrt(nn/Nm);if(ts<2){flat++;continue}used++;
+  const hc=1-(o.handicap==null?.15:o.handicap)*(.9-RM),nt=Math.sqrt(nn),gw=Math.floor((W-tw)/st)+1,gh=Math.floor((H-th)/st)+1,map=new Float32Array(gw*gh);
+  const win=(x,y)=>{let sI=0,sQ=0;for(let j=0;j<th;j++){const r=(y+j)*P+x;sI+=PS[r+B[j]]-PS[r+A[j]];sQ+=PQ[r+B[j]]-PQ[r+A[j]]}
+   const vt=sQ-sI*sI/Nm;if(vt<Nm*4)return 0;let dot=0;for(let j=0;j<th;j++){const b=(y+j)*W+x,tb=j*tw;for(let i=A[j];i<B[j];i++)dot+=g[b+i]*T[tb+i]}
+   const ex=Math.abs(Math.log(Math.sqrt(vt/Nm)/ts))-.2;return dot/(nt*Math.sqrt(vt))*(ex>0?Math.exp(-ex*ex/.125):1)*hc};
+  for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++)map[gy*gw+gx]=win(gx*st,gy*st);
   for(let gy=0;gy<gh;gy++)for(let gx=0;gx<gw;gx++){const v=map[gy*gw+gx];if(v<MIN)continue;let ok=true;
    for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++){const X=gx+dx,Y=gy+dy;if((dx||dy)&&X>=0&&Y>=0&&X<gw&&Y<gh&&map[Y*gw+X]>v){ok=false;break}}
-   if(ok)cands.push({cx:(gx*st+tw/2)/rx,cy:(gy*st+th/2)/ry,w:tw/rx,h:th/ry,s:v})}}
+   if(!ok)continue;let bs=v,bx=gx*st,by=gy*st; // refine between grid points
+   for(let dy=1-st;dy<st;dy++)for(let dx=1-st;dx<st;dx++){const X=gx*st+dx,Y=gy*st+dy;if((!dx&&!dy)||X<0||Y<0||X>W-tw||Y>H-th)continue;const q=win(X,Y);if(q>bs){bs=q;bx=X;by=Y}}
+   cands.push({cx:(bx+tw/2)/rx,cy:(by+th/2)/ry,w:tw/rx,h:th/ry,s:bs})}}
+ if(!used)return{error:flat?'flat':'small'};
  return{cands}}
 function caPick(cands,thr){const a=[];cands.filter(c=>c.s>=thr).sort((p,q)=>q.s-p.s).forEach(c=>{if(!a.some(k=>{const w=Math.min(c.w,k.w),h=Math.min(c.h,k.h);return Math.abs(c.cx-k.cx)<.55*w&&Math.abs(c.cy-k.cy)<.55*h}))a.push(c)});return a}
 /*CA-END*/
+/*CB-START*/
+// របៀបពណ៌: learn the colour of ONE example (stone, fruit, flower, leaf...), segment everything that colour, then split touching blobs with a distance transform.
+function caLabAt(r,g,b){const f=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)},R=f(r),G=f(g),B=f(b),h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,
+ x=h((.4124*R+.3576*G+.1805*B)/.95047),y=h(.2126*R+.7152*G+.0722*B),z=h((.0193*R+.1192*G+.9505*B)/1.08883);return[116*y-16,500*(x-y),200*(y-z)]}
+function caBlobPrep(d,W,H,box,o){o=o||{};const f=Math.min(1,(o.maxSide||480)/Math.max(W,H)),w=Math.max(8,Math.round(W*f)),h=Math.max(8,Math.round(H*f)),n=w*h,L=new Float32Array(n),A=new Float32Array(n),B=new Float32Array(n);
+ for(let y=0;y<h;y++){const y0=Math.floor(y*H/h),y1=Math.max(y0+1,Math.floor((y+1)*H/h));for(let x=0;x<w;x++){const x0=Math.floor(x*W/w),x1=Math.max(x0+1,Math.floor((x+1)*W/w));let r=0,g=0,b=0,c=0;
+  for(let j=y0;j<y1;j++)for(let i=x0;i<x1;i++){const k=(j*W+i)*4;r+=d[k];g+=d[k+1];b+=d[k+2];c++}
+  const l=caLabAt(r/c,g/c,b/c),p=y*w+x;L[p]=l[0];A[p]=l[1];B[p]=l[2]}}
+ const bx=box.x*w/W,by=box.y*h/H,bw=box.w*w/W,bh=box.h*h/H,cx=bx+bw/2,cy=by+bh/2,S=[0,0,0],Q=[0,0,0];let m=0;
+ for(let y=Math.max(0,Math.floor(by));y<Math.min(h,Math.ceil(by+bh));y++)for(let x=Math.max(0,Math.floor(bx));x<Math.min(w,Math.ceil(bx+bw));x++){
+  const dx=(x+.5-cx)/(bw/2),dy=(y+.5-cy)/(bh/2);if(dx*dx+dy*dy>(o.mask||.5)*(o.mask||.5))continue;const p=y*w+x;
+  S[0]+=L[p];S[1]+=A[p];S[2]+=B[p];Q[0]+=L[p]*L[p];Q[1]+=A[p]*A[p];Q[2]+=B[p]*B[p];m++}
+ if(m<6)return{error:'small'};const mu=S.map(v=>v/m),floor=[7,5,5],sd=Q.map((v,i)=>Math.max(floor[i],Math.sqrt(Math.max(0,v/m-mu[i]*mu[i]))));
+ return{w,h,f,L,A,B,mu,sd,box:{x:bx,y:by,w:bw,h:bh}}}
+function caBlobCount(P,tol,o){o=o||{};const{w,h,L,A,B,mu,sd,box}=P,n=w*h,t2=tol*tol;let M=new Uint8Array(n);
+ for(let i=0;i<n;i++){const a=(L[i]-mu[0])/sd[0],b=(A[i]-mu[1])/sd[1],c=(B[i]-mu[2])/sd[2];M[i]=a*a+b*b+c*c<=t2?1:0}
+ const er=s=>{const r=new Uint8Array(n);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;r[p]=s[p]&s[p-1]&s[p+1]&s[p-w]&s[p+w]}return r},
+  di=s=>{const r=new Uint8Array(n);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;r[p]=s[p]|s[p-1]|s[p+1]|s[p-w]|s[p+w]}return r};
+ M=di(er(M)); // opening removes speckle
+ const INF=1e9,D=new Float32Array(n);for(let i=0;i<n;i++)D[i]=M[i]?INF:0; // chamfer 3-4 distance transform
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!M[p])continue;let v=D[p];if(x==0||y==0){D[p]=Math.min(v,3);continue}v=Math.min(v,D[p-1]+3,D[p-w]+3,D[p-w-1]+4);if(x<w-1)v=Math.min(v,D[p-w+1]+4);D[p]=v}
+ for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const p=y*w+x;if(!M[p])continue;let v=D[p];if(x==w-1||y==h-1){D[p]=Math.min(v,3);continue}v=Math.min(v,D[p+1]+3,D[p+w]+3,D[p+w+1]+4);if(x>0)v=Math.min(v,D[p+w-1]+4);D[p]=v}
+ for(let i=0;i<n;i++)D[i]=M[i]?D[i]/3:0;
+ // size of one object = deepest point of the mask inside the drawn box (a touching pile cannot inflate it), kept near the box size
+ const bs=.5*Math.sqrt(box.w*box.h);let dm=0;
+ {const cx=box.x+box.w/2,cy=box.y+box.h/2;for(let y=Math.max(0,Math.floor(box.y));y<Math.min(h,Math.ceil(box.y+box.h));y++)for(let x=Math.max(0,Math.floor(box.x));x<Math.min(w,Math.ceil(box.x+box.w));x++){const dx=(x+.5-cx)/(box.w/2),dy=(y+.5-cy)/(box.h/2);if(dx*dx+dy*dy<=.49&&D[y*w+x]>dm)dm=D[y*w+x]}}
+ let r0=Math.min(1.1*bs,Math.max(.6*bs,dm));
+ r0=Math.max(3,r0);const A0=Math.PI*r0*r0,pk=[];
+ for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x,v=D[p];if(v<.45*r0)continue;let ok=true;for(let dy=-1;dy<=1&&ok;dy++)for(let dx=-1;dx<=1;dx++)if((dx||dy)&&D[p+dy*w+dx]>v){ok=false;break}if(ok)pk.push([x,y,v])}
+ pk.sort((a,b)=>b[2]-a[2]);const acc=[],rs=(o.sep||.85)*r0;for(const c of pk)if(!acc.some(a=>Math.hypot(a[0]-c[0],a[1]-c[1])<rs))acc.push(c);
+ // blobs with no peak but a plausible area still count once
+ const lab=new Int32Array(n),has=new Set();let nl=0;const ccOf=new Int32Array(n);
+ for(let i=0;i<n;i++)if(M[i]&&!lab[i]){nl++;const q=[i];lab[i]=nl;let a=0,sx=0,sy=0;while(q.length){const p=q.pop();a++;const x=p%w,y=(p-x)/w;sx+=x;sy+=y;for(const k of[-1,1,-w,w]){const t=p+k;if(t<0||t>=n||lab[t]||!M[t])continue;if(k==-1&&x==0||k==1&&x==w-1)continue;lab[t]=nl;q.push(t)}}ccOf[nl]=a;ccOf[nl+0]=a;(ccOf.cc=ccOf.cc||{})[nl]=[a,sx/a,sy/a]}
+ acc.forEach(c=>has.add(lab[c[1]*w+c[0]]));const out=acc.map(c=>({cx:(c[0]+.5)/P.f,cy:(c[1]+.5)/P.f,r:r0/P.f}));
+ for(const k in ccOf.cc){const[a,x,y]=ccOf.cc[k];if(!has.has(+k)&&a>=.4*A0)out.push({cx:(x+.5)/P.f,cy:(y+.5)/P.f,r:r0/P.f})}
+ return{marks:out,r0:r0/P.f}}
+/*CB-END*/
 let ca=null;
 function caOpen(){if(!ses||!ses.shots.length)return;const im=ses.shots[ses.shots.length-1].im,sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*sc),H=Math.round(im.naturalHeight*sc);
  const el=document.createElement('div');el.id='ca';el.style.cssText='position:fixed;inset:0;z-index:20;overflow:auto;padding:12px;background:var(--bg)';
- el.innerHTML=`<div class="card" style="margin-top:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0"><svg aria-hidden="true"><use href="#i-target"/></svg> រាប់វត្ថុអ្វីក៏បាន</h3><button id="ca-x" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
- <div class="mu" id="ca-h" style="margin-top:6px">១) អូសគូសប្រអប់ជុំវិញវត្ថុ <b>១</b> ដែលចង់រាប់ (ឧ. សរសៃដែក ១) → app រកវត្ថុដូចគ្នាទាំងអស់ · ២) ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម</div>
+ el.innerHTML=`<div class="card" style="margin-top:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🎯 រាប់វត្ថុអ្វីក៏បាន</h3><button id="ca-x" aria-label="Close">✕</button></div>
+ <div class="mu" id="ca-h" style="margin-top:6px">១) ជ្រើសរបៀប · ២) អូសគូសប្រអប់ <b>តឹងៗ</b> ជុំវិញវត្ថុ <b>១</b> ដែលចង់រាប់ → app រកវត្ថុដូចគ្នាទាំងអស់ · ៣) ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម</div>
+ <div class="row" style="margin-top:8px"><button id="ca-m1" style="flex:1;width:auto;height:auto;padding:9px 6px;font-size:13px">▢ រូបរាង · វត្ថុដូចគ្នា</button><button id="ca-m2" style="flex:1;width:auto;height:auto;padding:9px 6px;font-size:13px">🎨 ពណ៌ · ថ្ម ផ្លែ ផ្កា គ្រួស</button></div>
  <canvas id="ca-c" style="width:100%;touch-action:none;border-radius:12px;margin-top:8px;display:block"></canvas>
- <div class="row" style="margin-top:8px">ភាពស្រដៀង <input id="ca-th" type="range" min="40" max="95" step="1" value="70" style="flex:1"><b id="ca-thv">70%</b></div>
- <div class="mu">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
+ <div class="row" style="margin-top:8px"><span id="ca-thl">ភាពស្រដៀង</span> <input id="ca-th" type="range" min="40" max="95" step="1" value="70" style="flex:1"><b id="ca-thv">70%</b></div>
+ <div class="mu" id="ca-thh">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
  <div class="row" style="margin-top:8px"><b id="ca-n" style="font-size:30px;min-width:56px;text-align:center">0</b><input id="ca-l" type="text" maxlength="60" placeholder="ឈ្មោះវត្ថុ (ឧ. សរសៃដែក)" style="flex:1;min-width:120px"></div>
- <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs"><svg aria-hidden="true"><use href="#i-trash"/></svg> សម្អាត</button></div>
- <div class="mu" style="margin-top:6px">ស្វែងរកតាមរូបរាង/ពណ៌ ដូច្នេះដំណើរការលើវត្ថុអ្វីក៏បាន ដោយគ្មានម៉ូដែល · វត្ថុដែលវិលខុសគ្នាខ្លាំង ឬមានស្រមោលខ្លាំង អាចខ្វះ → ចុចបន្ថែមដោយដៃ ។ ត្រូវតែពិនិត្យលទ្ធផលជាមួយភ្នែក ។</div></div>`;
+ <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs">សម្អាត</button></div>
+ <div class="mu" style="margin-top:6px">▢ រូបរាង៖ វត្ថុដូចគ្នា (សរសៃដែក ប្រអប់ បំពង់) · 🎨 ពណ៌៖ ថ្ម គ្រួស ផ្លែ ផ្កា ស្លឹក (រាងមិនដូចគ្នា ពណ៌ដូចគ្នា) · ដំណើរការលើវត្ថុអ្វីក៏បាន ដោយគ្មានម៉ូដែល · ខ្សាច់/គ្រាប់ល្អិតៗ រាប់មិនបាន · ត្រូវតែពិនិត្យលទ្ធផលជាមួយភ្នែក ។</div></div>`;
  document.body.appendChild(el);const cv=el.querySelector('#ca-c');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
- ca={el,cv,cx,W,H,base:cx.getImageData(0,0,W,H),box:null,cands:null,thr:70,add:[],rm:[],drag:null,gray:null};
+ ca={el,cv,cx,W,H,base:cx.getImageData(0,0,W,H),box:null,cands:null,thr:70,mode:'shape',tol:30,prep:null,blob:null,add:[],rm:[],drag:null,gray:null};
  const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
  cv.onpointerdown=e=>{const p=pt(e);ca.drag={x0:p.x,y0:p.y,x1:p.x,y1:p.y,cx:e.clientX,cy:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}};
  cv.onpointermove=e=>{if(!ca||!ca.drag)return;const p=pt(e);ca.drag.x1=p.x;ca.drag.y1=p.y;caDraw()};
  cv.onpointerup=e=>{if(!ca||!ca.drag)return;const d=ca.drag;ca.drag=null;const moved=Math.hypot(e.clientX-d.cx,e.clientY-d.cy)>8,x=Math.max(0,Math.min(d.x0,d.x1)),y=Math.max(0,Math.min(d.y0,d.y1)),w=Math.min(W,Math.max(d.x0,d.x1))-x,h=Math.min(H,Math.max(d.y0,d.y1))-y;
   if(moved&&w>=6&&h>=6)caRun({x,y,w,h});else caTap(d.x0,d.y0)};
  cv.onpointercancel=()=>{if(ca)ca.drag=null;caDraw()};
- $('#ca-th').oninput=e=>{ca.thr=+e.target.value;caUpd()};$('#ca-x').onclick=caClose;$('#ca-ok').onclick=caApply;
- $('#ca-rs').onclick=()=>{ca.box=null;ca.cands=null;ca.add=[];ca.rm=[];$('#ca-h').textContent='គូសប្រអប់ជុំវិញវត្ថុ ១ ឡើងវិញ ឬចុចរាប់ដោយដៃ';caUpd()};
- caUpd()}
+ $('#ca-th').oninput=e=>{if(ca.mode==='color'){ca.tol=+e.target.value;if(ca.prep)ca.blob=caBlobCount(ca.prep,ca.tol/10)}else ca.thr=+e.target.value;caUpd()};$('#ca-m1').onclick=()=>caMode('shape');$('#ca-m2').onclick=()=>caMode('color');$('#ca-x').onclick=caClose;$('#ca-ok').onclick=caApply;
+ $('#ca-rs').onclick=()=>{ca.box=null;ca.cands=null;ca.prep=null;ca.blob=null;ca.add=[];ca.rm=[];$('#ca-h').textContent='គូសប្រអប់ជុំវិញវត្ថុ ១ ឡើងវិញ ឬចុចរាប់ដោយដៃ';caUpd()};
+ caMode('shape')}
 function caClose(){if(ca&&ca.el)ca.el.remove();ca=null}
-function caMarks(){if(!ca)return[];let m=ca.cands?caPick(ca.cands,ca.thr/100).map(p=>({x:p.cx,y:p.cy,w:p.w,h:p.h,src:'auto'})):[];
+function caMarks(){if(!ca)return[];let m=ca.mode==='color'?(ca.blob?ca.blob.marks.map(p=>({x:p.cx,y:p.cy,w:2*ca.blob.r0,h:2*ca.blob.r0,src:'auto'})):[]):(ca.cands?caPick(ca.cands,ca.thr/100).map(p=>({x:p.cx,y:p.cy,w:p.w,h:p.h,src:'auto'})):[]);
  m=m.filter(p=>!ca.rm.some(q=>Math.abs(q.x-p.x)<p.w*.5&&Math.abs(q.y-p.y)<p.h*.5));
  const dw=ca.box?ca.box.w:Math.max(12,ca.W/50),dh=ca.box?ca.box.h:dw;ca.add.forEach((a,i)=>m.push({x:a.x,y:a.y,w:dw,h:dh,src:'add',ai:i}));return m}
 function caTap(x,y){const m=caMarks();let hit=-1,bd=1e9;m.forEach((p,i)=>{const d=Math.hypot(p.x-x,p.y-y);if(Math.abs(p.x-x)<=p.w/2&&Math.abs(p.y-y)<=p.h/2&&d<bd){bd=d;hit=i}});
  if(hit<0)ca.add.push({x,y});else{const p=m[hit];if(p.src==='add')ca.add.splice(p.ai,1);else ca.rm.push({x:p.x,y:p.y})}caUpd()}
-function caAuto(){try{const p=caPick(ca.cands,0);if(p.length<4)return;const s=p.map(x=>x.s);let bi=-1,bg=.05;for(let i=1;i<s.length-1;i++){const g=s[i]-s[i+1];if(g>bg){bg=g;bi=i}}if(bi<0)return;const t=Math.min(.85,Math.max(.45,(s[bi]+s[bi+1])/2));ca.thr=Math.round(t*100);const r=ca.el&&ca.el.querySelector('input[type=range]');if(r&&+r.min<=ca.thr&&ca.thr<=+r.max)r.value=ca.thr}catch(e){}}
-function caRun(box){ca.box=box;ca.add=[];ca.rm=[];ca.cands=null;$('#ca-h').textContent='កំពុងរាប់…';caDraw();
- setTimeout(()=>{if(!ca)return;try{if(!ca.gray)ca.gray=caGray(ca.base.data,ca.W,ca.H);const r=caScan(ca.gray,ca.W,ca.H,box);
-  if(r.error){ca.box=null;$('#ca-h').textContent=r.error==='flat'?'ប្រអប់ដែលគូសរាបស្មើពេក (គ្មានលម្អិត) · គូសជុំវិញវត្ថុឱ្យឃើញគែម':'ប្រអប់តូចពេក · គូសធំជាងនេះ ឬថតរូបឱ្យជិតជាងនេះ'}
-  else{ca.cands=r.cands;caAuto();$('#ca-h').textContent='រួច · ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម · រំកិល "ភាពស្រដៀង" ដើម្បីកែ'}}catch(e){ca.box=null;$('#ca-h').textContent='រាប់មិនបាន: '+e.message}caUpd()},30)}
+function caRun(box){ca.box=box;ca.add=[];ca.rm=[];ca.cands=null;ca.prep=null;ca.blob=null;$('#ca-h').textContent='កំពុងរាប់…';caDraw();
+ setTimeout(()=>{if(!ca)return;try{let err=null;
+  if(ca.mode==='color'){const P=caBlobPrep(ca.base.data,ca.W,ca.H,box);if(P.error)err=P.error;else{ca.prep=P;ca.blob=caBlobCount(P,ca.tol/10)}}
+  else{if(!ca.gray)ca.gray=caGray(ca.base.data,ca.W,ca.H);const r=caScan(ca.gray,ca.W,ca.H,box);if(r.error)err=r.error;else ca.cands=r.cands}
+  if(err){ca.box=null;$('#ca-h').textContent=err==='flat'?'ប្រអប់ដែលគូសរាបស្មើពេក (គ្មានលម្អិត) · គូសជុំវិញវត្ថុឱ្យឃើញគែម ឬសាកល្បងរបៀប 🎨 ពណ៌':'ប្រអប់តូចពេក · គូសធំជាងនេះ ឬថតរូបឱ្យជិតជាងនេះ'}
+  else $('#ca-h').textContent='រួច · ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម · រំកិលរបារខាងក្រោមដើម្បីកែ'}catch(e){ca.box=null;$('#ca-h').textContent='រាប់មិនបាន: '+e.message}caUpd()},30)}
+function caMode(m){ca.mode=m;const c=m==='color',on='background:var(--g);color:#fff;border-color:var(--g)';
+ $('#ca-m1').style.cssText+=';'+(c?'background:var(--pn2);color:inherit':on);$('#ca-m2').style.cssText+=';'+(c?on:'background:var(--pn2);color:inherit');
+ const th=$('#ca-th');th.min=c?15:40;th.max=c?50:95;th.value=c?ca.tol:ca.thr;
+ $('#ca-thl').textContent=c?'ភាពអត់ធ្មត់ពណ៌':'ភាពស្រដៀង';
+ $('#ca-thh').textContent=c?'ទាប = តឹង (ខ្វះ) · ខ្ពស់ = ទទួលពណ៌ជិតៗ (អាចលើស) · ល្អសម្រាប់វត្ថុរាងមិនដូចគ្នា ពណ៌ដូចគ្នា ជាប់គ្នាបាន':'ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)';
+ if(ca.box)caRun(ca.box);else caUpd()}
 function caDraw(){if(!ca)return;const{cx,W,H}=ca,lw=Math.max(2,W/300);cx.putImageData(ca.base,0,0);cx.lineWidth=lw;
  caMarks().forEach(p=>{cx.strokeStyle=p.src==='add'?'#ff9800':'#00e676';cx.beginPath();cx.ellipse(p.x,p.y,Math.max(3,p.w/2),Math.max(3,p.h/2),0,0,6.2832);cx.stroke()});
  cx.setLineDash([8,5]);cx.strokeStyle='#ffeb3b';if(ca.box)cx.strokeRect(ca.box.x,ca.box.y,ca.box.w,ca.box.h);
  if(ca.drag){const d=ca.drag;cx.strokeStyle='#fff';cx.strokeRect(Math.min(d.x0,d.x1),Math.min(d.y0,d.y1),Math.abs(d.x1-d.x0),Math.abs(d.y1-d.y0))}cx.setLineDash([])}
-function caUpd(){if(!ca)return;$('#ca-thv').textContent=ca.thr+'%';$('#ca-n').textContent=caMarks().length;caDraw()}
+function caUpd(){if(!ca)return;$('#ca-thv').textContent=ca.mode==='color'?(ca.tol/10).toFixed(1)+'σ':ca.thr+'%';$('#ca-n').textContent=caMarks().length;caDraw()}
 function caApply(){if(!ca)return;const n=caMarks().length,label=($('#ca-l').value.trim().slice(0,60))||'វត្ថុ';if(!n)return toast('មិនទាន់មានអ្វីត្រូវរាប់');
  ses.cac=ses.cac||{};ses.adj[label]=(ses.adj[label]||0)-(ses.cac[label]||0)+n;ses.cac[label]=n;caClose();renderOut();toast('បន្ថែម '+n+' × '+label)}
 function renderOut(){const o=$('#out');if(!ses||!ses.shots.length){o.innerHTML='';return}const t=totals(),ks=Object.keys(t),last=ses.shots[ses.shots.length-1],r=last.runs[last.cur],g=sgps();
  $('#cph').style.backgroundImage=`url(${last.th})`;
- const cf=k=>{const c=r.conf[k];return c?`<span class="mu"> ${Math.round(c.avg*100)}%${c.min<.6?' <span class="warn"><svg aria-hidden="true"><use href="#i-warning"/></svg> min '+Math.round(c.min*100)+'%</span>':''}</span>`:''},W=[];
- if(!r.n)W.push('AI មិនឃើញវត្ថុក្នុងរូបនេះ (ម៉ូដែលស្គាល់តែ ~80 ប្រភេទ) · ប្រើ <svg aria-hidden="true"><use href="#i-target"/></svg> រាប់អ្វីក៏បាន ឬសាកស្កេនឡើងវិញ ឬបន្ថែមដោយដៃ');
+ const cf=k=>{const c=r.conf[k];return c?`<span class="mu"> ${Math.round(c.avg*100)}%${c.min<.6?' <span class="warn">⚠ min '+Math.round(c.min*100)+'%</span>':''}</span>`:''},W=[];
+ if(!r.n)W.push('AI មិនឃើញវត្ថុក្នុងរូបនេះ (ម៉ូដែលស្គាល់តែ ~80 ប្រភេទ) · ប្រើ 🎯 រាប់អ្វីក៏បាន ឬសាកស្កេនឡើងវិញ ឬបន្ថែមដោយដៃ');
  if(last.q.dark)W.push('រូបងងឹតពេក (ប៉ាន់ស្មាន)');if(last.q.blur)W.push('រូបអាចព្រិល (ប៉ាន់ស្មាន)');
  if(Object.values(r.conf).some(c=>c.min<.6))W.push('មានវត្ថុដែល AI មិនសូវប្រាកដ (<60%) · សូមពិនិត្យ ឬស្កេនឡើងវិញ');
  if(r.dup)W.push(cfg.dd?'បានដក '+r.dup+' ប្រអប់ដែលប្រហែលស្ទួន':'មាន '+r.dup+' ប្រអប់ដែលប្រហែលស្ទួន');
  if(ses.shots.length>1)W.push('រូបច្រើន៖ វត្ថុដូចគ្នាក្នុងរូបជាន់គ្នាអាចរាប់ស្ទួន (មិនអាចពិនិត្យដោយស្វ័យប្រវត្តិ)');
  o.innerHTML=`<div class="card"><h3>Result · ${ses.shots.length} រូប · សរុប ${ks.reduce((a,k)=>a+t[k],0)}</h3><img class="pv" src="${r.prev}"><div class="th">${ses.shots.map(s=>`<img src="${s.th}">`).join('')}</div>
- ${W.map(w=>`<div class="warn"><svg aria-hidden="true"><use href="#i-warning"/></svg> ${w}</div>`).join('')}
+ ${W.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')}
  <div id="tb" style="margin-top:8px">${ks.length?ks.map(k=>`<div class="r"><span>${esc(nm(k))}${cf(k)}</span><span><button data-k="${esc(k)}" data-d="-1">−</button><b>${t[k]}</b><button data-k="${esc(k)}" data-d="1">+</button></span></div>`).join(''):'<div class="mu">គ្មានវត្ថុ</div>'}</div>
  <div class="mu" style="margin-top:4px">% = កម្រិតជឿជាក់របស់ AI មិនមែនភាពត្រឹមត្រូវដែលធានាទេ</div>
  ${last.runs.length>1?`<div class="row" style="margin-top:6px">${last.runs.map((x,i)=>`<button data-run="${i}" ${i===last.cur?'style="border-color:var(--g)"':''}>#${i+1} · ${x.n}</button>`).join('')}</div>`:''}
- <div class="row" style="margin-top:8px"><input id="nl" type="text" placeholder="បន្ថែមដោយដៃ (ឧ. ដើមឈើ)" style="flex:1"><button id="na" aria-label="Add"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
- <div class="mu" style="margin-top:8px">${g?`<svg aria-hidden="true"><use href="#i-pin"/></svg> ${g.lat}, ${g.lon} <span class="mu">(GPS ក្នុងរូប${g.acc?' ±'+g.acc+' ម៉ែត្រ':''} · ${g.t?'ម៉ោង GPS '+g.t:'មិនដឹងម៉ោង GPS'})</span> <a href="${mapUrl(g)}" target="_blank" rel="noopener">ផែនទី</a>`:'<svg aria-hidden="true"><use href="#i-pin"/></svg> មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}${ses.gps?`<br><span class="mu">${ses.gps.src==='device-now'?'ទីតាំងទូរសព្ទពេលស្កេន (រូបទើបថត · មិនមែន GPS ក្នុងរូប)'+(ses.gps.acc?' ±'+ses.gps.acc+' ម៉ែត្រ':''):'ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប)'}: ${ses.gps.lat}, ${ses.gps.lon}</span>`:''}</div>
- <div class="row" style="margin-top:10px"><button class="big" id="sv" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">Save</b></button><button id="cab"><svg aria-hidden="true"><use href="#i-target"/></svg> រាប់អ្វីក៏បាន</button><button id="rsc"><svg aria-hidden="true"><use href="#i-refresh"/></svg> Rescan</button><button id="ai" ${cap.scan?'':'disabled title="KI មិនទាន់មាន /scan"'}>AI ជួយ${cap.scan?'':' (មិនទាន់មាន)'}</button><button id="e1">CSV</button><button id="e2">JSON</button></div>
+ <div class="row" style="margin-top:8px"><input id="nl" type="text" placeholder="បន្ថែមដោយដៃ (ឧ. ដើមឈើ)" style="flex:1"><button id="na">+</button></div>
+ <div style="margin-top:8px">${g?`📍 ${g.lat}, ${g.lon} <span class="mu">(GPS ក្នុងរូប)</span> <a href="${mapUrl(g)}" target="_blank" rel="noopener">ផែនទី</a>`:'📍 មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}${ses.gps?`<br><span class="mu">ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${ses.gps.lat}, ${ses.gps.lon}</span>`:''}</div>
+ <div class="row" style="margin-top:10px"><button class="big" id="sv" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">Save</b></button><button id="cab">🎯 រាប់អ្វីក៏បាន</button><button id="rsc">Rescan</button><button id="ai" ${cap.scan?'':'disabled title="KI មិនទាន់មាន /scan"'}>AI ជួយ${cap.scan?'':' (មិនទាន់មាន)'}</button><button id="e1">CSV</button><button id="e2">JSON</button></div>
  <div class="mu" style="margin-top:6px">Rescan៖ ប្តូរ Confidence ក្នុង Settings រួចស្កេនម្តងទៀត · លទ្ធផលចាស់នៅរក្សា</div></div>`;
  $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;ses.adj[b.dataset.k]=(ses.adj[b.dataset.k]||0)+Number(b.dataset.d);renderOut()};
  $$('[data-run]').forEach(b=>b.onclick=()=>{last.cur=+b.dataset.run;renderOut()});
  $('#na').onclick=()=>{const l=$('#nl').value.trim().slice(0,60);if(l){ses.adj[l]=(ses.adj[l]||0)+1;renderOut()}};
  $('#cab').onclick=caOpen;$('#sv').onclick=save;$('#rsc').onclick=rescan;$('#ai').onclick=askAI;$('#e1').onclick=()=>exp('csv');$('#e2').onclick=()=>exp('json');renderGps()}
 async function save(){const t=totals(),g=cfg.sg?sgps():null,rec={id:ses.id,time:ses.time,mode:ses.mode,n:ses.shots.length,hasGps:!!sgps(),gps:g,counts:t,th:ses.shots[0].th};
- hist=hist.filter(h=>h.id!==rec.id);hist.push(rec);hist=hist.slice(-30);ls.set('cai:hist',hist);toast('រក្សាទុកក្នុងទូរស័ព្ទ','ok');
+ hist=hist.filter(h=>h.id!==rec.id);hist.push(rec);hist=hist.slice(-30);ls.set('cai:hist',hist);toast('រក្សាទុកក្នុងទូរស័ព្ទ ✔');
  if(!cap.scans)return say('រក្សាទុកក្នុងទូរស័ព្ទរួច (KI មិនទាន់មាន /scans)','ok');
- try{const r=await fetch(KI+'/scans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rec.id,time:rec.time,name:rec.mode,gps:g,counts:t})});say(r.ok?'រក្សាទុកក្នុង KI':'KI error '+r.status,r.ok?'ok':'er')}catch(e){say('KI មិនឆ្លើយតប · រក្សាក្នុងទូរស័ព្ទរួច','er')}}
+ try{const r=await fetch(KI+'/scans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:rec.id,time:rec.time,name:rec.mode,gps:g,counts:t})});say(r.ok?'រក្សាទុកក្នុង KI ✔':'KI error '+r.status,r.ok?'ok':'er')}catch(e){say('KI មិនឆ្លើយតប · រក្សាក្នុងទូរស័ព្ទរួច','er')}}
 function dl(n,x,ty){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([x],{type:ty}));a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function exp(kind){const t=totals(),g=cfg.sg?sgps():null;
  if(kind==='json')dl('cai-'+ses.id+'.json',JSON.stringify({time:ses.time,mode:ses.mode,counts:t,gps:g},null,2),'application/json');
@@ -287,16 +329,16 @@ async function askAI(){if(!lastImg)return;say('AI កំពុងមើលរូ
  try{const r=await fetch(KI+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:c.toDataURL('image/jpeg',.8).split(',')[1],media_type:'image/jpeg'})}),j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
   const it=j.items||[];if(!it.length)return say('AI មិនឃើញអ្វី');it.forEach(a=>{ses.adj[a.label]=(ses.adj[a.label]||0)+a.count});say('AI បានបន្ថែម '+it.length+' ប្រភេទ (កែបាន)');renderOut()}catch(e){say('AI មិនទាន់ដំណើរការ: '+e.message)}}
 function renderGps(){const gl=$('#gl'),gm=$('#gm'),g=anyg();if(!gl)return;
- gl.innerHTML=(ses&&ses.shots.length?ses.shots.map((s,i)=>`រូប ${i+1}: ${s.gps?esc(s.gps.lat+', '+s.gps.lon)+' (GPS ក្នុងរូប)':'មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}`).join('<br>')+(ses.gps?`<br>ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${esc(ses.gps.lat+', '+ses.gps.lon)}`:''):'មិនទាន់មានរូប')+(place?'<br><svg aria-hidden="true"><use href="#i-pin"/></svg> '+esc(place):'');
+ gl.innerHTML=(ses&&ses.shots.length?ses.shots.map((s,i)=>`រូប ${i+1}: ${s.gps?esc(s.gps.lat+', '+s.gps.lon)+' (GPS ក្នុងរូប)':'មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}`).join('<br>')+(ses.gps?`<br>ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${esc(ses.gps.lat+', '+ses.gps.lon)}`:''):'មិនទាន់មានរូប')+(place?'<br>📌 '+esc(place):'');
  gm.innerHTML=g&&mapOn?`<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${g.lon-.004},${g.lat-.003},${g.lon+.004},${g.lat+.003}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`:''}
 function info(){const i=$('#info');i.classList.remove('hide');if(!ses||!ses.shots.length){i.textContent='មិនទាន់មានរូប';return}
- const s=ses.shots[ses.shots.length-1],e=s.ex||{},L=[['ឯកសារ',s.name],['ទំហំ',s.w+'×'+s.h+' · '+Math.round(s.size/1024)+' KB'],['កាមេរ៉ា',[e.make,e.model].filter(Boolean).join(' ')],['ថតនៅ',e.date],['ISO',e.iso],['f/',e.f&&e.f.toFixed(1)],['Exposure',e.exp&&(e.exp<1?'1/'+Math.round(1/e.exp):e.exp)+'s'],['Focal',e.focal&&e.focal.toFixed(1)+' mm'],['GPS',s.gps?s.gps.lat+', '+s.gps.lon+(s.gps.acc?' ±'+s.gps.acc+' ម៉ែត្រ':'')+' · '+(s.gps.t?s.gps.t:'មិនដឹងម៉ោង GPS'):'គ្មាន']].filter(x=>x[1]);
+ const s=ses.shots[ses.shots.length-1],e=s.ex||{},L=[['ឯកសារ',s.name],['ទំហំ',s.w+'×'+s.h+' · '+Math.round(s.size/1024)+' KB'],['កាមេរ៉ា',[e.make,e.model].filter(Boolean).join(' ')],['ថតនៅ',e.date],['ISO',e.iso],['f/',e.f&&e.f.toFixed(1)],['Exposure',e.exp&&(e.exp<1?'1/'+Math.round(1/e.exp):e.exp)+'s'],['Focal',e.focal&&e.focal.toFixed(1)+' mm'],['GPS',s.gps?s.gps.lat+', '+s.gps.lon:'គ្មាន']].filter(x=>x[1]);
  i.innerHTML='<h3>Photo Info</h3>'+L.map(x=>`<div class="r"><span>${x[0]}</span><span>${esc(x[1])}</span></div>`).join('')}
 function show(v){view=v;['cam','r360','gps','share','hist','res','set'].forEach(x=>$('#v-'+x).classList.toggle('hide',x!==v));
  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.nav button[data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n===v));
  $('#out').classList.toggle('hide',!['cam','r360'].includes(v));if(v==='hist')rHist();if(v==='res')rRes();if(v==='gps')renderGps();if(v==='set')rSet();if(v==='share'&&window.shareOpen)shareOpen();try{history.replaceState(null,'','#'+v)}catch(e){}scrollTo(0,0)}
 function rHist(){const q=($('#hq').value||'').toLowerCase(),L=hist.map((h,i)=>({h,i})).reverse().filter(({h})=>!q||(new Date(h.time).toLocaleString()+' '+h.mode+' '+Object.keys(h.counts).map(nm).join(' ')).toLowerCase().includes(q));
- $('#hl').innerHTML=L.length?L.map(({h,i})=>`<div class="r"><span style="display:flex;gap:8px;align-items:center"><img src="${h.th}" style="height:44px;border-radius:8px"><span>${new Date(h.time).toLocaleString()}<br><span class="mu">${esc(h.mode)} · ${h.n} រូប · សរុប ${Object.values(h.counts).reduce((a,b)=>a+b,0)} · ${h.hasGps?'មាន GPS':'គ្មាន GPS'}</span></span></span><span>${h.gps?`<a href="${mapUrl(h.gps)}" target="_blank" rel="noopener" aria-label="ផែនទី"><svg aria-hidden="true"><use href="#i-pin"/></svg></a> `:''}<button data-del="${i}" aria-label="លុបប្រវត្តិ"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></span></div>`).join(''):'<div class="mu">គ្មានប្រវត្តិ</div>'}
+ $('#hl').innerHTML=L.length?L.map(({h,i})=>`<div class="r"><span style="display:flex;gap:8px;align-items:center"><img src="${h.th}" style="height:44px;border-radius:8px"><span>${new Date(h.time).toLocaleString()}<br><span class="mu">${esc(h.mode)} · ${h.n} រូប · សរុប ${Object.values(h.counts).reduce((a,b)=>a+b,0)} · ${h.hasGps?'មាន GPS':'គ្មាន GPS'}</span></span></span><span>${h.gps?`<a href="${mapUrl(h.gps)}" target="_blank" rel="noopener">📍</a> `:''}<button data-del="${i}">🗑</button></span></div>`).join(''):'<div class="mu">គ្មានប្រវត្តិ</div>'}
 function rRes(){const t={};hist.forEach(h=>Object.entries(h.counts).forEach(([k,v])=>t[k]=(t[k]||0)+v));const e=Object.entries(t).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;
  $('#rl').innerHTML=e.length?e.map(([k,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(nm(k))}</span><b>${v}</b></div><div class="bar" style="width:${Math.max(4,v/mx*100)}%"></div></div>`).join(''):'<div class="mu">មិនទាន់មានលទ្ធផល</div>'}
 async function rSet(){$('#dd').checked=!!cfg.dd;$('#sg').checked=!!cfg.sg;$('#th').value=cfg.th;$('#thv').textContent=cfg.th+'%';$('#ag').value=cfg.agg;$('#rs').value=cfg.rs;
@@ -316,54 +358,9 @@ function rp(){$('#rp').textContent=ring?'រូប '+ring+'/'+cfg.rs:'';$('#rn')
 $('#rn').onclick=()=>{if(ring>=cfg.rs)return toast('គ្រប់ហើយ ចុច "បញ្ចប់"');$('#fr').click()};
 $('#fr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await run([f],'360',ring>0);ring++;rp();if(ring>=cfg.rs)say('ថតគ្រប់ '+cfg.rs+' រូប · ចុច "បញ្ចប់"')};
 $('#rf').onclick=()=>{ring=0;rp();toast('បញ្ចប់ 360° · កែលេខ +/− ហើយ Save')};
-$('#gk').onclick=async()=>{say('កំពុងយកទីតាំង…');const g=await devGps();if(!g){say('យកទីតាំងមិនបាន (បើកការអនុញ្ញាត GPS)');return}let id=ls.get('cai:dev',null);if(!id){id='cai-'+Math.random().toString(36).slice(2,8);ls.set('cai:dev',id)}try{const r=await fetch(KI.replace(/\/api$/,'')+'/v1/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id,lat:g.lat,lng:g.lon,accuracy:g.acc,ts:Date.now()})});say(r.ok?'ផ្ញើទីតាំងទៅ KI':'KI error '+r.status,r.ok?'ok':'er')}catch(e){say('KI មិនឆ្លើយតប')}};
-/*KI-AUTO-START*/
-let _ka=null,_kw=null,_kf=0;
-const kiSendLoc=async()=>{const g=await devGps();if(!g)return'gps';let id=ls.get('cai:dev',null);if(!id){id='cai-'+Math.random().toString(36).slice(2,8);ls.set('cai:dev',id)}try{const r=await fetch(KI.replace(/\/api$/,'')+'/v1/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id,lat:g.lat,lng:g.lon,accuracy:g.acc,ts:Date.now()})});return r.ok?'ok':'KI '+r.status}catch(e){return'offline'}};
-const kiAutoStop=async m=>{clearInterval(_ka);_ka=null;try{if(_kw){await _kw.release();_kw=null}}catch(e){}const b=$('#ga');if(b)b.textContent='▶️ ចាប់ផ្តើមផ្ញើស្វ័យប្រវត្តិ';if(m)say(m)};
-const kiAutoTick=async()=>{if(document.hidden)return;const s=await kiSendLoc();if(s==='ok'){_kf=0;say('ផ្ញើទីតាំង '+new Date().toLocaleTimeString(),'ok')}else{_kf++;say('ផ្ញើមិនបាន: '+s+' ('+_kf+'/3)');if(_kf>=3)kiAutoStop('បញ្ឈប់ស្វ័យប្រវត្តិ ព្រោះបរាជ័យ 3 ដងជាប់គ្នា')}};
-$('#ga').onclick=async()=>{if(_ka)return kiAutoStop('បានបញ្ឈប់');const n=+$('#gn').value||5;_kf=0;try{if(navigator.wakeLock)_kw=await navigator.wakeLock.request('screen')}catch(e){}_ka=setInterval(kiAutoTick,n*60000);$('#ga').textContent='⏹ បញ្ឈប់ការផ្ញើស្វ័យប្រវត្តិ';say('ផ្ញើរៀងរាល់ '+n+' នាទី · រក្សាអេក្រង់បើក');kiAutoTick()};
-document.addEventListener('visibilitychange',async()=>{if(_ka&&!document.hidden&&navigator.wakeLock){try{_kw=await navigator.wakeLock.request('screen')}catch(e){}}});
-/*KI-AUTO-END*/
-function pickPlace(rs){return new Promise(res=>{
-  const ov=document.createElement('div');
-  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
-  const bx=document.createElement('div');
-  bx.style.cssText='background:#fff;color:#111;width:100%;max-width:560px;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:12px';
-  const done=v=>{ov.remove();res(v)};
-  const h=document.createElement('b');h.textContent='ជ្រើសទីកន្លែង';bx.appendChild(h);
-  rs.forEach(r=>{
-    const b=document.createElement('button');
-    b.style.cssText='display:block;width:100%;text-align:left;margin-top:8px;padding:10px;border:1px solid #bbb;border-radius:10px;background:#f4f8ff;color:#111;font:inherit';
-    const parts=String(r.name||'').split(', ');
-    const t=document.createElement('div');t.style.fontWeight='600';t.textContent=parts[0]||'';
-    const d=document.createElement('div');d.style.cssText='font-size:13px;opacity:.75';d.textContent=parts.slice(1,4).join(', ');
-    b.append(t,d);
-    b.onclick=()=>done('geo:'+r.lat+','+r.lon);
-    bx.appendChild(b)});
-  const c=document.createElement('button');
-  c.style.cssText='display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:#e5e5e5;color:#111;font:inherit';
-  c.textContent='បោះបង់';c.onclick=()=>done(null);bx.appendChild(c);
-  ov.onclick=e=>{if(e.target===ov)done(null)};
-  ov.appendChild(bx);document.body.appendChild(ov)})}
-async function expandInput(u){
-  const get=async p=>(await fetch(p,{credentials:'same-origin'})).json();
-  try{
-    if(/^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl)\//i.test(u)){
-      const j=await get('/ki/api/resolve?u='+encodeURIComponent(/^https?:/i.test(u)?u:'https://'+u));
-      if(j.url)return j.url;
-      toast('ដោះស្រាយ link មិនបាន: '+(j.error||''));return null}
-    if(!/^(https?:|geo:|-?\d+\.\d+\s*,)|^[\w.-]+\.[a-z]{2,}\//i.test(u)){
-      const j=await get('/ki/api/geocode?q='+encodeURIComponent(u)),rs=j.results||[];
-      if(rs.length===1)return 'geo:'+rs[0].lat+','+rs[0].lon;if(rs.length)return await pickPlace(rs);
-      toast('រកមិនឃើញទីកន្លែង');return null}
-  }catch(e){toast('បញ្ហាបណ្ដាញ');return null}
-  return u}
-window.caiSetGps=(la,lo,src)=>{if(!isFinite(la)||!isFinite(lo)||typeof ses==='undefined'||!ses)return false;ses.gps={lat:la,lon:lo,src:src||'EXIF'};renderOut();if(typeof toast==='function')toast('បានដាក់ទីតាំងលើផែនទី');return true};
-$('#glink').onclick=async()=>{const t=prompt('បិទភ្ជាប់ link ផែនទី ឬវាយឈ្មោះទីកន្លែង');if(!t)return;let u=await expandInput(t.trim());if(!u)return;try{u=decodeURIComponent(u)}catch(e){}const P=[/@(-?\d+\.\d+),(-?\d+\.\d+)/,/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),(-?\d+\.\d+)/,/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/,/mlat=(-?\d+\.\d+)&mlon=(-?\d+\.\d+)/,/^geo:(-?\d+\.\d+),(-?\d+\.\d+)/];let a,b;for(const p of P){const m=u.match(p);if(m){a=+m[1];b=+m[2];break}}if(!(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180))return toast(/goo\.gl|maps\.app/.test(u)?'link ខ្លីមិនទាន់គាំទ្រ សូមប្រើ link ពេញ':'រកកូអរដោនេក្នុង link មិនឃើញ');const g={lat:a,lon:b,src:'link'};if(ses){ses.gps=g;renderOut()}else{window.__me=g;mapOn=1}renderGps()};
 $('#gd').onclick=async()=>{say('កំពុងយកទីតាំង…');const g=await devGps();if(g){if(ses){ses.gps=g;renderOut()}else{window.__me=g;mapOn=1}}else if(!ses)toast('ថតរូបជាមុន');say(g?'បានទីតាំង':'យកទីតាំងមិនបាន (បើកការអនុញ្ញាត GPS)');renderGps()};
-$('#gh').onclick=()=>{if(!ses)return toast('ថតរូបជាមុន');const t=prompt('lat,lon (ឧ. 11.5564,104.9282)');if(!t)return;const P=t.trim().split(/[,\s]+/),[a,b]=P.length===2&&P.every(x=>x!=='')?P.map(Number):[NaN,NaN];
- if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180&&(a!==0||b!==0)){ses.gps={lat:a,lon:b,src:'manual'};renderOut()}else toast('ទម្រង់មិនត្រឹមត្រូវ')};
+$('#gh').onclick=()=>{if(!ses)return toast('ថតរូបជាមុន');const t=prompt('lat,lon (ឧ. 11.5564,104.9282)');if(!t)return;const[a,b]=t.split(',').map(Number);
+ if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180){ses.gps={lat:a,lon:b,src:'manual'};renderOut()}else toast('ទម្រង់មិនត្រឹមត្រូវ')};
 $('#bset').onclick=()=>show('set');$('#bmore').onclick=()=>toast('KHOEM-AI · CAI v2');
 $('#bmoon').onclick=()=>{cfg.light=cfg.light?0:1;document.body.classList.toggle('light',!!cfg.light);sv()};
 $('#hq').oninput=rHist;$('#hl').onclick=e=>{const b=e.target.closest('[data-del]');if(b&&confirm('លុបធាតុនេះ?')){hist.splice(+b.dataset.del,1);ls.set('cai:hist',hist);rHist()}};
@@ -379,13 +376,12 @@ const er=e=>ER[e.message]||e.message||'error',DUR={30:'កន្លះម៉ោ�
 let tok=ls.get('cai:sharetok','')||'',me=null,watch=null,pos=null,lastPush=0,sel=null,gsi=false,wl=null,S={out:[],in:[]},D=[],B=[];
 let devId=ls.get('cai:devid','');if(!devId){devId='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set('cai:devid',devId)}
 const mob=/Mobi|Android|iPhone/.test(navigator.userAgent);
-const mob2=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||!!(navigator.userAgentData&&navigator.userAgentData.mobile)||(navigator.maxTouchPoints>1&&screen.width<900);
-let track=!!ls.get('cai:track',false),awake=!!ls.get('cai:awake',false),devName=ls.get('cai:devname','')||(mob2?'ទូរស័ព្ទ':'កុំព្យូទ័រ');
+let track=!!ls.get('cai:track',false),awake=!!ls.get('cai:awake',false),devName=ls.get('cai:devname','')||(mob?'Phone':'Computer');
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const msg=t=>{$('#sh-msg').textContent=t},hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-const seen=l=>hm(l.t)+' ('+(m=>m<1?'ឥឡូវ':m<60?m+' នាទីមុន':Math.round(m/60)+' ម៉ោងមុន')(Math.floor((Date.now()-l.t)/6e4))+')'+(l.acc?' ±'+l.acc+' ម៉ែត្រ':'')+(l.state==='open'&&l.openT&&l.status&&Date.now()-l.status.t<42e4?' · បើក '+Math.max(1,Math.round((Date.now()-l.openT)/6e4))+' នាទី':'')+(l.state==='closed'?' <span class="warn">បិទ '+hm(l.stateT)+'</span>':Date.now()-l.t>3e5?' <span class="warn">ចាស់ · ទំនងបិទ</span>':'');
+const seen=l=>hm(l.t)+(l.acc?' ±'+l.acc+'m':'')+(Date.now()-l.t>3e5?' <span class="warn">ចាស់</span>':'');
 const emb=g=>`<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${g.lon-.004},${g.lat-.003},${g.lon+.004},${g.lat+.003}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`;
-const lk=g=>`<a href="${mapUrl(g)}" target="_blank" rel="noopener" aria-label="ផែនទី"><svg aria-hidden="true"><use href="#i-pin"/></svg></a> <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}" target="_blank" rel="noopener" aria-label="នាំផ្លូវ"><svg aria-hidden="true"><use href="#i-nav"/></svg></a> <a href="#" data-shareloc="${g.lat},${g.lon}" aria-label="ចែករំលែកទីតាំង"><svg aria-hidden="true"><use href="#i-share"/></svg></a>`;
+const lk=g=>`<a href="${mapUrl(g)}" target="_blank" rel="noopener">📍</a> <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}" target="_blank" rel="noopener">🧭</a> <a href="#" data-shareloc="${g.lat},${g.lon}">📤</a>`;
 async function shareLoc(g){const url=mapUrl(g),text='ទីតាំង: '+g.lat+', '+g.lon;
  try{if(navigator.share)await navigator.share({title:'KHOEM-AI',text,url});else{await navigator.clipboard.writeText(text+' '+url);toast('បានចម្លង link ទីតាំង')}}catch(e){if(e&&e.name!=='AbortError')toast('ចែករំលែកមិនបាន')}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-shareloc]');if(!a)return;e.preventDefault();const[la,lo]=a.dataset.shareloc.split(',').map(Number);if(isFinite(la)&&isFinite(lo))shareLoc({lat:la,lon:lo})});
@@ -406,8 +402,7 @@ async function initLogin(){
   try{const j=await call('/auth/google',{credential:r.credential});tok=j.token;ls.set('cai:sharetok',tok);me={email:j.email,name:j.name};paint();refresh()}catch(e){msg('ចូលមិនបាន: '+er(e))}}})}
  google.accounts.id.renderButton($('#sh-gbtn'),{theme:'filled_blue',size:'large',text:'signin_with',shape:'pill'});
  msg('ចូលដោយគណនី Google របស់បង · app មិនទទួល password ទេ')}
-const ARL={key:"បង្កើត key",drm:"លុបឧបករណ៍",ren:"ដាក់ឈ្មោះ",map:"ផែនទី",stop:"បិទ",yes:"យល់ព្រម",no:"បដិសេធ",blk:"ទប់ស្កាត់",back:"ចែករំលែកត្រឡប់",unb:"ដោះចេញ"};
-const act=(a,id,t)=>`<button data-act="${a}" data-id="${esc(id)}"${ARL[a]?` aria-label="${ARL[a]}"`:""}>${t}</button>`;
+const act=(a,id,t)=>`<button data-act="${a}" data-id="${esc(id)}">${t}</button>`;
 function render(){
  $('#sh-outl').innerHTML=S.out.length?S.out.map(s=>`<div class="r"><span>${esc(s.to)}${s.mutual?' ⇄':''}<br><span class="mu">${s.state==='pending'?'រង់ចាំគេយល់ព្រម · '+DUR[s.minutes]:'កំពុងចែករំលែក · '+(s.until?'ដល់ '+hm(s.until):'24/7')}</span></span>${act('stop',s.id,s.state==='pending'?'បោះបង់':'បិទ')}</div>`).join(''):'<div class="mu" style="margin-top:6px">មិនទាន់មាន</div>';
  $('#sh-stopall').classList.toggle('hide',!S.out.length);
@@ -415,10 +410,10 @@ function render(){
  $('#sh-inl').innerHTML=S.in.length?S.in.map(s=>s.state==='pending'?`<div class="r"><span>${esc(s.fromName)}${s.mutual?' ⇄':''}<br><span class="mu">${esc(s.from)} · ${DUR[s.minutes]}${s.mutual?' · ទៅវិញទៅមក':''}</span></span><span>${act('yes',s.id,'យល់ព្រម')} ${act('no',s.id,'បដិសេធ')} ${act('blk',s.id,'ទប់ស្កាត់')}</span></div>`:`<div class="r"><span>${esc(s.fromName)}<br><span class="mu">${s.loc?'ទីតាំង '+seen(s.loc):'មិនទាន់មានទីតាំង'} · ${s.until?'ដល់ '+hm(s.until):'24/7'}</span></span><span>${s.loc?lk(s.loc)+' '+act('map',s.id,'ផែនទី'):''} ${back(s.from)?'':act('back',s.id,'ចែករំលែកត្រឡប់')} ${act('stop',s.id,'បិទ')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
  const c=S.in.find(s=>s.id===sel&&s.state==='active'&&s.loc);
  $('#sh-map').innerHTML=c?emb(c.loc):'';
- $('#sh-dev').innerHTML=D.length?D.map(d=>`<div class="r"><span>${d.kind==='phone'?'<i class="phn'+(d.state==='open'?'':' dim')+'"></i>':d.kind==='camera'?'<svg aria-hidden="true"><use href="#i-camera"/></svg>':'<svg aria-hidden="true"><use href="#i-laptop"/></svg>'} ${esc(d.name)}${d.id===devId?' <span class="mu">(នេះ)</span>':''}${d.keyed?' <svg aria-hidden="true"><use href="#i-key"/></svg>':''} ${d.state?'<i class="lamp '+(d.state==='open'?'on':d.state==='closed'?'off':'hid')+'"></i>':''}<br><span class="mu">${d.t?seen(d):'គ្មានទីតាំង'}</span>${(d.log||[]).slice(-4).reverse().map(e=>'<br><span class="chip"><i class="lamp '+(e.s==='open'?'on':e.s==='closed'?'off':'hid')+'"></i>'+(e.s==='open'?'បើក':e.s==='closed'?'បិទ':'លាក់')+' '+new Date(e.t).toLocaleString([],{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+'</span>').join('')}</span><span>${d.t?lk(d)+' ':''}${act('ren',d.id,'✎')} ${act('key',d.id,'<svg aria-hidden="true"><use href="#i-key"/></svg>')} ${act('drm',d.id,'<svg aria-hidden="true"><use href="#i-trash"/></svg>')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
- $('#sh-dreg').textContent=track?'✔ កំពុងតាមដាន · ចុចដើម្បីឈប់':'តាមដានឧបករណ៍នេះ';
+ $('#sh-dev').innerHTML=D.length?D.map(d=>`<div class="r"><span>${d.kind==='phone'?'📱':d.kind==='camera'?'📷':'💻'} ${esc(d.name)}${d.id===devId?' <span class="mu">(នេះ)</span>':''}${d.keyed?' 🔑':''}<br><span class="mu">${d.t?seen(d):'គ្មានទីតាំង'}</span></span><span>${d.t?lk(d)+' ':''}${act('key',d.id,'🔑')} ${act('drm',d.id,'🗑')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
+ $('#sh-dreg').textContent=track?'ឈប់តាមដានឧបករណ៍នេះ':'តាមដានឧបករណ៍នេះ';
  $('#sh-blk').classList.toggle('hide',!B.length);$('#sh-bl').innerHTML=B.map(e=>`<div class="r"><span>${esc(e)}</span>${act('unb',e,'ដោះចេញ')}</div>`).join('');
- const n=S.in.filter(s=>s.state==='pending').length,tb=document.querySelector('.tabs [data-v="share"] #sh-tabtxt');if(tb)tb.textContent='Share'+(n?' ('+n+')':'')}
+ const n=S.in.filter(s=>s.state==='pending').length,tb=document.querySelector('.tabs [data-v="share"]');if(tb)tb.textContent='👥 Share'+(n?' ('+n+')':'')}
 async function wake(){if(!awake||wl||!navigator.wakeLock)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}}
 function unwake(){if(wl){try{wl.release()}catch(e){}wl=null}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&watch!=null)wake()});
@@ -426,9 +421,9 @@ function startWatch(){if(watch!=null||!navigator.geolocation)return;watch=naviga
 function stopWatch(){if(watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watch);watch=null;unwake()}
 function wantWatch(){if(tok&&(S.out.some(s=>s.state==='active')||track)){startWatch();wake()}else stopWatch()}
 async function push(force){if(!tok||!pos||(!force&&Date.now()-lastPush<10000))return;lastPush=Date.now();
- try{if(S.out.some(s=>s.state==='active'))await call('/loc',pos);if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob2?'phone':'laptop'},pos))}catch(e){}}
+ try{if(S.out.some(s=>s.state==='active'))await call('/loc',pos);if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob?'phone':'laptop'},pos))}catch(e){}}
 async function refresh(){if(!tok)return;
- try{const[a,b,c]=await Promise.all([call('/shares'),call('/devices'),call('/blocks')]);S=a;D=b.devices;B=c.blocks;if(track&&!D.some(x=>x.id===devId)){try{await call('/device',{id:devId,name:devName,kind:mob2?'phone':'laptop'});D=(await call('/devices')).devices}catch(e){}}render();wantWatch();push(true);try{if(track&&!document.hidden&&window._stTok!==tok){window._stTok=tok;stSend('open')}}catch(e2){}}catch(e){if(view==='share')toast(er(e))}}
+ try{const[a,b,c]=await Promise.all([call('/shares'),call('/devices'),call('/blocks')]);S=a;D=b.devices;B=c.blocks;render();wantWatch();push(true)}catch(e){if(view==='share')toast(er(e))}}
 window.shareOpen=async()=>{$('#sh-api').placeholder=A0;$('#sh-api').value=ls.get('cai:shareapi','')||'';$('#sh-dn').value=devName;$('#sh-awake').checked=awake;
  if(tok&&!me){try{me=await call('/me')}catch(e){}}paint();if(me)refresh();else initLogin()};
 on('#sh-apisave',()=>{const v=$('#sh-api').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('Server URL ត្រូវចាប់ផ្តើមដោយ http:// ឬ https://');ls.set('cai:shareapi',v);initLogin()});
@@ -438,17 +433,16 @@ on('#sh-send',async()=>{const to=$('#sh-to').value.trim().toLowerCase();if(!/^[^
 on('#sh-stopall',async()=>{if(!confirm('បិទការចែករំលែកទាំងអស់?'))return;try{await call('/share/stop-all',{});toast('បានបិទទាំងអស់');await refresh()}catch(e){toast(er(e))}});
 const awk=$('#sh-awake');if(awk)awk.onchange=()=>{awake=!!awk.checked;ls.set('cai:awake',awake);if(awake&&watch!=null)wake();else unwake()};
 on('#sh-dreg',async()=>{try{
- if(!track){devName=($('#sh-dn').value.trim()||devName).slice(0,40);ls.set('cai:devname',devName);await call('/device',{id:devId,name:devName,kind:mob2?'phone':'laptop'});track=true}
+ if(!track){devName=($('#sh-dn').value.trim()||devName).slice(0,40);ls.set('cai:devname',devName);await call('/device',{id:devId,name:devName,kind:mob?'phone':'laptop'});track=true}
  else{await call('/device/remove',{id:devId});track=false}
  ls.set('cai:track',track);await refresh();render()}catch(e){toast(er(e))}});
 $('#v-share').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  try{if(a==='yes'||a==='no')await call('/share/respond',{id,accept:a==='yes'});
   else if(a==='blk')await call('/share/respond',{id,accept:false,block:true});
-  else if(a==='stop'){if(!confirm('បិទការចែករំលែកនេះ?'))return;await call('/share/stop',{id})}
+  else if(a==='stop')await call('/share/stop',{id});
   else if(a==='map')sel=id;
   else if(a==='back'){const s=S.in.find(x=>x.id===id);if(s){await call('/share',{to:s.from,minutes:s.minutes});toast('បានផ្ញើសំណើត្រឡប់')}}
   else if(a==='unb')await call('/unblock',{email:id});
-  else if(a==='ren'){const cur=(D.find(x=>x.id===id)||{}).name||'';const n=(prompt('ឈ្មោះឧបករណ៍នេះ (ឧ. ទូរស័ព្ទបង)',cur)||'').trim().slice(0,40);if(n){await call('/device',{id,name:n});if(id===devId){devName=n;ls.set('cai:devname',n)}await refresh()}}
   else if(a==='drm'){await call('/device/remove',{id});if(id===devId){track=false;ls.set('cai:track',false)}}
   else if(a==='key'){const j=await call('/device/key',{id}),k=$('#sh-key');
    k.value='# key បង្ហាញតែម្តង · ចម្លងទុក · ប្រើបានតែផ្ញើទីតាំងរបស់ឧបករណ៍នេះ\ncurl -X POST '+api()+'/device/report -H "Authorization: Bearer '+j.key+'" -H "Content-Type: application/json" -d \'{"lat":11.5564,"lon":104.9282}\'';
@@ -460,275 +454,4 @@ setInterval(()=>{if(tok&&me)refresh()},30000);
 if(tok)call('/me').then(j=>{me=j;paint();refresh()}).catch(()=>{});
 const VIEWS=['cam','r360','gps','share','hist','res','set'],fromHash=()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view)show(v)};
 addEventListener('hashchange',fromHash);fromHash();
-/*monitor*/
-const monPerm=async n=>{try{return(await navigator.permissions.query({name:n})).state}catch(e){return undefined}};
-async function monReport(){if(!tok||!devId)return;try{const b={id:devId,net:{online:navigator.onLine,type:(navigator.connection&&navigator.connection.effectiveType)||''}};
-if(navigator.getBattery){const t=await navigator.getBattery();b.battery={level:t.level*100,charging:t.charging}}
-const p={};for(const n of['camera','microphone','geolocation','notifications']){const v=await monPerm(n);if(v)p[n]=v}b.perms=p;
-await call('/device/status',b)}catch(e){try{toast('monitor: '+(e.message||e))}catch(x){}}}
-setInterval(()=>{if(!document.hidden)monReport()},300000);
-setTimeout(async()=>{if(!tok)return;await monReport();try{await call('/activity',{type:'app_open'})}catch(e){}},4000);
-/*remember*/
-(()=>{const m=$('#sh-min'),u=$('#sh-mutual'),t=$('#sh-to');if(!m||!u)return;const K='cai:shareform';
-const load=()=>{const f=ls.get(K,null);if(!f)return;if(f.min!==undefined&&[...m.options].some(o=>o.value===String(f.min)))m.value=String(f.min);if(typeof f.mutual==='boolean')u.checked=f.mutual;if(t&&f.to&&!t.value)t.value=f.to};
-const save=()=>ls.set(K,{min:m.value,mutual:u.checked,to:t?t.value.trim().toLowerCase():''});
-load();m.addEventListener('change',save);u.addEventListener('change',save);if(t)t.addEventListener('change',save);
-const o=window.shareOpen;if(o)window.shareOpen=async(...a)=>{const r=await o(...a);load();return r};
-})();
-/*state*/
-const stSend=s=>{if(!tok||!devId)return;try{fetch(api()+'/device/state',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({id:devId,state:s})}).catch(()=>{})}catch(e){}};
-addEventListener('pagehide',()=>stSend('closed'));
-document.addEventListener('visibilitychange',()=>stSend(document.hidden?'hidden':'open'));
-setTimeout(()=>stSend('open'),5000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok&&me&&track&&typeof push==='function')push(true)});
-setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const l=(await call('/devices')).devices||[],d=l.find(x=>x.id===devId);if(!d||!/@/.test(d.name||''))return;const h=await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion']);if(!h.model)return;await call('/device',{id:devId,name:(h.model+' · '+(h.platform||'')+' '+String(h.platformVersion||'').split('.')[0]).trim().slice(0,40),kind:navigator.userAgentData.mobile?'phone':'laptop'})}catch(e){}},6000);
-})();</script><!--/share-js--><script src="photo-origin.js"></script><script src="photo-locate.js"></script><script src="photo-latest.js"></script><script src="photo-ocr.js"></script>
-<svg id="cai-icons" style="display:none" xmlns="http://www.w3.org/2000/svg">
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
-  <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
-  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.5-2-3.5-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.4 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.5 2 1.5a7 7 0 000 2.4l-2 1.5 2 3.5 2.4-1a7 7 0 002 1.2L10 21h4l.4-2.6a7 7 0 002-1.2l2.4 1 2-3.5-2-1.5c.1-.4.2-.8.2-1.2z"/></symbol>
-  <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></symbol>
-  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4l-4 4 4 4M3 8h13M17 12l4 4-4 4M21 16H8"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></symbol>
-  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="14" r="4"/><path d="M11 11L20 2M17 5l3 3M14 8l2 2"/></symbol>
-  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
-  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 8l-4 4 4 4M6 12h10"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2 6M20 5v6h-6"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
-  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
-  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 9a6 6 0 0112 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 004 0"/></symbol>
-  <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM2 7h20v4H2zM12 7v13M12 7s-1-4-4-4-3 4 4 4zM12 7s1-4 4-4 3 4-4 4z"/></symbol>
-  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M21 3L3 10.5l7.5 2.2L13 21z"/></symbol>
-  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18"/></symbol>
-  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8"/></symbol>
-  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V9a1 1 0 011-1z"/><circle cx="12" cy="13" r="3.5"/></symbol>
-  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5L12 12l8-4.5M12 12v9"/></symbol>
-  <symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.3c2.3.6 4 2.7 4 5.2"/></symbol>
-  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="9" width="14" height="10" rx="2"/><circle cx="9" cy="14" r="1.3"/><circle cx="15" cy="14" r="1.3"/><path d="M12 9V5M9 5h6"/></symbol>
-  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></symbol>
-  <symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></symbol>
-  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5.5-5.5L9 17"/></symbol>
-  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a1 1 0 011-1h5l2 2h9a1 1 0 011 1v9a1 1 0 01-1 1H4a1 1 0 01-1-1V7z"/></symbol>
-  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
-  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8V4z"/></symbol>
-  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 0111.2 3a7 7 0 109.8 9.8z"/></symbol>
-  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
-  <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
-  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 15l6-6"/><path d="M8 12l-1.5 1.5a4 4 0 005.7 5.7L14 17"/><path d="M16 12l1.5-1.5a4 4 0 00-5.7-5.7L10 7"/></symbol>
-  <symbol id="i-warning" viewBox="0 0 24 24"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="1"/></symbol>
-  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
-  <symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="11" rx="1"/><path d="M1 19h22l-2-4H3z"/></symbol>
-  <symbol id="i-loading" viewBox="0 0 24 24"><path d="M20 12a8 8 0 10-2.5 5.8"/></symbol>
-</svg>
-<script>
-// KHOEM-LANG v2: tap = ខ្មែរ → 中文 → English ; long-press = copy untranslated text
-(function () {
-  var C = ['km', 'zh', 'en'];
-  var SHORT = { km: 'ខ្ម', zh: '中', en: 'EN' };
-  var NAME = { km: 'ភាសាខ្មែរ', zh: '中文', en: 'English' };
-  var D = [
-    ['កាមេរ៉ា', '相机', 'Camera'],
-    ['ស្កេន 360°', '360° 扫描', '360° Scan'],
-    ['ចែករំលែក', '分享', 'Share'],
-    ['រាប់', '计数', 'Count'],
-    ['ស្វែងរកវត្ថុ', '检测物体', 'Detect Objects'],
-    ['ទីតាំង GPS', 'GPS 定位', 'GPS Location'],
-    ['បង្ហាញលើផែនទី', '在地图上显示', 'Show on Map'],
-    ['ព័ត៌មានរូបថត', '照片信息', 'Photo Info'],
-    ['បើកកាមេរ៉ា', '打开相机', 'Open Camera'],
-    ['ថតរូប និងស្កេនដោយ AI (360°)', '拍照并进行 AI 扫描 (360°)', 'Take a photo & AI scan (360°)'],
-    ['ជ្រើសពីវិចិត្រសាល', '从相册选择', 'Choose from Gallery'],
-    ['ជ្រើសរូប ហើយស្កេន', '选择照片并扫描', 'Select photo & scan'],
-    ['ស្កេនច្រើនសន្លឹក', '批量扫描', 'Bulk Scan'],
-    ['រូបច្រើន (360°)', '多张照片 (360°)', 'Multi-Photo (360°)'],
-    ['រាប់វត្ថុ', '物体计数', 'Object Counting'],
-    ['ស្វែងរក និងរាប់វត្ថុពីរូបថត', '从照片中检测并统计物体', 'Detect and count objects from photo'],
-    ['ទីតាំងរូបថត', '照片位置', 'Photo Location'],
-    ['យកទីតាំង GPS ពីរូបថត', '从照片获取 GPS 位置', 'Get GPS location from photo'],
-    ['ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម', '拍照或选择照片开始', 'Take or choose a photo to start'],
-    ['ការមើល · រាប់ · ទីតាំង', '视觉 · 计数 · 定位', 'Vision · Count · Locate'],
-    ['មិនទាន់មានរូប', '还没有照片', 'No photo yet'],
-    ['មិនទាន់មានលទ្ធផល', '还没有结果', 'No results yet'],
-    ['លទ្ធផល', '结果', 'Results'],
-    ['ការកំណត់', '设置', 'Settings'],
-    ['ភាពជឿជាក់', '置信度', 'Confidence'],
-    ['រូបច្រើន', '多张照片', 'Multi-photo'],
-    ['ចំនួនរូប 360°', '360° 拍摄数', '360° shots'],
-    ['ចាប់ផ្តើម', '开始', 'Start'],
-    ['បញ្ឈប់', '停止', 'Stop'],
-    ['បញ្ចប់', '停止', 'Stop'],
-    ['ផ្ញើទីតាំងឧបករណ៍ទៅ KI', '发送设备位置到 KI', 'Send device location to KI'],
-    ['ចាប់ផ្តើមធ្វើស្វ័យប្រវត្តិ', '开始自动运行', 'Start automatically'],
-    ['ចែករំលែកទីតាំង · ឧបករណ៍', '分享位置 · 设备', 'Share location · devices'],
-    ['ចូលដោយប្រើ Google', '使用 Google 登录', 'Sign in with Google'],
-    ['ចូលដោយគណនី Google របស់បង · app មិនទទួល password ទេ',
-     '使用你的 Google 账号登录 · 应用不会接收密码',
-     'Sign in with your Google account · the app never receives your password']
-  ];
-  function norm(s) {
-    return s.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ')
-      .replace(/[\u17D4\u17D5\u17D7]/g, '').replace(/\u17D2\u178A/g, '\u17D2\u178F')
-      .trim().toLowerCase();
-  }
-  var IDX = {};
-  D.forEach(function (e) { e.forEach(function (t) { IDX[norm(t)] = e; }); });
-  var SKIP = { 'gps': 1, 'ok': 1, 'ki': 1, 'google': 1, 'khoem-ai': 1 };
-  var MISS = {};
-  var cur = null;
-  try { cur = localStorage.getItem('khoem_lang'); } catch (e) {}
-  if (C.indexOf(cur) < 0) cur = null;
-  function tr(node) {
-    if (!cur) return;
-    var v = node.nodeValue;
-    if (!v || !v.trim()) return;
-    var m = v.match(/^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u);
-    if (!m) return;
-    var core = m[2].trim(), k = norm(core), e = IDX[k];
-    if (!e) {
-      if (/[A-Za-z\u1780-\u17FF]{2}/.test(core) && !SKIP[k] && !/^https?:/.test(core) && core.length < 300) MISS[core] = 1;
-      return;
-    }
-    var out = e[C.indexOf(cur)];
-    if (core !== out) node.nodeValue = m[1] + out + m[3];
-  }
-  function walk(root) {
-    if (!cur || !root) return;
-    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-      acceptNode: function (n) {
-        var p = n.parentNode;
-        if (!p) return NodeFilter.FILTER_REJECT;
-        var t = p.nodeName;
-        if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
-        if (p.closest && p.closest('#khoem-lang-btn,#khoem-lang-toast')) return NodeFilter.FILTER_REJECT;
-        return NodeFilter.FILTER_ACCEPT;
-      }
-    });
-    var list = [], n;
-    while ((n = w.nextNode())) list.push(n);
-    list.forEach(tr);
-  }
-  var timer = null;
-  function later() {
-    if (timer) return;
-    timer = setTimeout(function () { timer = null; walk(document.body); }, 150);
-  }
-  function toast(msg) {
-    var t = document.getElementById('khoem-lang-toast');
-    if (!t) {
-      t = document.createElement('div');
-      t.id = 'khoem-lang-toast';
-      t.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:2147483647;' +
-        'background:#0b2a4a;color:#fff;padding:10px 16px;border-radius:14px;font-size:16px;' +
-        'box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:88vw;text-align:center';
-      document.body.appendChild(t);
-    }
-    t.textContent = msg;
-    t.style.display = 'block';
-    clearTimeout(t._h);
-    t._h = setTimeout(function () { t.style.display = 'none'; }, 2200);
-  }
-  function label() {
-    var b = document.getElementById('khoem-lang-btn');
-    if (!b) return;
-    b.innerHTML = cur ? SHORT[cur] : '<svg aria-hidden="true" style="width:18px;height:18px"><use href="#i-globe"/></svg>';
-    b.style.fontSize = '14px';
-    b.style.fontWeight = '700';
-  }
-  function setLang(l) {
-    cur = l;
-    try { localStorage.setItem('khoem_lang', l); } catch (e) {}
-    document.documentElement.lang = l;
-    walk(document.body);
-    label();
-    toast(NAME[l]);
-  }
-  function cycle() { setLang(C[(C.indexOf(cur) + 1) % 3]); }
-  function copyMissing() {
-    var list = Object.keys(MISS), text = list.join('\n');
-    if (!list.length) { toast(cur ? 'គ្មានពាក្យខ្វះទេ ✔' : 'ជ្រើសភាសាមុន'); return; }
-    function done() { toast('ចម្លងរួច ' + list.length + ' ឃ្លា → យកទៅ paste'); }
-    function fallback() {
-      var t = document.createElement('textarea');
-      t.value = text;
-      t.style.cssText = 'position:fixed;left:8px;right:8px;top:80px;height:50vh;z-index:2147483647;font-size:14px';
-      document.body.appendChild(t);
-      t.focus(); t.select();
-      try { document.execCommand('copy'); done(); } catch (e) {}
-      t.onblur = function () { t.remove(); };
-    }
-    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
-  }
-  window.khoemLangMissing = function () { return Object.keys(MISS); };
-  function findRef() {
-    var c = Array.prototype.slice.call(document.querySelectorAll('button,[role=button]')).filter(function (b) {
-      if (b.id === 'khoem-lang-btn') return false;
-      var r = b.getBoundingClientRect();
-      return r.width > 20 && r.width < 70 && r.height > 20 && r.height < 70 && r.top < 75 && r.bottom > 0;
-    });
-    c.sort(function (a, b) { return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
-    return c.length >= 3 ? c[c.length - 3] : null;
-  }
-  function mount(force) {
-    if (document.getElementById('khoem-lang-btn')) return true;
-    var ref = findRef();
-    if (!ref && !force) return false;
-    var b = document.createElement('button');
-    b.id = 'khoem-lang-btn';
-    b.type = 'button';
-    b.setAttribute('aria-label', 'Language');
-    if (ref) {
-      b.className = ref.className;
-      b.setAttribute('style', ref.getAttribute('style') || '');
-      ref.parentNode.insertBefore(b, ref);
-    } else {
-      b.style.cssText = 'position:fixed;top:14px;right:150px;z-index:2147483646;width:40px;height:40px;' +
-        'border-radius:12px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)';
-      document.body.appendChild(b);
-    }
-    label();
-    return true;
-  }
-  var press = null, long = false, sx = 0, sy = 0, moved = false, lastTs = 0;
-  function inBtn(e) { return e.target && e.target.closest && e.target.closest('#khoem-lang-btn'); }
-  document.addEventListener('pointerdown', function (e) {
-    if (!inBtn(e)) return;
-    long = false; moved = false; sx = e.clientX; sy = e.clientY;
-    press = setTimeout(function () { long = true; copyMissing(); }, 700);
-  }, true);
-  document.addEventListener('pointermove', function (e) {
-    if (press && (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12)) { moved = true; clearTimeout(press); press = null; }
-  }, true);
-  document.addEventListener('pointerup', function (e) {
-    if (!press && !long) return;
-    clearTimeout(press); press = null;
-    if (!inBtn(e) || long || moved) return;
-    lastTs = Date.now();
-    e.stopPropagation();
-    cycle();
-  }, true);
-  document.addEventListener('click', function (e) {
-    if (!inBtn(e)) return;
-    e.stopPropagation(); e.preventDefault();
-    if (Date.now() - lastTs < 600 || long) { long = false; return; }
-    cycle();
-  }, true);
-  function init() {
-    var tries = 0;
-    var iv = setInterval(function () {
-      tries++;
-      if (mount(tries > 10) || tries > 12) clearInterval(iv);
-    }, 400);
-    mount(false);
-    walk(document.body);
-    new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
-
-</script>
-</body></html>
+})();</script><!--/share-js--></body></html>

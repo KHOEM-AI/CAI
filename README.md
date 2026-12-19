@@ -1,13 +1,38 @@
 # CAI · Vision · Count · Locate
 
-ស្កេនរូបថត រាប់វត្ថុ និងកត់ទីតាំង GPS (Camera, Gallery, Bulk, 360°)។
+ស្កេនរូបថត រាប់វត្ថុ និងកត់ទីតាំង GPS (Camera, Gallery, Bulk, 360°)។ ដំណើរការក្នុង browser ទាំងស្រុង រូបថតមិនចាកចេញពីទូរស័ព្ទទេ។
 
-- `cai-scan.html` ជាកម្មវិធីទាំងមូល (ពណ៌ផ្ទៃមេឃ) មិនត្រូវ build · `index.html` គ្រាន់តែបញ្ជូនបន្ត
-- ដំណើរការក្នុង UI៖ `./ai.sh sync` (ចម្លង `cai-scan.html` ទៅ `AI/public/cai/`)
-- ដំណើរការឯករាជ្យ៖ `./ai.sh run` → :5180
-- ចែករំលែកទីតាំង/តាមដានឧបករណ៍៖ `share-server.mjs` (:5181) · ដាក់ Google Client ID ក្នុង `~/.cai-google-client-id` ហើយ `./ai.sh restart`
-- ភ្ជាប់ទៅវិញទៅមក៖ `cai-scan.html#cam|#r360|#gps|#share|#hist|#res|#set` បើកផ្ទាំងដោយផ្ទាល់ (ប្រើដោយ CAIHome និង AI UI)
-- ទូរស័ព្ទពីរគ្រឿង៖ `./ai.sh tunnel` (ត្រូវ `pkg install cloudflared`) រួចបើក address https លើទូរស័ព្ទមួយទៀត
-- ឯកសារចែករំលែកទីតាំង · ឧបករណ៍ · ឯកជនភាព៖ docs/SHARING.md · test៖ node --test test/*.test.mjs
-- ឯកសារច្បាប់៖ docs/PRIVACY.md · docs/TERMS.md (ពាក្យគំរូ ត្រូវបំពេញ `[...]` មុនបើកសាធារណៈ)
-- 🎯 រាប់អ្វីក៏បាន៖ ក្រោយស្កេន ចុច "🎯 រាប់អ្វីក៏បាន" រួចគូសប្រអប់លើវត្ថុ ១ (ដំណើរការលើវត្ថុគ្រប់ប្រភេទ ដោយគ្មានម៉ូដែល)
+## ចាប់ផ្តើម (Termux)
+
+```bash
+./ai.sh run          # ដំណើរការឯករាជ្យ → http://127.0.0.1:5180/
+./ai.sh sync         # ចម្លង cai-scan.html ទៅ AI/public/cai/ (ប្រើក្នុង AI UI)
+./ai.sh tunnel       # ទូរស័ព្ទពីរគ្រឿង (pkg install cloudflared)
+npm test             # test ទាំងអស់ · npm run check = ពិនិត្យ syntax
+```
+
+## រាប់វត្ថុ ៣ របៀប
+
+| របៀប | សមស្រប | របៀបប្រើ |
+|---|---|---|
+| AI ស្វ័យប្រវត្តិ (COCO-SSD) | មនុស្ស រថយន្ត សត្វ ឧបករណ៍ទូទៅ ~80 ប្រភេទ | ស្កេនធម្មតា |
+| 🎯 ▢ រូបរាង | វត្ថុដូចគ្នា៖ សរសៃដែក បំពង់ ប្រអប់ ឥដ្ឋ | ក្រោយស្កេន → "🎯 រាប់អ្វីក៏បាន" → គូសប្រអប់តឹងលើវត្ថុ ១ |
+| 🎯 🎨 ពណ៌ | ថ្ម គ្រួស ផ្លែ ផ្កា ស្លឹក (រាងមិនដូចគ្នា ពណ៌ដូចគ្នា ជាប់គ្នាបាន) | ដូចខាងលើ ហើយជ្រើស "🎨 ពណ៌" |
+
+ក្នុង 🎯 ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម · រំកិលរបារដើម្បីកែ · "បន្ថែមទៅលទ្ធផល" ដាក់ចូល Result/CSV/JSON។ គ្មានម៉ូដែល គ្មានអ៊ីនធឺណិត។
+ដែនកំណត់៖ ខ្សាច់/គ្រាប់ល្អិតរាប់មិនបាន · វត្ថុវិលខ្លាំងអាចខ្វះ · ត្រូវពិនិត្យលទ្ធផលដោយភ្នែកជានិច្ច (លេខសាកល្បងក្នុង docs/CHECKLIST.md)។
+
+## ចែករំលែកទីតាំង / តាមដានឧបករណ៍
+
+`share-server.mjs` (:5181) · ដាក់ Google Client ID ក្នុង `~/.cai-google-client-id` ហើយ `./ai.sh restart`។ ព័ត៌មានលម្អិត៖ docs/SHARING.md។
+
+## ឯកសារក្នុង repo
+
+| ឯកសារ | តួនាទី |
+|---|---|
+| `cai-scan.html` | កម្មវិធីទាំងមូល (មិនត្រូវ build) · `index.html` គ្រាន់តែបញ្ជូនបន្ត |
+| `share-server.mjs`, `serve.py`, `ai.sh` | server ចែករំលែក · server ឯករាជ្យ (បម្រើតែទំព័រ app) · ពាក្យបញ្ជា |
+| `CAIHome.tsx`, `cai_registry.mjs` | ទំព័រ Home សម្រាប់ AI UI · តំណភ្ជាប់ `#cam #r360 #gps #share #hist #res #set` |
+| `cai_core.cpp` | NMS + Haversine (សាកល្បងលើ C++) |
+| `test/` | test ទាំងអស់ (`share`, `khoem-gps`, `count`) |
+| `docs/` | SHARING · CHECKLIST · PRIVACY · TERMS (ព្រាង ត្រូវបំពេញ `[...]` មុនបើកសាធារណៈ) |

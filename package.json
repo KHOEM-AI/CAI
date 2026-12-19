@@ -4,6 +4,11 @@
   "private": true,
   "description": "CAI: scan photos, count objects and record GPS location",
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check share-server.mjs && node --check cai_registry.mjs && python3 -m py_compile serve.py && bash -n ai.sh && echo syntax OK",
+    "start": "./ai.sh run"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

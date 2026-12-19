@@ -1,11 +1,17 @@
-node_modules/
-*.log
-*.pid
+# secrets and local data
 .env
-*secret*
-client_secret*.json
-.cai-share.json
+**/.env
+.cai-share.json*
+.cai-google-client-id
+
+# build / cache
+node_modules/
+package-lock.json
 __pycache__/
+*.pyc
+cai_core
+.tmp/
+
+# backups
 *.bak
-photos.json
-tess/
+*.bak*

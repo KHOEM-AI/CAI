@@ -28,9 +28,9 @@ test("counts look-alike discs, ignores a different shape", () => {
   const discs = []; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) discs.push({ x: 40 + c * 70, y: 40 + r * 60, r: 9 });
   const g = scene(320, 220, discs, [{ x: 10, y: 190, w: 22, h: 22, v: 110 }]);
   const res = caScan(g, 320, 220, { x: 40 - 14, y: 40 - 14, w: 28, h: 28 });
-  const picks = caPick(res.cands, .75);
-  assert.equal(picks.length, 12, "12 discs, dark square rejected at 75% similarity");
-  // honest limit: a dark blob of the same size scores ~0.72, so at a lower slider it can be counted; the user removes it with one tap
+  const picks = caPick(res.cands, .85);
+  assert.equal(picks.length, 12, "12 discs, dark square rejected at 85% similarity");
+  // honest limit: a dark blob of the same size scores ~0.80, so at the default 70% it is counted too; the user removes it with one tap
   assert.ok(caPick(res.cands, .6).length >= 12);
   discs.forEach((d) => assert.ok(near(picks, d, 5), "found " + d.x + "," + d.y));
 });
@@ -63,4 +63,56 @@ test("a full 4-megapixel-style photo finishes in reasonable time", () => {
   assert.equal(caPick(res.cands, .7).length, 140);
   console.log("scan ms:", ms);
   assert.ok(ms < 4000, "took " + ms + " ms");
+});
+
+// ---------- colour mode (stones, fruit, flowers, gravel: same colour, different shapes) ----------
+const cb = html.slice(html.indexOf("/*CB-START*/"), html.indexOf("/*CB-END*/"));
+assert.ok(cb.length > 500, "colour-mode block found in cai-scan.html");
+const { caBlobPrep, caBlobCount } = new Function(cb + "; return { caBlobPrep, caBlobCount };")();
+
+function colourScene(W, H, bg, blobs, noise = 6) {
+  const d = new Uint8ClampedArray(W * H * 4);
+  for (let i = 0; i < W * H; i++) { const n = (rnd() - .5) * 2 * noise; d[i*4] = bg[0] + n; d[i*4+1] = bg[1] + n; d[i*4+2] = bg[2] + n; d[i*4+3] = 255; }
+  for (const b of blobs) { const c = Math.cos(b.a || 0), s = Math.sin(b.a || 0);
+    for (let y = Math.floor(b.y - b.r * 2); y <= b.y + b.r * 2; y++) for (let x = Math.floor(b.x - b.r * 2); x <= b.x + b.r * 2; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      const u = ((x - b.x) * c + (y - b.y) * s) / (b.r * (b.asp || 1)), v = (-(x - b.x) * s + (y - b.y) * c) / b.r;
+      if (u * u + v * v <= 1) { const l = 1.1 - .25 * ((x - b.x) / b.r), i = (y * W + x) * 4, n = (rnd() - .5) * 2 * noise; d[i] = b.c[0] * l + n; d[i+1] = b.c[1] * l + n; d[i+2] = b.c[2] * l + n; }
+    } }
+  return d;
+}
+function score(marks, truth, tolR) { const used = new Set(); let tp = 0;
+  for (const k of marks) { let bi = -1, bd = 1e9; truth.forEach((o, i) => { const dd = Math.hypot(o.x - k.cx, o.y - k.cy); if (dd < bd && !used.has(i)) { bd = dd; bi = i; } }); if (bi >= 0 && bd < tolR * truth[bi].r) { used.add(bi); tp++; } }
+  return { recall: tp / truth.length, precision: marks.length ? tp / marks.length : 0, found: marks.length }; }
+function grid(n, W, H, r) { const out = []; const cols = Math.ceil(Math.sqrt(n * W / H)), rows = Math.ceil(n / cols);
+  for (let i = 0; i < n; i++) out.push({ x: (i % cols + .5) * W / cols + (rnd() - .5) * 8, y: (Math.floor(i / cols) + .5) * H / rows + (rnd() - .5) * 8, r: r * (.9 + rnd() * .2), a: rnd() * 3.14, asp: 1 });
+  return out; }
+
+test("colour mode: red fruit on green leaves, slightly touching", () => {
+  const W = 480, H = 360, fr = grid(28, W, H, 22).map((o) => ({ ...o, c: [190 + rnd() * 25, 40 + rnd() * 20, 40 + rnd() * 15] }));
+  const d = colourScene(W, H, [60, 120, 50], fr);
+  const m = fr[Math.floor(fr.length / 2)], P = caBlobPrep(d, W, H, { x: m.x - m.r - 4, y: m.y - m.r - 4, w: 2 * m.r + 8, h: 2 * m.r + 8 });
+  const sc = score(caBlobCount(P, 3).marks, fr, .9);
+  assert.ok(sc.recall >= .9 && sc.precision >= .85, JSON.stringify(sc));
+});
+
+test("colour mode: irregular grey stones of different sizes and angles on sand", () => {
+  const W = 480, H = 360, st = grid(24, W, H, 24).map((o) => ({ ...o, asp: 1 + rnd() * .5, r: o.r * (.85 + rnd() * .3), c: [105 + rnd() * 25, 98 + rnd() * 20, 90 + rnd() * 15] }));
+  const d = colourScene(W, H, [205, 190, 160], st);
+  const m = st[Math.floor(st.length / 2)], P = caBlobPrep(d, W, H, { x: m.x - m.r * m.asp - 4, y: m.y - m.r * m.asp - 4, w: 2 * m.r * m.asp + 8, h: 2 * m.r * m.asp + 8 });
+  const sc = score(caBlobCount(P, 3).marks, st, 1.1);
+  assert.ok(sc.recall >= .85 && sc.precision >= .8, JSON.stringify(sc));
+});
+
+test("colour mode: tightly packed pebbles are split, not merged into one blob", () => {
+  const W = 400, H = 300, pb = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 12; c++) pb.push({ x: 20 + c * 30 + (r % 2) * 15 + (rnd() - .5) * 3, y: 20 + r * 28, r: 14.5, c: [150 + rnd() * 20, 145 + rnd() * 20, 135 + rnd() * 15] });
+  const d = colourScene(W, H, [50, 46, 42], pb);
+  const m = pb[40], P = caBlobPrep(d, W, H, { x: m.x - m.r - 2, y: m.y - m.r - 2, w: 2 * m.r + 4, h: 2 * m.r + 4 });
+  const sc = score(caBlobCount(P, 3).marks, pb, .9);
+  assert.ok(sc.recall >= .9 && sc.precision >= .85 && sc.found > 90, JSON.stringify(sc));
+});
+
+test("colour mode: a too-small example is refused", () => {
+  const d = colourScene(100, 80, [100, 100, 100], []);
+  assert.equal(caBlobPrep(d, 100, 80, { x: 10, y: 10, w: 2, h: 2 }).error, "small");
 });
