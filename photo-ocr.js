@@ -19,7 +19,7 @@
     </select>
     <button id="ocGo" style="padding:8px;width:100%">🔤 អានអក្សរ</button>
     <div id="ocS" style="margin-top:6px"></div>
-    <div id="ocQw" style="display:none;margin-top:6px">
+    <div id="ocQw" style="display:block;margin-top:6px">
       <input id="ocQ" placeholder="កែអក្សរនៅទីនេះ មុនស្វែងរក" style="width:100%;padding:8px;box-sizing:border-box">
       <button id="ocQb" style="padding:8px;width:100%;margin-top:4px">🔎 ស្វែងរកឈ្មោះនេះ</button>
     </div>
@@ -67,7 +67,7 @@
       c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
       c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
       return await new Promise(ok => c.toBlob(ok, "image/png"));
-    } catch (e) { return f; }
+    } catch (e) { await f.arrayBuffer(); return f; }
   }
   async function pickPlace(q) {
     const r = await fetch("/geocode?q=" + encodeURIComponent(q));
@@ -153,14 +153,32 @@
       O.appendChild(row);
     }
   };
+  async function recognizeAny(w, f, img) {
+    const tries = [["png", () => img], ["file", () => f], ["url", () => URL.createObjectURL(f)]];
+    let last;
+    for (const [name, get] of tries) {
+      try {
+        const x = get();
+        if (!x) continue;
+        const r = await w.recognize(x);
+        console.log("OCR input accepted:", name);
+        return r.data;
+      } catch (e) { last = e; console.warn("OCR input rejected:", name, e); }
+    }
+    throw last || new Error("no readable image");
+  }
   $("ocGo").onclick = async () => {
     const f = $("ocF").files[0];
     if (!f) return say("ជ្រើសរូបជាមុន");
+    let stage = "start";
     try {
-      const w = await getWorker($("ocLang").value);
+      const lang = $("ocLang").value; stage = "worker:" + lang;
+      const w = await getWorker(lang);
       say("កំពុងអាន...");
+      stage = "image";
       const img = await shrink(f);
-      const { data } = await w.recognize(img);
+      stage = "recognize:" + lang;
+      const data = await recognizeAny(w, f, img);
       const raw = (data.lines && data.lines.length)
         ? data.lines.map(l => ({ t: (l.text || "").trim(), c: l.confidence }))
         : (data.text || "").split("\n").map(s => ({ t: s.trim(), c: null }));
@@ -181,6 +199,6 @@
         L.appendChild(c);
       });
       $("ocQ").value = good[0].t;
-    } catch (e) { worker = null; say("កំហុស: " + ((e && (e.message || e.error || e.type)) || String(e))); console.error("OCR", e); }
+    } catch (e) { worker = null; say("កំហុស [" + stage + "]: " + ((e && (e.message || e.error || e.type)) || String(e))); console.error("OCR", e); }
   };
 })();
