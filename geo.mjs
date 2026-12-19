@@ -57,7 +57,7 @@ const PATTERNS = [
 ];
 const ALLOWED = /^(maps\.app\.goo\.gl|goo\.gl|(www\.)?google\.[a-z.]+|maps\.google\.[a-z.]+)$/;
 
-function parseCoords(href) {
+export function parseCoords(href) {
   let s = href;
   try { s = decodeURIComponent(href); } catch {}
   for (const p of PATTERNS) {
