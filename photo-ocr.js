@@ -24,6 +24,7 @@
       <button id="ocQb" style="padding:8px;width:100%;margin-top:4px">🔎 ស្វែងរកឈ្មោះនេះ</button>
     </div>
     <select id="ocDir" style="width:100%;padding:8px;margin-top:6px">
+        <option value="auto|all">ស្វ័យប្រវត្តិ → ខ្មែរ + English + 中文 (ទាំងបី)</option>
         <option value="km|en">ខ្មែរ → English</option>
         <option value="en|km">English → ខ្មែរ</option>
         <option value="km|zh">ខ្មែរ → 中文</option>
@@ -125,6 +126,22 @@
       const row = document.createElement("div");
       row.style.cssText = "margin-top:4px;padding:4px;border-bottom:1px solid #ddd";
       try {
+        if (to === "all") {
+          const src = from0 === "auto" ? scriptOf(w) : from0;
+          const names = { km: "ខ្មែរ", en: "English", zh: "中文" };
+          const lines = [`${w} (${names[src]})`];
+          for (const t of ["km", "en", "zh"]) {
+            if (t === src) continue;
+            const r = await fetch(`/dict?q=${encodeURIComponent(w)}&from=${src}&to=${t}`);
+            if (r.status === 502) { row.textContent = "សេវាវចនានុក្រម (8790) មិនរត់"; O.appendChild(row); return; }
+            const j = await r.json();
+            const m = j && j.data && j.data.matches && j.data.matches.length ? j.data.matches.map(x => x.text).join(" / ") : null;
+            lines.push(`${names[t]}: ${m || "រកមិនឃើញ"}`);
+          }
+          lines.forEach(l => { const d = document.createElement("div"); d.textContent = l; row.appendChild(d); });
+          O.appendChild(row);
+          continue;
+        }
         const from = from0 === "auto" ? scriptOf(w) : from0;
         if (from === to) { row.textContent = `${w} (ភាសាដូចគ្នា)`; O.appendChild(row); continue; }
         const r = await fetch(`/dict?q=${encodeURIComponent(w)}&from=${from}&to=${to}`);
