@@ -15,7 +15,8 @@ GEO = "http://127.0.0.1:5182"
 GEO_PATHS = {"/geocode", "/resolve", "/photo-latest"}
 PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos.json")
 PHOTO_PATHS = {"/photo", "/photo/add"}
-PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js", "/photo-latest.js", "/photo-origin.js"}  # only the app page is served, never source files
+TESS = {"tesseract.min.js", "worker.min.js", "tesseract-core.wasm.js", "tesseract-core-simd.wasm.js", "tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js", "khm.traineddata.gz", "eng.traineddata.gz"}
+PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js", "/photo-latest.js", "/photo-origin.js", "/photo-ocr.js"}  # only the app page is served, never source files
 
 
 def ki_token():
@@ -110,6 +111,8 @@ class H(h.SimpleHTTPRequestHandler):
             return self.geo_proxy()
         if self.path.startswith("/ki/"):
             return self.ki_proxy()
+        if self.path.startswith("/tess/") and self.path.split("?")[0][6:] in TESS:
+            return super().do_GET()
         if self.path.split("?")[0].split("#")[0] not in PUBLIC:
             return self.reply(404, b'{"error":"not found"}')
         super().do_GET()

@@ -8,3 +8,4 @@ client_secret*.json
 __pycache__/
 *.bak
 photos.json
+tess/

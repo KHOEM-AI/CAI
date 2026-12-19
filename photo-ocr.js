@@ -1,0 +1,106 @@
+(() => {
+  if (window.__phOcr) return; window.__phOcr = 1;
+  const BTN = "display:block;width:100%;text-align:left;padding:6px;margin-top:4px";
+  const b = document.createElement("button");
+  b.textContent = "🔤";
+  b.title = "អានអក្សរក្នុងរូប";
+  b.style.cssText = "position:fixed;right:68px;bottom:120px;z-index:9999;font-size:22px;border-radius:50%;width:48px;height:48px;border:0;box-shadow:0 2px 8px #0005";
+  const p = document.createElement("div");
+  p.style.cssText = "display:none;position:fixed;right:12px;bottom:176px;z-index:9999;background:#fff;color:#111;padding:10px;border-radius:12px;box-shadow:0 2px 12px #0006;width:290px;max-height:60vh;overflow:auto;font:14px sans-serif";
+  p.innerHTML = `<input id="ocId" placeholder="លេខរូបថត" style="width:100%;padding:8px;box-sizing:border-box">
+    <input id="ocF" type="file" accept="image/*" style="width:100%;margin:6px 0">
+    <button id="ocGo" style="padding:8px;width:100%">🔤 អានអក្សរ (ខ្មែរ+អង់គ្លេស)</button>
+    <div id="ocS" style="margin-top:6px"></div>
+    <div id="ocQw" style="display:none;margin-top:6px">
+      <input id="ocQ" placeholder="កែអក្សរនៅទីនេះ មុនស្វែងរក" style="width:100%;padding:8px;box-sizing:border-box">
+      <button id="ocQb" style="padding:8px;width:100%;margin-top:4px">🔎 ស្វែងរកឈ្មោះនេះ</button>
+    </div>
+    <div id="ocL"></div><div id="ocR"></div>`;
+  document.body.append(b, p);
+  const $ = i => document.getElementById(i), say = t => $("ocS").textContent = t;
+  b.onclick = () => p.style.display = p.style.display === "none" ? "block" : "none";
+  const load = s => new Promise((ok, no) => { const e = document.createElement("script"); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
+  let worker = null;
+  async function getWorker() {
+    if (worker) return worker;
+    if (!window.Tesseract) await load("/tess/tesseract.min.js");
+    worker = await Tesseract.createWorker("khm+eng", 1, {
+      workerPath: "/tess/worker.min.js",
+      corePath: "/tess/",
+      langPath: "/tess/",
+      gzip: true,
+      workerBlobURL: false,
+      logger: m => m.status && say(m.status + " " + Math.round((m.progress || 0) * 100) + "%")
+    });
+    return worker;
+  }
+  async function shrink(f) {
+    try {
+      const bm = await createImageBitmap(f);
+      const k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(bm.width * k); c.height = Math.round(bm.height * k);
+      c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+      return await new Promise(ok => c.toBlob(ok, "image/png"));
+    } catch (e) { return f; }
+  }
+  async function pickPlace(q) {
+    const r = await fetch("/geocode?q=" + encodeURIComponent(q));
+    const j = await r.json();
+    return (j.results || []).slice(0, 4);
+  }
+  async function save(lat, lon, text) {
+    const id = $("ocId").value.trim();
+    if (!id) return say("ដាក់លេខរូបថតជាមុន");
+    const r = await fetch(`/photo/add?id=${encodeURIComponent(id)}&lat=${lat}&lon=${lon}&name=${encodeURIComponent(text.slice(0, 60) + "|ocr")}`);
+    say(r.ok ? `✅ រក្សាទុក ${id} (ocr · ប៉ាន់ស្មាន)` : "រក្សាទុកមិនបាន");
+  }
+  async function search() {
+    const q = $("ocQ").value.trim();
+    if (q.length < 2) return say("វាយឈ្មោះកន្លែងជាមុន");
+    say("កំពុងស្វែងរក...");
+    const R = $("ocR"); R.innerHTML = "";
+    try {
+      const res = await pickPlace(q);
+      if (!res.length) return say("រកមិនឃើញ៖ " + q);
+      say("ជ្រើសបេក្ខភាព (ប៉ាន់ស្មាន)៖");
+      res.forEach(x => {
+        const d = document.createElement("button");
+        d.textContent = `${x.name} (${(+x.lat).toFixed(4)}, ${(+x.lon).toFixed(4)})`;
+        d.style.cssText = BTN;
+        d.onclick = () => save(x.lat, x.lon, q);
+        R.appendChild(d);
+      });
+    } catch (e) { say("កំហុស: " + e.message); }
+  }
+  $("ocQb").onclick = search;
+  $("ocGo").onclick = async () => {
+    const f = $("ocF").files[0];
+    if (!f) return say("ជ្រើសរូបជាមុន");
+    try {
+      const w = await getWorker();
+      say("កំពុងអាន...");
+      const img = await shrink(f);
+      const { data } = await w.recognize(img);
+      const raw = (data.lines && data.lines.length)
+        ? data.lines.map(l => ({ t: (l.text || "").trim(), c: l.confidence }))
+        : (data.text || "").split("\n").map(s => ({ t: s.trim(), c: null }));
+      const good = raw.filter(x => x.t.length >= 4 && (x.c == null || x.c >= 60) && /[\u1780-\u17FF]{3,}|[A-Za-z]{4,}/.test(x.t));
+      const L = $("ocL"); L.innerHTML = ""; $("ocR").innerHTML = "";
+      $("ocQw").style.display = "block";
+      if (!good.length) {
+        $("ocQ").value = raw.map(x => x.t).filter(Boolean).join(" ").slice(0, 120);
+        return say(`គ្មានឃ្លាច្បាស់ (ត្រងសំរាមចេញ ${raw.length} ឃ្លា)។ កែអក្សរក្នុងប្រអប់ ឬសាកល្បងរូបដែលអក្សរធំជាងនេះ។`);
+      }
+      say(`ឃើញ ${good.length} ឃ្លាច្បាស់ (ត្រង ${raw.length - good.length} សំរាមចេញ)។ ចុចឃ្លាដើម្បីដាក់ក្នុងប្រអប់ ហើយកែបាន៖`);
+      good.slice(0, 12).forEach(x => {
+        const c = document.createElement("button");
+        c.textContent = x.t + (x.c != null ? `  (${Math.round(x.c)}%)` : "");
+        c.style.cssText = BTN;
+        c.onclick = () => { $("ocQ").value = x.t; $("ocQ").focus(); };
+        L.appendChild(c);
+      });
+      $("ocQ").value = good[0].t;
+    } catch (e) { worker = null; say("កំហុស: " + ((e && (e.message || e.error || e.type)) || String(e))); console.error("OCR", e); }
+  };
+})();
