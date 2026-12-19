@@ -59,7 +59,8 @@ button:disabled{opacity:.4;cursor:not-allowed}label{display:flex;gap:8px;align-i
 
 button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}button[data-n]{display:flex;flex-direction:column;align-items:center;gap:2px}button[data-n] svg,button.sc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}svg.icn,button svg,a svg{width:1em;height:1em;vertical-align:-0.12em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:inline-block}
 #i-pin{fill:currentColor;stroke:none}
-</style></head><body>
+</style><style>.r svg,.mu svg,#sh-dev svg{width:18px;height:18px;flex:none;vertical-align:-3px}#sh-dev .r,#sh-in .r{align-items:center;gap:8px}#sh-dev .r>span:last-child{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}</style>
+</head><body>
 <div id="app">
 <header><button id="back" aria-label="Back" style="width:40px;height:40px;padding:0"><svg style="transform:rotate(90deg)"><use href="#i-chevron"/></svg></button><div class="logo"><svg width="46" height="52" viewBox="0 0 46 52"><path d="M23 2l19 8v16c0 13-8 21-19 24C12 47 4 39 4 26V10z" fill="#0a3a66" stroke="#0a84ff" stroke-width="3"/><path d="M16 14v24M16 26l14-12M16 26l14 12" stroke="#0a84ff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
 <div><b>KHOEM<i>-AI</i></b><small>Vision · Count · Locate</small></div></div>
@@ -371,7 +372,8 @@ const er=e=>ER[e.message]||e.message||'error',DUR={30:'កន្លះម៉ោ�
 let tok=ls.get('cai:sharetok','')||'',me=null,watch=null,pos=null,lastPush=0,sel=null,gsi=false,wl=null,S={out:[],in:[]},D=[],B=[];
 let devId=ls.get('cai:devid','');if(!devId){devId='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set('cai:devid',devId)}
 const mob=/Mobi|Android|iPhone/.test(navigator.userAgent);
-let track=!!ls.get('cai:track',false),awake=!!ls.get('cai:awake',false),devName=ls.get('cai:devname','')||(mob?'Phone':'Computer');
+const mob2=/Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)||!!(navigator.userAgentData&&navigator.userAgentData.mobile)||(navigator.maxTouchPoints>1&&screen.width<900);
+let track=!!ls.get('cai:track',false),awake=!!ls.get('cai:awake',false),devName=ls.get('cai:devname','')||(mob2?'ទូរស័ព្ទ':'កុំព្យូទ័រ');
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const msg=t=>{$('#sh-msg').textContent=t},hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const seen=l=>hm(l.t)+' ('+(m=>m<1?'ឥឡូវ':m<60?m+' នាទីមុន':Math.round(m/60)+' ម៉ោងមុន')(Math.floor((Date.now()-l.t)/6e4))+')'+(l.acc?' ±'+l.acc+' ម៉ែត្រ':'')+(l.state==='open'&&l.openT&&l.status&&Date.now()-l.status.t<42e4?' · បើក '+Math.max(1,Math.round((Date.now()-l.openT)/6e4))+' នាទី':'')+(l.state==='closed'?' <span class="warn">បិទ '+hm(l.stateT)+'</span>':Date.now()-l.t>3e5?' <span class="warn">ចាស់ · ទំនងបិទ</span>':'');
@@ -406,7 +408,7 @@ function render(){
  const c=S.in.find(s=>s.id===sel&&s.state==='active'&&s.loc);
  $('#sh-map').innerHTML=c?emb(c.loc):'';
  $('#sh-dev').innerHTML=D.length?D.map(d=>`<div class="r"><span>${d.kind==='phone'?'<svg><use href="#i-phone"/></svg>':d.kind==='camera'?'<svg><use href="#i-camera"/></svg>':'<svg><use href="#i-laptop"/></svg>'} ${esc(d.name)}${d.id===devId?' <span class="mu">(នេះ)</span>':''}${d.keyed?' <svg><use href="#i-key"/></svg>':''}<br><span class="mu">${d.t?seen(d):'គ្មានទីតាំង'}</span></span><span>${d.t?lk(d)+' ':''}${act('key',d.id,'<svg><use href="#i-key"/></svg>')} ${act('drm',d.id,'<svg><use href="#i-trash"/></svg>')}</span></div>`).join(''):'<div class="mu">មិនទាន់មាន</div>';
- $('#sh-dreg').textContent=track?'ឈប់តាមដានឧបករណ៍នេះ':'តាមដានឧបករណ៍នេះ';
+ $('#sh-dreg').textContent=track?'✔ កំពុងតាមដាន · ចុចដើម្បីឈប់':'តាមដានឧបករណ៍នេះ';
  $('#sh-blk').classList.toggle('hide',!B.length);$('#sh-bl').innerHTML=B.map(e=>`<div class="r"><span>${esc(e)}</span>${act('unb',e,'ដោះចេញ')}</div>`).join('');
  const n=S.in.filter(s=>s.state==='pending').length,tb=document.querySelector('.tabs [data-v="share"] #sh-tabtxt');if(tb)tb.textContent='Share'+(n?' ('+n+')':'')}
 async function wake(){if(!awake||wl||!navigator.wakeLock)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch(e){}}
@@ -416,7 +418,7 @@ function startWatch(){if(watch!=null||!navigator.geolocation)return;watch=naviga
 function stopWatch(){if(watch!=null&&navigator.geolocation)navigator.geolocation.clearWatch(watch);watch=null;unwake()}
 function wantWatch(){if(tok&&(S.out.some(s=>s.state==='active')||track)){startWatch();wake()}else stopWatch()}
 async function push(force){if(!tok||!pos||(!force&&Date.now()-lastPush<10000))return;lastPush=Date.now();
- try{if(S.out.some(s=>s.state==='active'))await call('/loc',pos);if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob?'phone':'laptop'},pos))}catch(e){}}
+ try{if(S.out.some(s=>s.state==='active'))await call('/loc',pos);if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob2?'phone':'laptop'},pos))}catch(e){}}
 async function refresh(){if(!tok)return;
  try{const[a,b,c]=await Promise.all([call('/shares'),call('/devices'),call('/blocks')]);S=a;D=b.devices;B=c.blocks;render();wantWatch();push(true)}catch(e){if(view==='share')toast(er(e))}}
 window.shareOpen=async()=>{$('#sh-api').placeholder=A0;$('#sh-api').value=ls.get('cai:shareapi','')||'';$('#sh-dn').value=devName;$('#sh-awake').checked=awake;
@@ -428,7 +430,7 @@ on('#sh-send',async()=>{const to=$('#sh-to').value.trim().toLowerCase();if(!/^[^
 on('#sh-stopall',async()=>{if(!confirm('បិទការចែករំលែកទាំងអស់?'))return;try{await call('/share/stop-all',{});toast('បានបិទទាំងអស់');await refresh()}catch(e){toast(er(e))}});
 const awk=$('#sh-awake');if(awk)awk.onchange=()=>{awake=!!awk.checked;ls.set('cai:awake',awake);if(awake&&watch!=null)wake();else unwake()};
 on('#sh-dreg',async()=>{try{
- if(!track){devName=($('#sh-dn').value.trim()||devName).slice(0,40);ls.set('cai:devname',devName);await call('/device',{id:devId,name:devName,kind:mob?'phone':'laptop'});track=true}
+ if(!track){devName=($('#sh-dn').value.trim()||devName).slice(0,40);ls.set('cai:devname',devName);await call('/device',{id:devId,name:devName,kind:mob2?'phone':'laptop'});track=true}
  else{await call('/device/remove',{id:devId});track=false}
  ls.set('cai:track',track);await refresh();render()}catch(e){toast(er(e))}});
 $('#v-share').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
