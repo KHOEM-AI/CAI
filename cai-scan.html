@@ -322,7 +322,7 @@ async function expandInput(u){
     if(/^(https?:\/\/)?(maps\.app\.goo\.gl|goo\.gl)\//i.test(u)){
       const j=await get('/resolve?u='+encodeURIComponent(/^https?:/i.test(u)?u:'https://'+u));
       if(j.url)return j.url;
-      toast('ដោះលីង link មិនបាន: '+(j.error||''));return null}
+      toast('ដោះស្រាយ link មិនបាន: '+(j.error||''));return null}
     if(!/^(https?:|geo:|-?\d+\.\d+\s*,)|^[\w.-]+\.[a-z]{2,}\//i.test(u)){
       const j=await get('/geocode?q='+encodeURIComponent(u)),r=j.results&&j.results[0];
       if(r)return 'geo:'+r.lat+','+r.lon;
