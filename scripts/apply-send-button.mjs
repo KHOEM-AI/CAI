@@ -1,0 +1,24 @@
+// CAI (HTML only): adds the "send device location to KI" button to the GPS view.
+// Does NOT touch serve.py (already allows POST /v1/location) or any other file except docs/PRIVACY.md (own section, only if missing).
+// Checks every anchor first; if one is missing or not unique, nothing is written.
+import { readFileSync, writeFileSync, appendFileSync, existsSync } from "node:fs";
+const root = new URL("../", import.meta.url);
+const file = new URL("cai-scan.html", root);
+const html = readFileSync(file, "utf8");
+if (html.includes('id="gk"')) { console.log("already patched"); process.exit(0); }
+
+const A_BTN = `<div id="gm"></div>`;
+const A_JS = `$('#gd').onclick=async()=>{say('កំពុងយកទីតាំង…');`;
+const NEEDS = [`const ls={`, `const say=`, `const devGps=`, `KI='/ki/api'`];
+const count = (s, a) => s.split(a).length - 1;
+for (const a of [A_BTN, A_JS, ...NEEDS])
+  if (count(html, a) !== 1) { console.error(`anchor not found exactly once: ${a.slice(0, 40)}; nothing written`); process.exit(1); }
+
+const BTN = `<div class="row" style="margin-top:8px"><button id="gk">📤 ផ្ញើទីតាំងឧបករណ៍ទៅ KI</button></div><div class="mu" style="margin-top:6px">ផ្ញើតែពេលអ្នកចុចប៊ូតុងនេះប៉ុណ្ណោះ · មិនផ្ញើស្វ័យប្រវត្តិ ។</div>`;
+const JS = `$('#gk').onclick=async()=>{say('កំពុងយកទីតាំង…');const g=await devGps();if(!g){say('យកទីតាំងមិនបាន (បើកការអនុញ្ញាត GPS)');return}let id=ls.get('cai:dev',null);if(!id){id='cai-'+Math.random().toString(36).slice(2,8);ls.set('cai:dev',id)}try{const r=await fetch(KI.replace(/\\/api$/,'')+'/v1/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id,lat:g.lat,lng:g.lon,accuracy:g.acc,ts:Date.now()})});say(r.ok?'ផ្ញើទីតាំងទៅ KI ✔':'KI error '+r.status)}catch(e){say('KI មិនឆ្លើយតប')}};\n`;
+writeFileSync(file, html.replace(A_BTN, A_BTN + BTN).replace(A_JS, JS + A_JS));
+
+const priv = new URL("docs/PRIVACY.md", root);
+const note = `\n\n## Device location sent to KI (optional)\nThe GPS view has a button "Send device location to KI". Only when you press it, the app reads your device location (lat, lng, accuracy, time) and sends it to your own KI server (POST /v1/location) under a random device id stored in this browser. Nothing is sent automatically. Delete with DELETE /v1/location/<deviceId>.\n`;
+if (existsSync(priv) && !readFileSync(priv, "utf8").includes("Device location sent to KI")) appendFileSync(priv, note);
+console.log("patched cai-scan.html");
