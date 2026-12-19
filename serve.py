@@ -12,6 +12,7 @@ KI = "http://127.0.0.1:5001"
 ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan"), ("POST", "/v1/location")}
 MAX_BODY = 8 * 1024 * 1024
 GEO = "http://127.0.0.1:5182"
+DICT = "http://127.0.0.1:8790/api/dictionary"
 GEO_PATHS = {"/geocode", "/resolve", "/photo-latest"}
 PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos.json")
 PHOTO_PATHS = {"/photo", "/photo/add"}
@@ -105,6 +106,15 @@ class H(h.SimpleHTTPRequestHandler):
         return self.reply(200 if p else 404, json.dumps(p or {"error": "not found"}).encode())
 
     def do_GET(self):
+        if self.path.split("?")[0] == "/dict":
+            try:
+                with urllib.request.urlopen(DICT + "?" + urllib.parse.urlparse(self.path).query, timeout=8) as r:
+                    code, data = r.status, r.read()
+            except urllib.error.HTTPError as e:
+                code, data = e.code, e.read()
+            except Exception:
+                code, data = 502, b'{"error":"dictionary service (8790) not running"}'
+            return self.reply(code, data)
         if self.path.split("?")[0] in PHOTO_PATHS:
             return self.photo()
         if self.path.split("?")[0] in GEO_PATHS:

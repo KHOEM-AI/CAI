@@ -22,6 +22,15 @@
       <input id="ocQ" placeholder="កែអក្សរនៅទីនេះ មុនស្វែងរក" style="width:100%;padding:8px;box-sizing:border-box">
       <button id="ocQb" style="padding:8px;width:100%;margin-top:4px">🔎 ស្វែងរកឈ្មោះនេះ</button>
     </div>
+    <select id="ocDir" style="width:100%;padding:8px;margin-top:6px">
+        <option value="km|en">ខ្មែរ → English</option>
+        <option value="en|km">English → ខ្មែរ</option>
+        <option value="km|zh">ខ្មែរ → 中文</option>
+        <option value="zh|km">中文 → ខ្មែរ</option>
+      </select>
+      <button id="ocDict" style="padding:8px;width:100%;margin-top:4px">📖 ន័យពាក្យ</button>
+      <div id="ocDo"></div>
+    </div>
     <div id="ocL"></div><div id="ocR"></div>`;
   document.body.append(b, p);
   const $ = i => document.getElementById(i), say = t => $("ocS").textContent = t;
@@ -83,6 +92,25 @@
     } catch (e) { say("កំហុស: " + e.message); }
   }
   $("ocQb").onclick = search;
+  $("ocDict").onclick = async () => {
+    const q = $("ocQ").value.trim(), O = $("ocDo");
+    if (!q) return say("ដាក់អក្សរក្នុងប្រអប់ជាមុន");
+    const [from, to] = $("ocDir").value.split("|");
+    const words = q.split(/[\s,.;:!?()\[\]"'|]+/).filter(w => w.length >= 1).slice(0, 12);
+    O.innerHTML = "<i>វចនានុក្រម មិនមែនបកប្រែឃ្លា</i>";
+    for (const w of words) {
+      const row = document.createElement("div");
+      row.style.cssText = "margin-top:4px;padding:4px;border-bottom:1px solid #ddd";
+      try {
+        const r = await fetch(`/dict?q=${encodeURIComponent(w)}&from=${from}&to=${to}`);
+        const j = await r.json();
+        const m = j && j.data && j.data.matches && j.data.matches.length ? j.data.matches.map(x => x.text).join(" / ") : null;
+        row.textContent = `${w} → ${m || "រកមិនឃើញ"}`;
+        if (r.status === 502) { row.textContent = "សេវាវចនានុក្រម (8790) មិនរត់"; O.appendChild(row); break; }
+      } catch (e) { row.textContent = `${w} → កំហុស`; }
+      O.appendChild(row);
+    }
+  };
   $("ocGo").onclick = async () => {
     const f = $("ocF").files[0];
     if (!f) return say("ជ្រើសរូបជាមុន");
