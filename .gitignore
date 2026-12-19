@@ -15,3 +15,10 @@ cai_core
 # backups
 *.bak
 *.bak*
+
+# runtime logs and local state (not for git)
+serve.log
+share.log
+.tmp-serve.log
+.tmp-share.log
+state.json
