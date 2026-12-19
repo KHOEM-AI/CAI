@@ -471,10 +471,11 @@ setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const 
   <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M8 7l4-4 4 4"/><path d="M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8"/></symbol>
 </svg>
 <script>
-// KHOEM-LANG: language button (km / zh / en) for cai-scan.html
+// KHOEM-LANG v2: tap = ខ្មែរ → 中文 → English ; long-press = copy untranslated text
 (function () {
-  var CODES = ['km', 'zh', 'en'];
-  var NAMES = { km: 'ខ្មែរ', zh: '中文', en: 'English' };
+  var C = ['km', 'zh', 'en'];
+  var SHORT = { km: 'ខ្ម', zh: '中', en: 'EN' };
+  var NAME = { km: 'ភាសាខ្មែរ', zh: '中文', en: 'English' };
   var D = [
     ['កាមេរ៉ា', '相机', 'Camera'],
     ['ស្កេន 360°', '360° 扫描', '360° Scan'],
@@ -494,23 +495,51 @@ setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const 
     ['ស្វែងរក និងរាប់វត្ថុពីរូបថត', '从照片中检测并统计物体', 'Detect and count objects from photo'],
     ['ទីតាំងរូបថត', '照片位置', 'Photo Location'],
     ['យកទីតាំង GPS ពីរូបថត', '从照片获取 GPS 位置', 'Get GPS location from photo'],
-    ['ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម', '拍照或选择照片开始', 'Take or choose a photo to start']
+    ['ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម', '拍照或选择照片开始', 'Take or choose a photo to start'],
+    ['ការមើល · រាប់ · ទីតាំង', '视觉 · 计数 · 定位', 'Vision · Count · Locate'],
+    ['មិនទាន់មានរូប', '还没有照片', 'No photo yet'],
+    ['មិនទាន់មានលទ្ធផល', '还没有结果', 'No results yet'],
+    ['លទ្ធផល', '结果', 'Results'],
+    ['ការកំណត់', '设置', 'Settings'],
+    ['ភាពជឿជាក់', '置信度', 'Confidence'],
+    ['រូបច្រើន', '多张照片', 'Multi-photo'],
+    ['ចំនួនរូប 360°', '360° 拍摄数', '360° shots'],
+    ['ចាប់ផ្តើម', '开始', 'Start'],
+    ['បញ្ឈប់', '停止', 'Stop'],
+    ['បញ្ចប់', '停止', 'Stop'],
+    ['ផ្ញើទីតាំងឧបករណ៍ទៅ KI', '发送设备位置到 KI', 'Send device location to KI'],
+    ['ចាប់ផ្តើមធ្វើស្វ័យប្រវត្តិ', '开始自动运行', 'Start automatically'],
+    ['ចែករំលែកទីតាំង · ឧបករណ៍', '分享位置 · 设备', 'Share location · devices'],
+    ['ចូលដោយប្រើ Google', '使用 Google 登录', 'Sign in with Google'],
+    ['ចូលដោយគណនី Google របស់បង · app មិនទទួល password ទេ',
+     '使用你的 Google 账号登录 · 应用不会接收密码',
+     'Sign in with your Google account · the app never receives your password']
   ];
+  function norm(s) {
+    return s.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ')
+      .replace(/[\u17D4\u17D5\u17D7]/g, '').replace(/\u17D2\u178A/g, '\u17D2\u178F')
+      .trim().toLowerCase();
+  }
   var IDX = {};
-  D.forEach(function (e) { e.forEach(function (t) { IDX[t] = e; }); });
+  D.forEach(function (e) { e.forEach(function (t) { IDX[norm(t)] = e; }); });
+  var SKIP = { 'gps': 1, 'ok': 1, 'ki': 1, 'google': 1, 'khoem-ai': 1 };
+  var MISS = {};
   var cur = null;
   try { cur = localStorage.getItem('khoem_lang'); } catch (e) {}
-  if (CODES.indexOf(cur) < 0) cur = null;
+  if (C.indexOf(cur) < 0) cur = null;
   function tr(node) {
     if (!cur) return;
     var v = node.nodeValue;
     if (!v || !v.trim()) return;
     var m = v.match(/^([^\p{L}\p{N}]*)([\s\S]*?)(\s*)$/u);
     if (!m) return;
-    var e = IDX[m[2].trim()];
-    if (!e) return;
-    var out = e[CODES.indexOf(cur)];
-    if (m[2].trim() !== out) node.nodeValue = m[1] + out + m[3];
+    var core = m[2].trim(), k = norm(core), e = IDX[k];
+    if (!e) {
+      if (/[A-Za-z\u1780-\u17FF]{2}/.test(core) && !SKIP[k] && !/^https?:/.test(core) && core.length < 300) MISS[core] = 1;
+      return;
+    }
+    var out = e[C.indexOf(cur)];
+    if (core !== out) node.nodeValue = m[1] + out + m[3];
   }
   function walk(root) {
     if (!cur || !root) return;
@@ -520,7 +549,7 @@ setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const 
         if (!p) return NodeFilter.FILTER_REJECT;
         var t = p.nodeName;
         if (t === 'SCRIPT' || t === 'STYLE' || t === 'TEXTAREA') return NodeFilter.FILTER_REJECT;
-        if (p.closest && p.closest('#khoem-lang-menu,#khoem-lang-btn')) return NodeFilter.FILTER_REJECT;
+        if (p.closest && p.closest('#khoem-lang-btn,#khoem-lang-toast')) return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       }
     });
@@ -533,36 +562,53 @@ setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const 
     if (timer) return;
     timer = setTimeout(function () { timer = null; walk(document.body); }, 150);
   }
+  function toast(msg) {
+    var t = document.getElementById('khoem-lang-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'khoem-lang-toast';
+      t.style.cssText = 'position:fixed;left:50%;bottom:110px;transform:translateX(-50%);z-index:2147483647;' +
+        'background:#0b2a4a;color:#fff;padding:10px 16px;border-radius:14px;font-size:16px;' +
+        'box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:88vw;text-align:center';
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._h);
+    t._h = setTimeout(function () { t.style.display = 'none'; }, 2200);
+  }
+  function label() {
+    var b = document.getElementById('khoem-lang-btn');
+    if (!b) return;
+    b.textContent = cur ? SHORT[cur] : '🌐';
+    b.style.fontSize = cur ? '14px' : '18px';
+    b.style.fontWeight = '700';
+  }
   function setLang(l) {
     cur = l;
     try { localStorage.setItem('khoem_lang', l); } catch (e) {}
     document.documentElement.lang = l;
     walk(document.body);
-    closeMenu();
+    label();
+    toast('🌐 ' + NAME[l]);
   }
-  function closeMenu() {
-    var m = document.getElementById('khoem-lang-menu');
-    if (m) m.remove();
+  function cycle() { setLang(C[(C.indexOf(cur) + 1) % 3]); }
+  function copyMissing() {
+    var list = Object.keys(MISS), text = list.join('\n');
+    if (!list.length) { toast(cur ? 'គ្មានពាក្យខ្វះទេ ✔' : 'ជ្រើសភាសាមុន'); return; }
+    function done() { toast('ចម្លងរួច ' + list.length + ' ឃ្លា → យកទៅ paste'); }
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = text;
+      t.style.cssText = 'position:fixed;left:8px;right:8px;top:80px;height:50vh;z-index:2147483647;font-size:14px';
+      document.body.appendChild(t);
+      t.focus(); t.select();
+      try { document.execCommand('copy'); done(); } catch (e) {}
+      t.onblur = function () { t.remove(); };
+    }
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
   }
-  function openMenu(btn) {
-    if (document.getElementById('khoem-lang-menu')) { closeMenu(); return; }
-    var r = btn.getBoundingClientRect();
-    var m = document.createElement('div');
-    m.id = 'khoem-lang-menu';
-    m.style.cssText = 'position:fixed;z-index:2147483647;background:#fff;color:#0b2a4a;' +
-      'border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:6px;min-width:130px;' +
-      'top:' + (r.bottom + 6) + 'px;left:' + Math.max(8, Math.min(r.left, window.innerWidth - 150)) + 'px';
-    CODES.forEach(function (c) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = (cur === c ? '✓ ' : '') + NAMES[c];
-      b.style.cssText = 'display:block;width:100%;text-align:left;padding:10px 12px;border:0;' +
-        'background:transparent;color:inherit;font-size:16px;border-radius:10px';
-      b.onclick = function () { setLang(c); };
-      m.appendChild(b);
-    });
-    document.body.appendChild(m);
-  }
+  window.khoemLangMissing = function () { return Object.keys(MISS); };
   function findRef() {
     var c = Array.prototype.slice.call(document.querySelectorAll('button,[role=button]')).filter(function (b) {
       if (b.id === 'khoem-lang-btn') return false;
@@ -580,20 +626,42 @@ setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const 
     b.id = 'khoem-lang-btn';
     b.type = 'button';
     b.setAttribute('aria-label', 'Language');
-    b.textContent = '🌐';
     if (ref) {
       b.className = ref.className;
       b.setAttribute('style', ref.getAttribute('style') || '');
-      b.style.fontSize = '18px';
       ref.parentNode.insertBefore(b, ref);
     } else {
       b.style.cssText = 'position:fixed;top:14px;right:150px;z-index:2147483646;width:40px;height:40px;' +
-        'border-radius:12px;border:0;background:#fff;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+        'border-radius:12px;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)';
       document.body.appendChild(b);
     }
-    b.onclick = function (ev) { ev.stopPropagation(); openMenu(b); };
+    label();
     return true;
   }
+  var press = null, long = false, sx = 0, sy = 0, moved = false, lastTs = 0;
+  function inBtn(e) { return e.target && e.target.closest && e.target.closest('#khoem-lang-btn'); }
+  document.addEventListener('pointerdown', function (e) {
+    if (!inBtn(e)) return;
+    long = false; moved = false; sx = e.clientX; sy = e.clientY;
+    press = setTimeout(function () { long = true; copyMissing(); }, 700);
+  }, true);
+  document.addEventListener('pointermove', function (e) {
+    if (press && (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12)) { moved = true; clearTimeout(press); press = null; }
+  }, true);
+  document.addEventListener('pointerup', function (e) {
+    if (!press && !long) return;
+    clearTimeout(press); press = null;
+    if (!inBtn(e) || long || moved) return;
+    lastTs = Date.now();
+    e.stopPropagation();
+    cycle();
+  }, true);
+  document.addEventListener('click', function (e) {
+    if (!inBtn(e)) return;
+    e.stopPropagation(); e.preventDefault();
+    if (Date.now() - lastTs < 600 || long) { long = false; return; }
+    cycle();
+  }, true);
   function init() {
     var tries = 0;
     var iv = setInterval(function () {
@@ -603,10 +671,6 @@ setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const 
     mount(false);
     walk(document.body);
     new MutationObserver(later).observe(document.body, { childList: true, subtree: true, characterData: true });
-    document.addEventListener('click', function (e) {
-      var m = document.getElementById('khoem-lang-menu');
-      if (m && !m.contains(e.target) && e.target.id !== 'khoem-lang-btn') closeMenu();
-    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
