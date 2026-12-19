@@ -12,10 +12,10 @@ KI = "http://127.0.0.1:5001"
 ALLOWED = {("GET", "/api/healthz"), ("GET", "/api/scans"), ("POST", "/api/scans"), ("POST", "/api/scan"), ("POST", "/v1/location")}
 MAX_BODY = 8 * 1024 * 1024
 GEO = "http://127.0.0.1:5182"
-GEO_PATHS = {"/geocode", "/resolve"}
+GEO_PATHS = {"/geocode", "/resolve", "/photo-latest"}
 PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos.json")
 PHOTO_PATHS = {"/photo", "/photo/add"}
-PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js", "/photo-origin.js"}  # only the app page is served, never source files
+PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js", "/photo-latest.js", "/photo-origin.js"}  # only the app page is served, never source files
 
 
 def ki_token():

@@ -468,7 +468,7 @@ addEventListener('pagehide',()=>stSend('closed'));
 document.addEventListener('visibilitychange',()=>stSend(document.hidden?'hidden':'open'));
 setTimeout(()=>stSend('open'),5000);
 setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const l=(await call('/devices')).devices||[],d=l.find(x=>x.id===devId);if(!d||!/@/.test(d.name||''))return;const h=await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion']);if(!h.model)return;await call('/device',{id:devId,name:(h.model+' · '+(h.platform||'')+' '+String(h.platformVersion||'').split('.')[0]).trim().slice(0,40),kind:navigator.userAgentData.mobile?'phone':'laptop'})}catch(e){}},6000);
-})();</script><!--/share-js--><script src="photo-origin.js"></script><script src="photo-locate.js"></script>
+})();</script><!--/share-js--><script src="photo-origin.js"></script><script src="photo-locate.js"></script><script src="photo-latest.js"></script>
 <svg id="cai-icons" style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></symbol>
   <symbol id="i-history" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
