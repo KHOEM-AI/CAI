@@ -316,6 +316,27 @@ const kiAutoTick=async()=>{if(document.hidden)return;const s=await kiSendLoc();i
 $('#ga').onclick=async()=>{if(_ka)return kiAutoStop('បានបញ្ឈប់');const n=+$('#gn').value||5;_kf=0;try{if(navigator.wakeLock)_kw=await navigator.wakeLock.request('screen')}catch(e){}_ka=setInterval(kiAutoTick,n*60000);$('#ga').textContent='⏹ បញ្ឈប់ការផ្ញើស្វ័យប្រវត្តិ';say('ផ្ញើរៀងរាល់ '+n+' នាទី · រក្សាអេក្រង់បើក');kiAutoTick()};
 document.addEventListener('visibilitychange',async()=>{if(_ka&&!document.hidden&&navigator.wakeLock){try{_kw=await navigator.wakeLock.request('screen')}catch(e){}}});
 /*KI-AUTO-END*/
+function pickPlace(rs){return new Promise(res=>{
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:flex-end;justify-content:center';
+  const bx=document.createElement('div');
+  bx.style.cssText='background:#fff;color:#111;width:100%;max-width:560px;max-height:75vh;overflow:auto;border-radius:16px 16px 0 0;padding:12px';
+  const done=v=>{ov.remove();res(v)};
+  const h=document.createElement('b');h.textContent='ជ្រើសទីកន្លែង';bx.appendChild(h);
+  rs.forEach(r=>{
+    const b=document.createElement('button');
+    b.style.cssText='display:block;width:100%;text-align:left;margin-top:8px;padding:10px;border:1px solid #bbb;border-radius:10px;background:#f4f8ff;color:#111;font:inherit';
+    const parts=String(r.name||'').split(', ');
+    const t=document.createElement('div');t.style.fontWeight='600';t.textContent=parts[0]||'';
+    const d=document.createElement('div');d.style.cssText='font-size:13px;opacity:.75';d.textContent=parts.slice(1,4).join(', ');
+    b.append(t,d);
+    b.onclick=()=>done('geo:'+r.lat+','+r.lon);
+    bx.appendChild(b)});
+  const c=document.createElement('button');
+  c.style.cssText='display:block;width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:#e5e5e5;color:#111;font:inherit';
+  c.textContent='បោះបង់';c.onclick=()=>done(null);bx.appendChild(c);
+  ov.onclick=e=>{if(e.target===ov)done(null)};
+  ov.appendChild(bx);document.body.appendChild(ov)})}
 async function expandInput(u){
   const get=async p=>(await fetch(p,{credentials:'same-origin'})).json();
   try{
@@ -324,8 +345,8 @@ async function expandInput(u){
       if(j.url)return j.url;
       toast('ដោះស្រាយ link មិនបាន: '+(j.error||''));return null}
     if(!/^(https?:|geo:|-?\d+\.\d+\s*,)|^[\w.-]+\.[a-z]{2,}\//i.test(u)){
-      const j=await get('/geocode?q='+encodeURIComponent(u)),r=j.results&&j.results[0];
-      if(r)return 'geo:'+r.lat+','+r.lon;
+      const j=await get('/geocode?q='+encodeURIComponent(u)),rs=j.results||[];
+      if(rs.length===1)return 'geo:'+rs[0].lat+','+rs[0].lon;if(rs.length)return await pickPlace(rs);
       toast('រកមិនឃើញទីកន្លែង');return null}
   }catch(e){toast('បញ្ហាបណ្ដាញ');return null}
   return u}
