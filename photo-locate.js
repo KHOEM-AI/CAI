@@ -70,6 +70,7 @@
   const read = async f => {
     let m = null;
     try { m = await exifr.parse(f, { gps: true, tiff: true, exif: true, xmp: true, iptc: true }); } catch (e) {}
+    if (m && !(Number.isFinite(m.latitude) && Number.isFinite(m.longitude))) { delete m.latitude; delete m.longitude; }
     lastMeta = m;
     return PhOrigin.analyse(m, f, await dimOf(f), scr());
   };

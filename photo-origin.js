@@ -62,7 +62,8 @@
 
   // m: exifr result (or null), f: {name,type,lastModified}, dim: {w,h}|null, scr: {w,h} device pixels
   function analyse(m, f, dim, scr) {
-    const g = m && m.latitude != null && m.longitude != null ? { latitude: m.latitude, longitude: m.longitude } : null;
+    const gOk = !!(m && Number.isFinite(m.latitude) && Number.isFinite(m.longitude) && (m.latitude || m.longitude));
+    const g = gOk ? { latitude: m.latitude, longitude: m.longitude } : null;
     const dt = m && (m.DateTimeOriginal || m.CreateDate || m.ModifyDate || m.DateTime);
     const hasCam = !!(m && (m.Make || m.Model));
     const phone = hasCam ? `${m.Make || ""} ${m.Model || ""}`.trim() : null;
