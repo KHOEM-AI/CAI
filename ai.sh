@@ -45,11 +45,25 @@ start_geo() {
   done
   echo "  ✘ CAI geo not ready (log: ~/cai-geo.log)"; return 1
 }
+LPORT="${CAI_LANG_PORT:-8790}"; LPIDF="$HOME/.cai-lang.pid"; LDIR="${KHOEM_LANG_DIR:-$HOME/KHOEM_AI/KHOEM_AI/localization}"
+stop_lang() { [ -f "$LPIDF" ] && kill "$(cat "$LPIDF")" 2>/dev/null; rm -f "$LPIDF"; return 0; }
+start_lang() {
+  command -v node >/dev/null || { echo "  x CAI lang: node not found"; return 1; }
+  [ -f "$LDIR/dist/src/api/main.js" ] || { echo "  - CAI lang       :$LPORT (not installed, skipped)"; return 0; }
+  if curl -fs -m 2 "http://127.0.0.1:$LPORT/health" >/dev/null 2>&1; then echo "  ✔ CAI lang       :$LPORT (already running)"; return 0; fi
+  ( cd "$LDIR" && PORT="$LPORT" exec node dist/src/api/main.js >"$HOME/cai-lang.log" 2>&1 ) &
+  echo $! > "$LPIDF"
+  for _ in $(seq 1 10); do
+    curl -fs -m 2 "http://127.0.0.1:$LPORT/health" >/dev/null 2>&1 && { echo "  ✔ CAI lang       :$LPORT"; return 0; }
+    sleep 1
+  done
+  echo "  ✘ CAI lang not ready (log: ~/cai-lang.log)"; return 1
+}
 case "${1:-run}" in
-  start)   start_cai; start_share; start_geo ;;
-  stop)    stop_cai; stop_share; stop_geo; echo "CAI stopped" ;;
-  restart) stop_cai; stop_share; stop_geo; start_cai; start_share; start_geo ;;
-  run)     start_cai && { start_share; start_geo; trap 'stop_cai; stop_share; stop_geo; exit' INT TERM; wait "$(cat "$PIDF")"; } ;;
+  start)   start_cai; start_share; start_geo; start_lang ;;
+  stop)    stop_cai; stop_share; stop_geo; stop_lang; echo "CAI stopped" ;;
+  restart) stop_cai; stop_share; stop_geo; stop_lang; start_cai; start_share; start_geo; start_lang ;;
+  run)     start_cai && { start_share; start_geo; start_lang; trap 'stop_cai; stop_share; stop_geo; stop_lang; exit' INT TERM; wait "$(cat "$PIDF")"; } ;;
   sync)    D="${CAI_UI_DIR:-$HOME/ai-project/AI/public/cai}"; mkdir -p "$D" && rm -f "$D/index.html" && cp "$ROOT/cai-scan.html" "$D/" && echo "  ✔ synced → $D" ;;
   tunnel)  command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_share; echo "  → add the https://….trycloudflare.com address to Google Authorized origins, then open it on the other phone"; exec cloudflared tunnel --url "http://127.0.0.1:$SPORT" ;;
   *) echo "usage: $0 [start|run|stop|restart|sync|tunnel]"; exit 1 ;;
