@@ -85,6 +85,7 @@
     if (!/\/rq\/[\w-]{32}$/.test(out.value)) return say("តំណមិនពេញ (ត្រូវមាន /rq/...)។ ចុច បង្កើតតំណសុំទីតាំង ម្តងទៀត។");
     sendSms(lastPhone, out.value);
   };
+  const tkI = ok => { if (!ok) return document.createElement("span"); const n = "http://www.w3.org/2000/svg", v = document.createElementNS(n, "svg"), q = document.createElementNS(n, "path"); v.setAttribute("viewBox", "0 0 24 24"); v.setAttribute("class", "tkm " + (ok ? "on" : "off")); q.setAttribute("d", ok ? "M4 12.5l5 5L20 6.5" : "M5 5l14 14M19 5L5 19"); v.append(q); return v; };
   const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
   async function refresh() {
     if (!tk()) return;
@@ -94,7 +95,7 @@
     j.requests.sort((a, b) => b.created - a.created).forEach(r => {
       const l = r.loc;
       const row = h("div", { className: "r" },
-        h("span", {}, h("b", { textContent: r.phone, style: "min-width:0" }), h("br"),
+        h("span", {}, h("b", { textContent: r.phone, style: "min-width:0" }), r.state === "pending" ? h("span") : tkI(true), h("br"),
           h("span", { className: "mu", textContent: ST[r.state] + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ " + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 ? " · ⚠ ឈប់ទទួលហើយ (ចុងក្រោយ " + ago(l.t) + ") ទូរស័ព្ទអាចបិទទំព័រ/អេក្រង់" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) : "") })));
       const btns = h("span");
       if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => {
