@@ -57,7 +57,7 @@
       const j = await call("/request", { phone, minutes: +dur.value });
       const b = (base.value.trim() || api()).replace(/\/+$/, "");
       try { localStorage.setItem("cai:rqbase", JSON.stringify(base.value.trim())); } catch (e) {}
-      out.value = b + j.path;
+      out.value = b + j.path; lastPhone = phone;
       say(/localhost|127\./.test(b) ? "⚠ តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel (bash ai.sh tunnel) ហើយដាក់អាសយដ្ឋានខាងលើ។ ផ្ញើតំណទៅម្ចាស់លេខដោយខ្លួនឯង។" : "បានបង្កើត។ ចម្លងហើយផ្ញើទៅម្ចាស់លេខ (បង្ហាញតែលើកនេះ)។");
       refresh();
     } catch (e) { say("កំហុស: " + e.message); }
@@ -65,6 +65,18 @@
   bCopy.onclick = async () => {
     if (!out.value) return;
     try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", url: out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
+  };
+  let lastPhone = "";
+  const bSms = document.createElement("button");
+  bSms.className = bCopy.className; bSms.style.cssText = bCopy.style.cssText;
+  bSms.textContent = "💬 SMS";
+  bCopy.after(bSms);
+  bSms.onclick = () => {
+    if (!out.value) return say("បង្កើតតំណជាមុន");
+    if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
+    const to = lastPhone.replace(/\s/g, "");
+    const body = "សំណើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ (គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម)៖ " + out.value;
+    location.href = "sms:" + to + "?body=" + encodeURIComponent(body);
   };
   const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
   async function refresh() {
