@@ -10,7 +10,7 @@
   const tokGet = () => { const o = ls(TK); return o && typeof o === "object" ? o : {}; };
   const tokPut = (id, t) => { try { const o = tokGet(); if (t) o[id] = t; else delete o[id]; localStorage.setItem(TK, JSON.stringify(o)); } catch (e) {} };
   const baseUrl = () => (base.value.trim() || api()).replace(/\/+$/, "");
-  const SMS_TXT = "សំណើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ (គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម)៖ ";
+  const SMS_TXT = ["Someone asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:", "有人请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：", "មានអ្នកស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ទើបតែ" : m < 60 ? m + " នាទីមុន" : Math.round(m / 60) + " ម៉ោងមុន"; };
   async function call(p, body) {
     const r = await fetch(api() + p, { method: body === undefined ? "GET" : "POST", headers: Object.assign({ "Content-Type": "application/json" }, tk() ? { Authorization: "Bearer " + tk() } : {}), body: body === undefined ? undefined : JSON.stringify(body) });
