@@ -73,3 +73,20 @@ test("24/7 request has no end time until stopped", async () => {
   const r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
   assert.equal(r.state, "granted"); assert.equal(r.loc.lat, 6);
 });
+
+test("fault report (iOS/Android location blocked): owner sees it, no fake location, cleared by a real position", async () => {
+  const a = await login("alice");
+  const c = await call("/request", { phone: PH, minutes: 60 }, a);
+  const post = (b) => call(c.j.path + "/consent", b);
+  assert.equal((await post({ fault: 9 })).s, 400);
+  assert.equal((await post({ fault: "1" })).s, 400);
+  assert.equal((await post({ fault: 2 })).s, 200);
+  let r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.fault.code, 2); assert.equal(r.loc, null); assert.equal(r.state, "pending");
+  assert.equal((await post({ lat: 11.5, lon: 104.9, acc: 10 })).s, 200);
+  r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.fault, null); assert.equal(r.state, "granted");
+  // after the owner stops it nothing is accepted any more
+  await call("/request/stop", { id: c.j.id }, a);
+  assert.equal((await post({ fault: 1 })).s, 410);
+});

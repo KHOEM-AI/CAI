@@ -83,11 +83,11 @@ button{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--
 button.danger{border-color:var(--r);color:var(--r)}button[disabled]{opacity:.5}</style></head><body>
 <b class="l">KHOEM<i>-AI</i></b><h3 id="t"></h3><div id="w" class="mu"></div><span id="who" hidden>__NAME__</span>
 <div><button id="b2"></button><button class="danger" id="b3"></button></div>
-<div id="s" class="mu" style="margin-top:10px"></div><div class="mu" id="n" style="margin-top:14px"></div><script>
+<div id="w2" class="mu" style="margin-top:10px;color:var(--r)"></div><div id="s" class="mu" style="margin-top:10px"></div><div class="mu" id="n" style="margin-top:14px"></div><script>
 var L=/^km/.test(navigator.language)?"km":/^zh/.test(navigator.language)?"zh":"en";
-var T={en:{t:"Location request",who:"Do you allow {n} to know your location?",live:"Yes, allow",no:"No",live_on:"Sharing is on. Keep this page open.",declined:"You said no. Nothing was sent.",deny:"Location permission was not given.",n:"Nothing is sent unless you press Yes.",end:"Sharing has ended.",stop:"Stop sharing"},
-km:{t:"សំណើសុំទីតាំង",who:"តើអ្នកយល់ព្រមឲ្យ {n} ដឹងទីតាំងរបស់អ្នកដែរឬទេ?",live:"យល់ព្រម",no:"មិនយល់ព្រម",live_on:"កំពុងចែករំលែកទីតាំង។ សូមទុកទំព័រនេះបើក។",declined:"អ្នកបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",deny:"មិនបានអនុញ្ញាតទីតាំងទេ។",n:"គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម។",end:"ការចែករំលែកបានបញ្ចប់។",stop:"ឈប់ចែករំលែក"},
-zh:{t:"位置请求",who:"你是否允许 {n} 知道你的位置？",live:"同意",no:"不同意",live_on:"正在分享位置，请保持此页面打开。",declined:"你已拒绝，未发送任何内容。",deny:"未授予位置权限。",n:"除非你点击“同意”，否则不会发送任何内容。",end:"分享已结束。",stop:"停止分享"}}[L];
+var T={en:{t:"Location request",who:"Do you allow {n} to know your location?",live:"Yes, allow",no:"No",live_on:"Sharing is on. Keep this page open.",declined:"You said no. Nothing was sent.",deny:"Location permission was not given.",n:"Nothing is sent unless you press Yes.",end:"Sharing has ended.",stop:"Stop sharing",wait:"Waiting for your GPS… keep this page open and the screen on.",d1:"Location is blocked for this page. ",d2:"Your phone cannot find its location (Location Services off or no signal). ",d3:"GPS is taking too long. Go outdoors or check that Location is on. ",ios:"iPhone: Settings > Privacy & Security > Location Services > On, then Safari Websites > While Using. Android: turn on Location, then tap the lock icon in the address bar > Permissions > Location > Allow.",inapp:"This looks like an in-app browser (Messenger, WeChat...), which often blocks location. Open this link in Safari or Chrome.",nogeo:"This browser cannot share location here. Open the link in Safari or Chrome."},
+km:{t:"សំណើសុំទីតាំង",who:"តើអ្នកយល់ព្រមឲ្យ {n} ដឹងទីតាំងរបស់អ្នកដែរឬទេ?",live:"យល់ព្រម",no:"មិនយល់ព្រម",live_on:"កំពុងចែករំលែកទីតាំង។ សូមទុកទំព័រនេះបើក។",declined:"អ្នកបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",deny:"មិនបានអនុញ្ញាតទីតាំងទេ។",n:"គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម។",end:"ការចែករំលែកបានបញ្ចប់។",stop:"ឈប់ចែករំលែក",wait:"កំពុងរង់ចាំ GPS… សូមទុកទំព័រនេះបើក និងបើកអេក្រង់។",d1:"ទីតាំងត្រូវបានទប់ស្កាត់សម្រាប់ទំព័រនេះ។ ",d2:"ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)។ ",d3:"GPS យឺតពេក។ សូមចេញទៅខាងក្រៅ ឬពិនិត្យថា Location បើក។ ",ios:"iPhone៖ Settings > Privacy & Security > Location Services > បើក រួច Safari Websites > While Using។ Android៖ បើក Location រួចចុចរូបសោក្នុងរបារអាសយដ្ឋាន > Permissions > Location > Allow។",inapp:"នេះទំនងជា browser ក្នុងកម្មវិធី (Messenger, WeChat...) ដែលតែងទប់ស្កាត់ទីតាំង។ សូមបើកតំណនេះក្នុង Safari ឬ Chrome។",nogeo:"browser នេះមិនអាចចែករំលែកទីតាំងបានទេ។ សូមបើកតំណក្នុង Safari ឬ Chrome។"},
+zh:{t:"位置请求",who:"你是否允许 {n} 知道你的位置？",live:"同意",no:"不同意",live_on:"正在分享位置，请保持此页面打开。",declined:"你已拒绝，未发送任何内容。",deny:"未授予位置权限。",n:"除非你点击“同意”，否则不会发送任何内容。",end:"分享已结束。",stop:"停止分享",wait:"正在等待 GPS… 请保持此页面打开并亮屏。",d1:"此页面的定位被阻止。",d2:"手机无法获取位置（定位服务关闭或无信号）。",d3:"GPS 耗时过长。请到室外或检查定位是否开启。",ios:"iPhone：设置 > 隐私与安全性 > 定位服务 > 开启，然后 Safari 网站 > 使用期间。Android：开启定位，再点地址栏的锁图标 > 权限 > 位置 > 允许。",inapp:"这似乎是应用内浏览器（微信、Messenger 等），常会阻止定位。请在 Safari 或 Chrome 中打开此链接。",nogeo:"此浏览器无法在这里共享位置。请用 Safari 或 Chrome 打开链接。"}}[L];
 var $=function(i){return document.getElementById(i)},tok=location.pathname.split("/")[2],watch=null,lastT=0;
 document.title="KHOEM-AI · "+T.t;$("t").textContent=T.t;$("w").textContent=T.who.replace("{n}",$("who").textContent);$("n").textContent=T.n;
 $("b2").textContent=T.live;$("b3").textContent=T.no;
@@ -95,10 +95,17 @@ function post(b){return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Con
 function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}}
 var wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&watch!=null)wake()});
-$("b2").onclick=function(){if(watch!=null)return;$("b3").disabled=true;wake();
- watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(e){navigator.geolocation.clearWatch(watch);watch=null;$("s").textContent=T.end})},function(e){if(e&&e.code===1)$("s").textContent=T.deny},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
- $("s").textContent=T.live_on;$("b2").textContent=T.stop;
- $("b2").onclick=function(){navigator.geolocation.clearWatch(watch);watch=null;try{wl&&wl.release()}catch(e){}$("b2").textContent=T.live;$("s").textContent=""}};
+var inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\\/|MicroMessenger|Snapchat|TikTok|KAKAOTALK/i.test(navigator.userAgent),lastFault=0,got=false,tm=null;
+if(inapp)$("w2").textContent=T.inapp;
+function fault(c){if(lastFault===c)return;lastFault=c;post({fault:c}).catch(function(){})}
+function hint(c){$("s").textContent=(c===1?T.d1:c===2?T.d2:T.d3)+T.ios}
+function stopW(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(tm);try{wl&&wl.release()}catch(e){}$("b2").textContent=T.live;$("b3").disabled=false}
+function startW(){
+ if(!navigator.geolocation||!window.isSecureContext){$("s").textContent=T.nogeo;fault(4);return}
+ $("b3").disabled=true;wake();got=false;$("s").textContent=T.wait;$("b2").textContent=T.stop;
+ tm=setTimeout(function(){if(!got){hint(3);fault(3)}},25000);
+ watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;clearTimeout(tm);$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){stopW();$("s").textContent=T.end})},function(e){var c=e&&e.code||2;hint(c);fault(c);if(c===1)stopW()},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
+$("b2").onclick=function(){if(watch!=null)stopW(),$("s").textContent="";else startW()};
 $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textContent=T.declined;$("b2").disabled=true;$("b3").disabled=true}).catch(function(){})};
 </script></body></html>`;
 
@@ -272,8 +279,14 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
         r.state = "declined"; r.ended = Date.now(); save();
         return send(res, 200, { ok: true });
       }
+      if (b.fault !== undefined) {
+        if (![1, 2, 3, 4].includes(b.fault)) throw err(400, "bad_body");
+        r.fault = { code: b.fault, t: Date.now() }; save();
+        return send(res, 200, { ok: true });
+      }
       const la = num(b.lat, -90, 90), lo = num(b.lon, -180, 180);
       if (la === null || lo === null) throw err(400, "bad_body");
+      delete r.fault;
       r.loc = { lat: la, lon: lo, acc: num(b.acc, 0, 1e6) ?? 0, t: Date.now() };
       r.state = "granted"; r.granted ||= Date.now();
       save();
@@ -524,7 +537,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       return send(res, 200, { id, token, path: "/rq/" + token, until: db.requests[id].until }); // token is shown only once
     }
     if (route === "GET /requests") {
-      const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc }) => ({ id, phone, created, until, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
+      const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc, fault }) => ({ id, phone, created, until, fault: fault || null, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
       return send(res, 200, { requests: out });
     }
     if (route === "POST /request/stop" || route === "POST /request/remove") {
