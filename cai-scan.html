@@ -107,22 +107,22 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
   <symbol id="i-loading" viewBox="0 0 24 24"><path d="M20 12a8 8 0 10-2.5 5.8"/></symbol>
 </svg>
 <div id="app">
-<header><button id="back" aria-label="Back" style="width:40px;height:40px;padding:0">←</button><div class="logo"><svg width="46" height="52" viewBox="0 0 46 52"><path d="M23 2l19 8v16c0 13-8 21-19 24C12 47 4 39 4 26V10z" fill="#0a3a66" stroke="#0a84ff" stroke-width="3"/><path d="M16 14v24M16 26l14-12M16 26l14 12" stroke="#0a84ff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+<header><button id="back" aria-label="Back" style="width:40px;height:40px;padding:0"><svg style="transform:rotate(90deg)"><use href="#i-chevron"/></svg></button><div class="logo"><svg width="46" height="52" viewBox="0 0 46 52"><path d="M23 2l19 8v16c0 13-8 21-19 24C12 47 4 39 4 26V10z" fill="#0a3a66" stroke="#0a84ff" stroke-width="3"/><path d="M16 14v24M16 26l14-12M16 26l14 12" stroke="#0a84ff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
 <div><b>KHOEM<i>-AI</i></b><small>Vision · Count · Locate</small></div></div>
-<div class="hb"><button id="bset">⚙</button><button id="bmoon">☾</button><button id="bmore">⋯</button></div></header>
-<nav class="tabs"><button data-v="cam" class="on">📷 Camera</button><button data-v="r360">🧊 360° Scan</button><button data-v="gps">📍 GPS</button><button data-v="share">👥 Share</button></nav>
+<div class="hb"><button id="bset" aria-label="Settings"><svg aria-hidden="true"><use href="#i-settings"/></svg></button><button id="bmoon" aria-label="Theme"><svg aria-hidden="true"><use href="#i-moon"/></svg></button><button id="bmore" aria-label="More"><svg aria-hidden="true"><use href="#i-dots"/></svg></button></div></header>
+<nav class="tabs"><button data-v="cam" class="on"><svg aria-hidden="true"><use href="#i-camera"/></svg> Camera</button><button data-v="r360"><svg aria-hidden="true"><use href="#i-cube"/></svg> 360° Scan</button><button data-v="gps"><svg aria-hidden="true"><use href="#i-pin"/></svg> GPS</button><button data-v="share"><svg aria-hidden="true"><use href="#i-people"/></svg> <span id="sh-tabtxt">Share</span></button></nav>
 <div id="st">ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម</div>
 
 <section id="v-cam">
  <div class="hero"><div class="ring r1"></div><div class="ring r2"></div>
   <svg viewBox="0 0 200 150"><rect x="14" y="40" width="172" height="96" rx="14" fill="#0f2f4d" stroke="#0a84ff88" stroke-width="3"/><rect x="62" y="22" width="52" height="24" rx="6" fill="#14395c"/><circle cx="100" cy="88" r="40" fill="#082540" stroke="#0a84ff" stroke-width="5"/><circle cx="100" cy="88" r="26" fill="#0b3f73" stroke="#0a84ff99" stroke-width="3"/><path d="M92 74v28M92 88l13-12M92 88l13 12" stroke="#0a84ff" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
   <div class="t360">360°</div>
-  <div class="side l"><button data-a="cam"><span>🤖</span>Count</button><button data-a="gal"><span>🧊</span>Detect Objects</button><button data-a="r360"><span>🎯</span>360° Scan</button></div>
-  <div class="side r"><button data-a="gps"><span>📍</span>GPS Location</button><button data-a="map"><span>🗺</span>Show on Map</button><button data-a="info"><span>🖼</span>Photo Info</button></div></div>
- <button class="big" id="open"><div class="ic">📷</div><div><b>Open Camera</b><small>Take a photo &amp; AI scan (360°)</small></div><div class="go">›</div></button>
- <div class="two"><button id="gal"><b>🖼 Choose from Gallery</b><small>Select photo &amp; scan</small></button><button id="bulk" class="bk"><b>🗂 Bulk Scan</b><small>Multi-Photo (360°)</small></button></div>
+  <div class="side l"><button data-a="cam"><span><svg aria-hidden="true"><use href="#i-robot"/></svg></span>Count</button><button data-a="gal"><span><svg aria-hidden="true"><use href="#i-cube"/></svg></span>Detect Objects</button><button data-a="r360"><span><svg aria-hidden="true"><use href="#i-target"/></svg></span>360° Scan</button></div>
+  <div class="side r"><button data-a="gps"><span><svg aria-hidden="true"><use href="#i-pin"/></svg></span>GPS Location</button><button data-a="map"><span><svg aria-hidden="true"><use href="#i-map"/></svg></span>Show on Map</button><button data-a="info"><span><svg aria-hidden="true"><use href="#i-image"/></svg></span>Photo Info</button></div></div>
+ <button class="big" id="open"><div class="ic"><svg aria-hidden="true"><use href="#i-camera"/></svg></div><div><b>Open Camera</b><small>Take a photo &amp; AI scan (360°)</small></div><div class="go">›</div></button>
+ <div class="two"><button id="gal"><b><svg aria-hidden="true"><use href="#i-image"/></svg> Choose from Gallery</b><small>Select photo &amp; scan</small></button><button id="bulk" class="bk"><b><svg aria-hidden="true"><use href="#i-folder"/></svg> Bulk Scan</b><small>Multi-Photo (360°)</small></button></div>
  <div class="two"><div class="card" style="margin:0"><div class="ph" id="cph"></div><h3>Object Counting</h3><div class="mu">Detect and count objects from photo</div></div>
-  <div class="card" style="margin:0" id="clc"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:40px">📍</div><h3>Photo Location</h3><div class="mu">Get GPS location from photo</div></div></div>
+  <div class="card" style="margin:0" id="clc"><div class="ph" style="display:flex;align-items:center;justify-content:center;font-size:40px"><svg style="width:40px;height:40px"><use href="#i-pin"/></svg></div><h3>Photo Location</h3><div class="mu">Get GPS location from photo</div></div></div>
  <div id="info" class="card hide"></div>
 </section>
 
@@ -130,8 +130,8 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
  <div class="mu">បង្វិលខ្លួនជុំវិញ ថតរូបម្តងមួយៗ ។ រូបជាន់គ្នាអាចធ្វើឱ្យរាប់ស្ទួន ដូច្នេះកែលេខ +/− ក្រោយ ។</div>
  <div class="row" style="margin-top:8px"><button class="big" id="rn" style="width:auto;padding:12px 18px;margin:0"><b>Start</b></button><button id="rf">បញ្ចប់</button><span id="rp" class="mu"></span></div></div></section>
 
-<section id="v-gps" class="hide"><div class="card"><h3>GPS</h3><div id="gl" class="mu"></div><div id="gm"></div><div class="row" style="margin-top:8px"><button id="gk">📤 ផ្ញើទីតាំងឧបករណ៍ទៅ KI</button></div><div class="mu" style="margin-top:6px">ផ្ញើតែពេលអ្នកចុចប៊ូតុងនេះប៉ុណ្ណោះ · មិនផ្ញើស្វ័យប្រវត្តិ ។</div>
- <div class="row" style="margin-top:8px"><button id="gmap">ផែនទី</button><button id="gsh">📤</button><button id="glive">👥 ផ្ទាល់</button><button id="gplace">ឈ្មោះទីកន្លែង</button><button id="gd">ទីតាំងឧបករណ៍</button><button id="gh">វាយដោយដៃ</button></div>
+<section id="v-gps" class="hide"><div class="card"><h3>GPS</h3><div id="gl" class="mu"></div><div id="gm"></div><div class="row" style="margin-top:8px"><button id="gk"><svg aria-hidden="true"><use href="#i-send"/></svg> ផ្ញើទីតាំងឧបករណ៍ទៅ KI</button></div><div class="mu" style="margin-top:6px">ប៊ូតុងខាងលើផ្ញើម្តងពេលចុច ។</div><div class="row" style="margin-top:10px"><select id="gn"><option value="1">1</option><option value="5" selected>5</option><option value="10">10</option><option value="15">15</option></select><span class="mu">នាទី</span><button id="ga"><svg aria-hidden="true"><use href="#i-play"/></svg> ចាប់ផ្តើមផ្ញើស្វ័យប្រវត្តិ</button></div><div class="mu" style="margin-top:6px">ដំណើរការតែពេលទំព័រនេះបើក និងអេក្រង់ភ្លឺ ។ ត្រូវចុចចាប់ផ្តើមដោយខ្លួនឯងរាល់ពេល ។ ឈប់ដោយស្វ័យប្រវត្តិបើបរាជ័យ 3 ដងជាប់គ្នា ។</div>
+ <div class="row" style="margin-top:8px"><button id="gmap"><svg aria-hidden="true"><use href="#i-pin"/></svg> ផែនទី</button><button id="gsh" aria-label="Share"><svg aria-hidden="true"><use href="#i-locate"/></svg></button><button id="glive"><svg aria-hidden="true"><use href="#i-people"/></svg> ផ្ទាល់</button><button id="gplace"><svg aria-hidden="true"><use href="#i-map"/></svg> ឈ្មោះទីកន្លែង</button><button id="gd"><svg aria-hidden="true"><use href="#i-locate"/></svg> ទីតាំងឧបករណ៍</button><button id="gh"><svg aria-hidden="true"><use href="#i-plus"/></svg> វាយដោយដៃ</button><button id="glink"><svg aria-hidden="true"><use href="#i-link"/></svg> link</button></div>
  <div class="mu" style="margin-top:6px">GPS ក្នុងរូប = កន្លែងដែលថតរូប មិនមែនទីតាំងពិតរបស់វត្ថុនីមួយៗ ។ Android/Chrome ច្រើនតែលុប GPS ពីរូបដែលជ្រើស ឬថតតាម browser ។ ទីតាំងឧបករណ៍/ដោយដៃមិនមែនជា GPS របស់រូបទេ ។ ផែនទី និងឈ្មោះទីកន្លែងផ្ញើកូអរដោនេទៅ OpenStreetMap តែពេលអ្នកចុច ។</div></div></section>
 
 <section id="v-hist" class="hide"><div class="card"><h3>History</h3><input id="hq" type="text" placeholder="ស្វែងរក (ពេលវេលា / ប្រភេទ)" style="width:100%;margin:6px 0"><div id="hl"></div></div></section>
@@ -140,32 +140,32 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
  <div class="row">Confidence <b>60%</b> · កំណត់ថេរ ដូចគ្នាគ្រប់ឧបករណ៍</div><div class="row" style="display:none">Confidence <input id="th" type="range" min="30" max="90" step="5" style="flex:1"><b id="thv"></b></div>
  <div class="row" style="margin-top:8px">Multi-photo <select id="ag"><option value="sum">បូក (sum)</option><option value="max">ធំបំផុតក្នុងរូបមួយ (max)</option></select></div>
  <div class="row" style="margin-top:8px">360° shots <select id="rs"><option>4</option><option>6</option><option selected>8</option><option>12</option></select></div>
- <label style="margin-top:8px"><input type="checkbox" id="dd"> ដកប្រអប់ដែលប្រហែលស្ទួន (IoU &gt; 0.6)</label><label style="margin-top:8px"><input type="checkbox" id="sg"> រក្សា/នាំចេញ GPS (បិទជាលំនាំដើម)</label><div class="mu" style="margin-top:6px">រូបដើមមិនត្រូវបានកែទេ · វិភាគលើច្បាប់ចម្លងក្នុង Memory ។</div><div class="row" style="margin-top:8px"><button id="clr">លុបប្រវត្តិ</button><span id="kis" class="mu"></span></div></div></section>
+ <label style="margin-top:8px"><input type="checkbox" id="dd"> ដកប្រអប់ដែលប្រហែលស្ទួន (IoU &gt; 0.6)</label><label style="margin-top:8px"><input type="checkbox" id="sg"> រក្សា/នាំចេញ GPS (បិទជាលំនាំដើម)</label><div class="mu" style="margin-top:6px">រូបដើមមិនត្រូវបានកែទេ · វិភាគលើច្បាប់ចម្លងក្នុង Memory ។</div><div class="row" style="margin-top:8px"><button id="clr"><svg aria-hidden="true"><use href="#i-trash"/></svg> លុបប្រវត្តិ</button><span id="kis" class="mu"></span></div></div></section>
 
 <!--share-ui--><section id="v-share" class="hide">
- <div class="card" id="sh-login"><h3>👥 ចែករំលែកទីតាំង · ឧបករណ៍</h3>
+ <div class="card" id="sh-login"><h3><svg aria-hidden="true"><use href="#i-people"/></svg> ចែករំលែកទីតាំង · ឧបករណ៍</h3>
   <div class="mu" id="sh-msg">កំពុងភ្ជាប់ server…</div>
   <div id="sh-gbtn" style="margin-top:8px"></div>
   <div class="row" style="margin-top:8px"><input id="sh-api" type="text" placeholder="Server URL" style="flex:1"><button id="sh-apisave">OK</button></div></div>
  <div id="sh-main" class="hide">
-  <div class="card"><div class="row" style="justify-content:space-between"><b id="sh-me"></b><button id="sh-logout">ចាកចេញ</button></div></div>
+  <div class="card"><div class="row" style="justify-content:space-between"><b id="sh-me"></b><button id="sh-logout"><svg aria-hidden="true"><use href="#i-logout"/></svg> ចាកចេញ</button></div></div>
   <div class="card"><h3>ចែករំលែកទីតាំងខ្ញុំ</h3>
    <div class="row"><input id="sh-to" type="text" placeholder="អ៊ីមែលអ្នកទទួល" style="flex:1;min-width:140px"><select id="sh-min"><option value="30">កន្លះម៉ោង</option><option value="60">១ ម៉ោង</option><option value="0">24/7</option></select><button class="big" id="sh-send" style="width:auto;margin:0;padding:8px 16px"><b style="font-size:15px">ផ្ញើ</b></button></div>
    <label style="margin-top:8px"><input type="checkbox" id="sh-mutual"> ទៅវិញទៅមក (គេឃើញខ្ញុំ ហើយខ្ញុំឃើញគេ)</label>
    <label style="margin-top:6px"><input type="checkbox" id="sh-awake"> ទុកអេក្រង់បើកពេលកំពុងចែករំលែក</label>
    <div class="mu" style="margin-top:6px">អ្នកទទួលត្រូវចុច "យល់ព្រម" ជាមុន ទើបឃើញទីតាំង។ 24/7 បន្តរហូតដល់ចុច "បិទ"។ ទីតាំងផ្ញើបានតែពេល app នេះបើក។</div>
    <div id="sh-outl"></div>
-   <div class="row" style="margin-top:8px"><button id="sh-stopall" class="hide">បិទការចែករំលែកទាំងអស់</button></div></div>
+   <div class="row" style="margin-top:8px"><button id="sh-stopall" class="hide"><svg aria-hidden="true"><use href="#i-trash"/></svg> បិទការចែករំលែកទាំងអស់</button></div></div>
   <div class="card"><h3>គេចែករំលែកមកខ្ញុំ</h3><div id="sh-inl"></div><div id="sh-map"></div></div>
   <div class="card"><h3>ឧបករណ៍របស់ខ្ញុំ</h3><div id="sh-dev"></div>
    <div class="row" style="margin-top:8px"><input id="sh-dn" type="text" placeholder="ឈ្មោះឧបករណ៍នេះ" style="flex:1;min-width:120px"><button id="sh-dreg">តាមដានឧបករណ៍នេះ</button></div>
    <textarea id="sh-key" class="hide" readonly rows="5" style="width:100%;margin-top:8px;background:var(--pn2);color:inherit;border:1px solid var(--ln);border-radius:10px;padding:8px;font:11px monospace"></textarea>
-   <div class="mu" style="margin-top:6px">ឃើញទីតាំងបានតែពេល app បើកលើឧបករណ៍នោះ ហើយមានអ៊ីនធឺណិត។ ឧបករណ៍ដែលមិនអាចបើក app (កាមេរ៉ា ។ល។) ចុច 🔑 ដើម្បីបាន key សម្រាប់ផ្ញើទីតាំងដោយ HTTP។</div></div>
+   <div class="mu" style="margin-top:6px">ឃើញទីតាំងបានតែពេល app បើកលើឧបករណ៍នោះ ហើយមានអ៊ីនធឺណិត។ ឧបករណ៍ដែលមិនអាចបើក app (កាមេរ៉ា ។ល។) ចុច <svg aria-hidden="true"><use href="#i-key"/></svg> ដើម្បីបាន key សម្រាប់ផ្ញើទីតាំងដោយ HTTP។</div></div>
   <div class="card hide" id="sh-blk"><h3>បានទប់ស្កាត់</h3><div id="sh-bl"></div></div>
  </div></section><!--/share-ui--><div id="out"></div>
 <input id="fc" type="file" accept="image/*" capture="environment" hidden><input id="fg" type="file" accept="image/*" hidden><input id="fb" type="file" accept="image/*" multiple hidden><input id="fr" type="file" accept="image/*" capture="environment" hidden>
 </div>
-<nav class="nav"><button data-n="cam" class="on"><span>🏠</span>Home</button><button data-n="hist"><span>🕘</span>History</button><button class="sc" id="sc">⛶</button><button data-n="res"><span>📊</span>Results</button><button data-n="set"><span>⚙</span>Settings</button></nav>
+<nav class="nav"><button data-n="cam" class="on"><svg aria-hidden="true"><use href="#i-home"/></svg></button><button data-n="hist"><svg aria-hidden="true"><use href="#i-history"/></svg></button><button class="sc" id="sc"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button data-n="res"><svg aria-hidden="true"><use href="#i-chart"/></svg></button><button data-n="set"><svg aria-hidden="true"><use href="#i-settings"/></svg></button></nav>
 <div id="toast"></div>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KI='/ki/api';
@@ -181,7 +181,7 @@ async function getModel(){if(model)return model;say('កំពុងទាញម
  model=await cocoSsd.load({base:'lite_mobilenet_v2'});return model}
 let mapOn=0,place='',cap={scans:false,scan:false};
 const cn=s=>s.runs[s.cur].counts;
-function busy(on,done){document.body.classList.toggle('busy',!!on);const b=$('#sc');b.classList.toggle('busy',!!on);b.classList.toggle('done',!!done);b.textContent=on?'◔':done?'✓':'⛶';if(done)setTimeout(()=>{b.classList.remove('done');b.textContent='⛶'},2500)}
+function busy(on,done){document.body.classList.toggle('busy',!!on);const b=$('#sc');b.classList.toggle('busy',!!on);b.classList.toggle('done',!!done);b.innerHTML=on?'<svg aria-hidden="true"><use href="#i-loading"/></svg>':done?'<svg aria-hidden="true"><use href="#i-check"/></svg>':'<svg aria-hidden="true"><use href="#i-plus"/></svg>';if(done)setTimeout(()=>{b.classList.remove('done');b.innerHTML='<svg aria-hidden="true"><use href="#i-plus"/></svg>'},2500)}
 function exifAll(buf){try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return{};let o=2;
  while(o<v.byteLength-4){const m=v.getUint16(o),len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiff(v,o+10);if((m&0xFF00)!==0xFF00)break;o+=2+len}}catch(e){}return{}}
 function tiff(v,t){const le=v.getUint16(t)===0x4949,g16=o=>v.getUint16(o,le),g32=o=>v.getUint32(o,le),out={};
@@ -297,15 +297,14 @@ function caBlobCount(P,tol,o){o=o||{};const{w,h,L,A,B,mu,sd,box}=P,n=w*h,t2=tol*
 let ca=null;
 function caOpen(){if(!ses||!ses.shots.length)return;const im=ses.shots[ses.shots.length-1].im,sc=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),W=Math.round(im.naturalWidth*sc),H=Math.round(im.naturalHeight*sc);
  const el=document.createElement('div');el.id='ca';el.style.cssText='position:fixed;inset:0;z-index:20;overflow:auto;padding:12px;background:var(--bg)';
- el.innerHTML=`<div class="card" style="margin-top:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0">🎯 រាប់វត្ថុអ្វីក៏បាន</h3><button id="ca-x" aria-label="Close">✕</button></div>
- <div class="mu" id="ca-h" style="margin-top:6px">១) ជ្រើសរបៀប · ២) អូសគូសប្រអប់ <b>តឹងៗ</b> ជុំវិញវត្ថុ <b>១</b> ដែលចង់រាប់ → app រកវត្ថុដូចគ្នាទាំងអស់ · ៣) ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម</div>
- <div class="row" style="margin-top:8px"><button id="ca-m1" style="flex:1;width:auto;height:auto;padding:9px 6px;font-size:13px">▢ រូបរាង · វត្ថុដូចគ្នា</button><button id="ca-m2" style="flex:1;width:auto;height:auto;padding:9px 6px;font-size:13px">🎨 ពណ៌ · ថ្ម ផ្លែ ផ្កា គ្រួស</button></div>
+ el.innerHTML=`<div class="card" style="margin-top:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0"><svg aria-hidden="true"><use href="#i-target"/></svg> រាប់វត្ថុអ្វីក៏បាន</h3><button id="ca-x" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
+ <div class="mu" id="ca-h" style="margin-top:6px">១) អូសគូសប្រអប់ជុំវិញវត្ថុ <b>១</b> ដែលចង់រាប់ (ឧ. សរសៃដែក ១) → app រកវត្ថុដូចគ្នាទាំងអស់ · ២) ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម</div>
  <canvas id="ca-c" style="width:100%;touch-action:none;border-radius:12px;margin-top:8px;display:block"></canvas>
  <div class="row" style="margin-top:8px"><span id="ca-thl">ភាពស្រដៀង</span> <input id="ca-th" type="range" min="40" max="95" step="1" value="70" style="flex:1"><b id="ca-thv">70%</b></div>
  <div class="mu" id="ca-thh">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
  <div class="row" style="margin-top:8px"><b id="ca-n" style="font-size:30px;min-width:56px;text-align:center">0</b><input id="ca-l" type="text" maxlength="60" placeholder="ឈ្មោះវត្ថុ (ឧ. សរសៃដែក)" style="flex:1;min-width:120px"></div>
- <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs">សម្អាត</button></div>
- <div class="mu" style="margin-top:6px">▢ រូបរាង៖ វត្ថុដូចគ្នា (សរសៃដែក ប្រអប់ បំពង់) · 🎨 ពណ៌៖ ថ្ម គ្រួស ផ្លែ ផ្កា ស្លឹក (រាងមិនដូចគ្នា ពណ៌ដូចគ្នា) · ដំណើរការលើវត្ថុអ្វីក៏បាន ដោយគ្មានម៉ូដែល · ខ្សាច់/គ្រាប់ល្អិតៗ រាប់មិនបាន · ត្រូវតែពិនិត្យលទ្ធផលជាមួយភ្នែក ។</div></div>`;
+ <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs"><svg aria-hidden="true"><use href="#i-trash"/></svg> សម្អាត</button></div>
+ <div class="mu" style="margin-top:6px">ស្វែងរកតាមរូបរាង/ពណ៌ ដូច្នេះដំណើរការលើវត្ថុអ្វីក៏បាន ដោយគ្មានម៉ូដែល · វត្ថុដែលវិលខុសគ្នាខ្លាំង ឬមានស្រមោលខ្លាំង អាចខ្វះ → ចុចបន្ថែមដោយដៃ ។ ត្រូវតែពិនិត្យលទ្ធផលជាមួយភ្នែក ។</div></div>`;
  document.body.appendChild(el);const cv=el.querySelector('#ca-c');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
  ca={el,cv,cx,W,H,base:cx.getImageData(0,0,W,H),box:null,cands:null,thr:70,mode:'shape',tol:30,prep:null,blob:null,add:[],rm:[],drag:null,gray:null};
  const pt=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height}};
@@ -344,20 +343,20 @@ function caApply(){if(!ca)return;const n=caMarks().length,label=($('#ca-l').valu
  ses.cac=ses.cac||{};ses.adj[label]=(ses.adj[label]||0)-(ses.cac[label]||0)+n;ses.cac[label]=n;caClose();renderOut();toast('បន្ថែម '+n+' × '+label)}
 function renderOut(){const o=$('#out');if(!ses||!ses.shots.length){o.innerHTML='';return}const t=totals(),ks=Object.keys(t),last=ses.shots[ses.shots.length-1],r=last.runs[last.cur],g=sgps();
  $('#cph').style.backgroundImage=`url(${last.th})`;
- const cf=k=>{const c=r.conf[k];return c?`<span class="mu"> ${Math.round(c.avg*100)}%${c.min<.6?' <span class="warn">⚠ min '+Math.round(c.min*100)+'%</span>':''}</span>`:''},W=[];
- if(!r.n)W.push('AI មិនឃើញវត្ថុក្នុងរូបនេះ (ម៉ូដែលស្គាល់តែ ~80 ប្រភេទ) · ប្រើ 🎯 រាប់អ្វីក៏បាន ឬសាកស្កេនឡើងវិញ ឬបន្ថែមដោយដៃ');
+ const cf=k=>{const c=r.conf[k];return c?`<span class="mu"> ${Math.round(c.avg*100)}%${c.min<.6?' <span class="warn"><svg aria-hidden="true"><use href="#i-warning"/></svg> min '+Math.round(c.min*100)+'%</span>':''}</span>`:''},W=[];
+ if(!r.n)W.push('AI មិនឃើញវត្ថុក្នុងរូបនេះ (ម៉ូដែលស្គាល់តែ ~80 ប្រភេទ) · ប្រើ <svg aria-hidden="true"><use href="#i-target"/></svg> រាប់អ្វីក៏បាន ឬសាកស្កេនឡើងវិញ ឬបន្ថែមដោយដៃ');
  if(last.q.dark)W.push('រូបងងឹតពេក (ប៉ាន់ស្មាន)');if(last.q.blur)W.push('រូបអាចព្រិល (ប៉ាន់ស្មាន)');
  if(Object.values(r.conf).some(c=>c.min<.6))W.push('មានវត្ថុដែល AI មិនសូវប្រាកដ (<60%) · សូមពិនិត្យ ឬស្កេនឡើងវិញ');
  if(r.dup)W.push(cfg.dd?'បានដក '+r.dup+' ប្រអប់ដែលប្រហែលស្ទួន':'មាន '+r.dup+' ប្រអប់ដែលប្រហែលស្ទួន');
  if(ses.shots.length>1)W.push('រូបច្រើន៖ វត្ថុដូចគ្នាក្នុងរូបជាន់គ្នាអាចរាប់ស្ទួន (មិនអាចពិនិត្យដោយស្វ័យប្រវត្តិ)');
  o.innerHTML=`<div class="card"><h3>Result · ${ses.shots.length} រូប · សរុប ${ks.reduce((a,k)=>a+t[k],0)}</h3><img class="pv" src="${r.prev}"><div class="th">${ses.shots.map(s=>`<img src="${s.th}">`).join('')}</div>
- ${W.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')}
+ ${W.map(w=>`<div class="warn"><svg aria-hidden="true"><use href="#i-warning"/></svg> ${w}</div>`).join('')}
  <div id="tb" style="margin-top:8px">${ks.length?ks.map(k=>`<div class="r"><span>${esc(nm(k))}${cf(k)}</span><span><button data-k="${esc(k)}" data-d="-1">−</button><b>${t[k]}</b><button data-k="${esc(k)}" data-d="1">+</button></span></div>`).join(''):'<div class="mu">គ្មានវត្ថុ</div>'}</div>
  <div class="mu" style="margin-top:4px">% = កម្រិតជឿជាក់របស់ AI មិនមែនភាពត្រឹមត្រូវដែលធានាទេ</div>
  ${last.runs.length>1?`<div class="row" style="margin-top:6px">${last.runs.map((x,i)=>`<button data-run="${i}" ${i===last.cur?'style="border-color:var(--g)"':''}>#${i+1} · ${x.n}</button>`).join('')}</div>`:''}
- <div class="row" style="margin-top:8px"><input id="nl" type="text" placeholder="បន្ថែមដោយដៃ (ឧ. ដើមឈើ)" style="flex:1"><button id="na">+</button></div>
- <div style="margin-top:8px">${g?`📍 ${g.lat}, ${g.lon} <span class="mu">(GPS ក្នុងរូប)</span> <a href="${mapUrl(g)}" target="_blank" rel="noopener">ផែនទី</a>`:'📍 មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}${ses.gps?`<br><span class="mu">ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${ses.gps.lat}, ${ses.gps.lon}</span>`:''}</div>
- <div class="row" style="margin-top:10px"><button class="big" id="sv" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">Save</b></button><button id="cab">🎯 រាប់អ្វីក៏បាន</button><button id="rsc">Rescan</button><button id="ai" ${cap.scan?'':'disabled title="KI មិនទាន់មាន /scan"'}>AI ជួយ${cap.scan?'':' (មិនទាន់មាន)'}</button><button id="e1">CSV</button><button id="e2">JSON</button></div>
+ <div class="row" style="margin-top:8px"><input id="nl" type="text" placeholder="បន្ថែមដោយដៃ (ឧ. ដើមឈើ)" style="flex:1"><button id="na" aria-label="Add"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
+ <div class="mu" style="margin-top:8px">${g?`<svg aria-hidden="true"><use href="#i-pin"/></svg> ${g.lat}, ${g.lon} <span class="mu">(GPS ក្នុងរូប${g.acc?' ±'+g.acc+' ម៉ែត្រ':''} · ${g.t?'ម៉ោង GPS '+g.t:'មិនដឹងម៉ោង GPS'})</span> <a href="${mapUrl(g)}" target="_blank" rel="noopener">ផែនទី</a>`:'<svg aria-hidden="true"><use href="#i-pin"/></svg> មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}${ses.gps?`<br><span class="mu">${ses.gps.src==='device-now'?'ទីតាំងទូរសព្ទពេលស្កេន (រូបទើបថត · មិនមែន GPS ក្នុងរូប)'+(ses.gps.acc?' ±'+ses.gps.acc+' ម៉ែត្រ':''):'ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប)'}: ${ses.gps.lat}, ${ses.gps.lon}</span>`:''}</div>
+ <div class="row" style="margin-top:10px"><button class="big" id="sv" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">Save</b></button><button id="cab"><svg aria-hidden="true"><use href="#i-target"/></svg> រាប់អ្វីក៏បាន</button><button id="rsc"><svg aria-hidden="true"><use href="#i-refresh"/></svg> Rescan</button><button id="ai" ${cap.scan?'':'disabled title="KI មិនទាន់មាន /scan"'}>AI ជួយ${cap.scan?'':' (មិនទាន់មាន)'}</button><button id="e1">CSV</button><button id="e2">JSON</button></div>
  <div class="mu" style="margin-top:6px">Rescan៖ ប្តូរ Confidence ក្នុង Settings រួចស្កេនម្តងទៀត · លទ្ធផលចាស់នៅរក្សា</div></div>`;
  $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;ses.adj[b.dataset.k]=(ses.adj[b.dataset.k]||0)+Number(b.dataset.d);renderOut()};
  $$('[data-run]').forEach(b=>b.onclick=()=>{last.cur=+b.dataset.run;renderOut()});
@@ -378,7 +377,7 @@ async function askAI(){if(!lastImg)return;if(!confirm('ផ្ញើរូបច�
  try{const r=await fetch(KI+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:c.toDataURL('image/jpeg',.8).split(',')[1],media_type:'image/jpeg'})}),j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
   const it=j.items||[];if(!it.length)return say('AI មិនឃើញអ្វី');const sm=aiMerge(it);say('AI រាប់ (ប្រហែល មិនមែន 100%): '+sm+' · កែបាន');renderOut()}catch(e){say('AI មិនទាន់ដំណើរការ: '+e.message)}}
 function renderGps(){const gl=$('#gl'),gm=$('#gm'),g=anyg();if(!gl)return;
- gl.innerHTML=(ses&&ses.shots.length?ses.shots.map((s,i)=>`រូប ${i+1}: ${s.gps?esc(s.gps.lat+', '+s.gps.lon)+' (GPS ក្នុងរូប)':'មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}`).join('<br>')+(ses.gps?`<br>ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${esc(ses.gps.lat+', '+ses.gps.lon)}`:''):'មិនទាន់មានរូប')+(place?'<br>📌 '+esc(place):'');
+ gl.innerHTML=(ses&&ses.shots.length?ses.shots.map((s,i)=>`រូប ${i+1}: ${s.gps?esc(s.gps.lat+', '+s.gps.lon)+' (GPS ក្នុងរូប)':'មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}`).join('<br>')+(ses.gps?`<br>ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${esc(ses.gps.lat+', '+ses.gps.lon)}`:''):'មិនទាន់មានរូប')+(place?'<br><svg aria-hidden="true"><use href="#i-pin"/></svg> '+esc(place):'');
  gm.innerHTML=g&&mapOn?`<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${g.lon-.004},${g.lat-.003},${g.lon+.004},${g.lat+.003}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`:''}
 function info(){const i=$('#info');i.classList.remove('hide');if(!ses||!ses.shots.length){i.textContent='មិនទាន់មានរូប';return}
  const s=ses.shots[ses.shots.length-1],e=s.ex||{},L=[['ឯកសារ',s.name],['ទំហំ',s.w+'×'+s.h+' · '+Math.round(s.size/1024)+' KB'],['កាមេរ៉ា',[e.make,e.model].filter(Boolean).join(' ')],['ថតនៅ',e.date],['ISO',e.iso],['f/',e.f&&e.f.toFixed(1)],['Exposure',e.exp&&(e.exp<1?'1/'+Math.round(1/e.exp):e.exp)+'s'],['Focal',e.focal&&e.focal.toFixed(1)+' mm'],['GPS',s.gps?s.gps.lat+', '+s.gps.lon:'គ្មាន']].filter(x=>x[1]);
@@ -387,7 +386,7 @@ function show(v){view=v;['cam','r360','gps','share','hist','res','set'].forEach(
  $$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$$('.nav button[data-n]').forEach(b=>b.classList.toggle('on',b.dataset.n===v));
  $('#out').classList.toggle('hide',!['cam','r360'].includes(v));if(v==='hist')rHist();if(v==='res')rRes();if(v==='gps')renderGps();if(v==='set')rSet();if(v==='share'&&window.shareOpen)shareOpen();try{history.replaceState(null,'','#'+v)}catch(e){}scrollTo(0,0)}
 function rHist(){const q=($('#hq').value||'').toLowerCase(),L=hist.map((h,i)=>({h,i})).reverse().filter(({h})=>!q||(new Date(h.time).toLocaleString()+' '+h.mode+' '+Object.keys(h.counts).map(nm).join(' ')).toLowerCase().includes(q));
- $('#hl').innerHTML=L.length?L.map(({h,i})=>`<div class="r"><span style="display:flex;gap:8px;align-items:center"><img src="${h.th}" style="height:44px;border-radius:8px"><span>${new Date(h.time).toLocaleString()}<br><span class="mu">${esc(h.mode)} · ${h.n} រូប · សរុប ${Object.values(h.counts).reduce((a,b)=>a+b,0)} · ${h.hasGps?'មាន GPS':'គ្មាន GPS'}</span></span></span><span>${h.gps?`<a href="${mapUrl(h.gps)}" target="_blank" rel="noopener">📍</a> `:''}<button data-del="${i}">🗑</button></span></div>`).join(''):'<div class="mu">គ្មានប្រវត្តិ</div>'}
+ $('#hl').innerHTML=L.length?L.map(({h,i})=>`<div class="r"><span style="display:flex;gap:8px;align-items:center"><img src="${h.th}" style="height:44px;border-radius:8px"><span>${new Date(h.time).toLocaleString()}<br><span class="mu">${esc(h.mode)} · ${h.n} រូប · សរុប ${Object.values(h.counts).reduce((a,b)=>a+b,0)} · ${h.hasGps?'មាន GPS':'គ្មាន GPS'}</span></span></span><span>${h.gps?`<a href="${mapUrl(h.gps)}" target="_blank" rel="noopener" aria-label="ផែនទី"><svg aria-hidden="true"><use href="#i-pin"/></svg></a> `:''}<button data-del="${i}" aria-label="លុបប្រវត្តិ"><svg aria-hidden="true"><use href="#i-trash"/></svg></button></span></div>`).join(''):'<div class="mu">គ្មានប្រវត្តិ</div>'}
 function rRes(){const t={};hist.forEach(h=>Object.entries(h.counts).forEach(([k,v])=>t[k]=(t[k]||0)+v));const e=Object.entries(t).sort((a,b)=>b[1]-a[1]),mx=e.length?e[0][1]:1;
  $('#rl').innerHTML=e.length?e.map(([k,v])=>`<div style="margin:8px 0"><div class="row" style="justify-content:space-between"><span>${esc(nm(k))}</span><b>${v}</b></div><div class="bar" style="width:${Math.max(4,v/mx*100)}%"></div></div>`).join(''):'<div class="mu">មិនទាន់មានលទ្ធផល</div>'}
 async function rSet(){$('#dd').checked=!!cfg.dd;$('#sg').checked=!!cfg.sg;$('#th').value=cfg.th;$('#thv').textContent=cfg.th+'%';$('#ag').value=cfg.agg;$('#rs').value=cfg.rs;
@@ -431,7 +430,7 @@ const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const msg=t=>{$('#sh-msg').textContent=t},hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
 const seen=l=>hm(l.t)+' ('+(m=>m<1?'ឥឡូវ':m<60?m+' នាទីមុន':Math.round(m/60)+' ម៉ោងមុន')(Math.floor((Date.now()-l.t)/6e4))+')'+(l.acc?' ±'+l.acc+' ម៉ែត្រ':'')+(l.state==='open'&&l.openT&&l.status&&Date.now()-l.status.t<42e4?' · បើក '+Math.max(1,Math.round((Date.now()-l.openT)/6e4))+' នាទី':'')+(l.state==='closed'?' <span class="warn">បិទ '+hm(l.stateT)+'</span>':Date.now()-l.t>3e5?' <span class="warn">ចាស់ · ទំនងបិទ</span>':'');
 const emb=g=>`<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${g.lon-.004},${g.lat-.003},${g.lon+.004},${g.lat+.003}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`;
-const lk=g=>`<a href="${mapUrl(g)}" target="_blank" rel="noopener">📍</a> <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}" target="_blank" rel="noopener">🧭</a> <a href="#" data-shareloc="${g.lat},${g.lon}">📤</a>`;
+const lk=g=>`<a href="${mapUrl(g)}" target="_blank" rel="noopener" aria-label="ផែនទី"><svg aria-hidden="true"><use href="#i-pin"/></svg></a> <a href="https://www.google.com/maps/dir/?api=1&destination=${g.lat},${g.lon}" target="_blank" rel="noopener" aria-label="នាំផ្លូវ"><svg aria-hidden="true"><use href="#i-nav"/></svg></a> <a href="#" data-shareloc="${g.lat},${g.lon}" aria-label="ចែករំលែកទីតាំង"><svg aria-hidden="true"><use href="#i-share"/></svg></a>`;
 async function shareLoc(g){const url=mapUrl(g),text='ទីតាំង: '+g.lat+', '+g.lon;
  try{if(navigator.share)await navigator.share({title:'KHOEM-AI',text,url});else{await navigator.clipboard.writeText(text+' '+url);toast('បានចម្លង link ទីតាំង')}}catch(e){if(e&&e.name!=='AbortError')toast('ចែករំលែកមិនបាន')}}
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-shareloc]');if(!a)return;e.preventDefault();const[la,lo]=a.dataset.shareloc.split(',').map(Number);if(isFinite(la)&&isFinite(lo))shareLoc({lat:la,lon:lo})});
