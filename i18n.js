@@ -3,10 +3,10 @@
   if (window.__i18n) return;
   const L = ["km", "en", "zh", "fr"], NAME = { km: "ខ្មែរ", en: "EN", zh: "中文", fr: "Français" };
   const D = {
-    "tab:cam": { en: "📷 Camera", zh: "📷 相机", fr: "📷 Caméra" },
-    "tab:r360": { en: "🧊 360° Scan", zh: "🧊 360° 扫描", fr: "🧊 Scan 360°" },
-    "tab:gps": { en: "📍 GPS", zh: "📍 定位", fr: "📍 GPS" },
-    "tab:share": { en: "👥 Share", zh: "👥 共享", fr: "👥 Partager" },
+    "tab:cam": { en: "Camera", zh: "相机", fr: "Caméra" },
+    "tab:r360": { en: "360° Scan", zh: "360° 扫描", fr: "Scan 360°" },
+    "tab:gps": { en: "GPS", zh: "定位", fr: "GPS" },
+    "tab:share": { en: "Share", zh: "共享", fr: "Partager" },
     "nav:cam": { en: "Home", zh: "主页", fr: "Accueil" },
     "nav:hist": { en: "History", zh: "历史", fr: "Historique" },
     "nav:res": { en: "Results", zh: "结果", fr: "Résultats" },
@@ -28,7 +28,11 @@
     else { if (!("t" in o)) o.t = el.innerHTML; const v = t(k); el.innerHTML = cur === "km" || !v ? o.t : v; }
   }
   function apply() {
-    document.querySelectorAll(".tabs [data-v]").forEach(b => put(b, "tab:" + b.dataset.v));
+    document.querySelectorAll(".tabs [data-v]").forEach(b => {
+      const sv = b.querySelector("svg"), ih = sv ? sv.outerHTML + " " : "";
+      put(b, "tab:" + b.dataset.v);
+      if (cur !== "km" && ih && !b.querySelector(":scope > svg")) b.innerHTML = ih + b.innerHTML;
+    });
     document.querySelectorAll(".nav [data-n]").forEach(b => {
       const k = "nav:" + b.dataset.n; if (!D[k]) return;
       const sp = b.querySelector("span"), ic = sp ? sp.outerHTML : "";
@@ -39,7 +43,7 @@
       const e = document.getElementById(id); if (e) e.setAttribute("title", t(k)); });
     const st = document.getElementById("st");
     if (st) { if (!st.dataset.i18nKm) st.dataset.i18nKm = ""; if (st.textContent === KM0 || st.textContent === t("st0", "en") || st.textContent === t("st0", "zh")) st.textContent = cur === "km" ? KM0 : t("st0"); }
-    const b = document.getElementById("blang"); if (b) b.textContent = "🌐 " + NAME[cur];
+    const b = document.getElementById("blang"); if (b) b.innerHTML = "<svg aria-hidden=\"true\" style=\"width:14px;height:14px\"><use href=\"#i-globe\"/></svg> " + NAME[cur];
     document.documentElement.lang = cur;
   }
   function set(l) { if (!L.includes(l)) return; cur = l; try { localStorage.setItem("cai:lang", l); } catch (e) {} apply(); window.dispatchEvent(new Event("cai:lang")); }
