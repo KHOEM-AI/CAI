@@ -81,7 +81,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto
 b.l{font-size:22px}b.l i{color:var(--g);font-style:normal}.mu{color:var(--mu);font-size:13px}
 button{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--g);background:none;color:var(--g);margin-top:10px;margin-right:8px}
 button.danger{border-color:var(--r);color:var(--r)}button[disabled]{opacity:.5}</style></head><body>
-<b class="l">KHOEM<i>-AI</i></b><h3 id="t"></h3><div id="w" class="mu"></div><span id="who" hidden>__NAME__</span><span id="min" hidden>__MIN__</span>
+<b class="l">KHOEM<i>-AI</i></b><h3 id="t"></h3><div id="w" class="mu"></div><span id="who" hidden>__NAME__</span><span id="min" hidden>__MIN__</span><span id="gr" hidden>__GR__</span>
 <div><button id="b2"></button><button class="danger" id="b3"></button></div>
 <div id="w2" class="mu" style="margin-top:10px;color:var(--r)"></div><div id="s" class="mu" style="margin-top:10px"></div><div class="mu" id="n" style="margin-top:14px"></div><script>
 var L=/^km/.test(navigator.language)?"km":/^zh/.test(navigator.language)?"zh":"en";
@@ -108,7 +108,9 @@ function startW(){
  mem(1);$("b3").disabled=true;wake();got=false;$("s").textContent=T.wait;$("b2").textContent=T.stop;
  tm=setTimeout(function(){if(!got){hint(3);fault(3)}},25000);
  watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;clearTimeout(tm);$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){stopW();$("s").textContent=T.end})},function(e){var c=e&&e.code||2;hint(c);fault(c);if(c===1){mem(0);stopW()}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
-$("b2").onclick=function(){if(watch!=null)mem(0),stopW(),$("s").textContent="";else startW()};
+$("b2").onclick=function(){if(watch!=null){mem(0);try{localStorage.setItem("rqs:"+tok,"1")}catch(e){}stopW();$("s").textContent=""}else{try{localStorage.removeItem("rqs:"+tok)}catch(e){}startW()}};
+var AG={en:"Already allowed. Sharing resumes by itself while this page is open.",km:"អ្នកបានយល់ព្រមរួចហើយ។ ការចែករំលែកបន្តដោយខ្លួនឯង ពេលទំព័រនេះបើក។",zh:"你已同意。此页面打开时将自动继续分享。"},stp=false;try{stp=!!localStorage.getItem("rqs:"+tok)}catch(e){}
+if($("gr").textContent==="1"){$("b3").style.display="none";$("w").textContent=AG[L];if(!stp)startW()}
 try{if(localStorage.getItem(key)&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(function(q){if(q.state==="granted"&&watch==null)startW()}).catch(function(){})}catch(e){}
 $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textContent=T.declined;$("b2").disabled=true;$("b3").disabled=true}).catch(function(){})};
 </script></body></html>`;
@@ -273,7 +275,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       const alive = !!r && liveReq(r);
       if (!rqm[2]) {
         res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" });
-        return res.end(alive ? REQUEST_PAGE.replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
+        return res.end(alive ? REQUEST_PAGE.replace(/__GR__/g, () => (r.state === "granted" ? "1" : "0")).replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
       }
       if (!r) throw err(404, "not_found");
       if (!alive) throw err(410, "gone");
