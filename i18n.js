@@ -1,20 +1,20 @@
 // KHOEM-AI UI language: km (default, original text) / en / zh. Original Khmer stays in the page as fallback.
 (() => {
   if (window.__i18n) return;
-  const L = ["km", "en", "zh"], NAME = { km: "ខ្មែរ", en: "EN", zh: "中文" };
+  const L = ["km", "en", "zh", "fr"], NAME = { km: "ខ្មែរ", en: "EN", zh: "中文", fr: "Français" };
   const D = {
-    "tab:cam": { en: "📷 Camera", zh: "📷 相机" },
-    "tab:r360": { en: "🧊 360° Scan", zh: "🧊 360° 扫描" },
-    "tab:gps": { en: "📍 GPS", zh: "📍 定位" },
-    "tab:share": { en: "👥 Share", zh: "👥 共享" },
-    "nav:cam": { en: "Home", zh: "主页" },
-    "nav:hist": { en: "History", zh: "历史" },
-    "nav:res": { en: "Results", zh: "结果" },
+    "tab:cam": { en: "📷 Camera", zh: "📷 相机", fr: "📷 Caméra" },
+    "tab:r360": { en: "🧊 360° Scan", zh: "🧊 360° 扫描", fr: "🧊 Scan 360°" },
+    "tab:gps": { en: "📍 GPS", zh: "📍 定位", fr: "📍 GPS" },
+    "tab:share": { en: "👥 Share", zh: "👥 共享", fr: "👥 Partager" },
+    "nav:cam": { en: "Home", zh: "主页", fr: "Accueil" },
+    "nav:hist": { en: "History", zh: "历史", fr: "Historique" },
+    "nav:res": { en: "Results", zh: "结果", fr: "Résultats" },
     "nav:set": { en: "Settings", zh: "设置" },
-    "st0": { en: "Take or choose a photo to start", zh: "拍照或选择照片开始" },
-    "title:bset": { km: "ការកំណត់", en: "Settings", zh: "设置" },
-    "title:bmoon": { km: "ពណ៌យប់/ថ្ងៃ", en: "Day / night", zh: "日间/夜间" },
-    "title:blang": { km: "ភាសា", en: "Language", zh: "语言" },
+    "st0": { en: "Take or choose a photo to start", zh: "拍照或选择照片开始", fr: "Prenez ou choisissez une photo pour commencer" },
+    "title:bset": { km: "ការកំណត់", en: "Settings", zh: "设置", fr: "Paramètres" },
+    "title:bmoon": { km: "ពណ៌យប់/ថ្ងៃ", en: "Day / night", zh: "日间/夜间", fr: "Jour / nuit" },
+    "title:blang": { km: "ភាសា", en: "Language", zh: "语言", fr: "Langue" },
   };
   const KM0 = "ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម", orig = new Map();
   let cur = "km"; try { const v = localStorage.getItem("cai:lang"); if (L.includes(v)) cur = v; } catch (e) {}
