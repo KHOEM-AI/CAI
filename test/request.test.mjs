@@ -90,3 +90,13 @@ test("fault report (iOS/Android location blocked): owner sees it, no fake locati
   await call("/request/stop", { id: c.j.id }, a);
   assert.equal((await post({ fault: 1 })).s, 410);
 });
+
+test("consent page tells the visitor the duration (30 min / 1 hour / 24-7) before anything is sent", async () => {
+  const a = await login("alice");
+  for (const [m, want] of [[30, "30"], [60, "60"], [0, "0"]]) {
+    const c = await call("/request", { phone: PH, minutes: m }, a);
+    const html = await (await fetch(base + c.j.path)).text();
+    assert.ok(html.includes(`<span id="min" hidden>${want}</span>`), "minutes " + m);
+    assert.ok(!html.includes("__MIN__") && !html.includes("__NAME__"));
+  }
+});
