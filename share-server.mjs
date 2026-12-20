@@ -94,7 +94,9 @@ $("b2").textContent=T.live;$("b3").textContent=T.no;
 function post(b){return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}}
 var wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&watch!=null)wake()});
+function beat(){if(watch==null||!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){})},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&watch!=null){wake();beat()}});
+setInterval(function(){if(document.visibilityState==="visible")beat()},30000);
 var inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\\/|MicroMessenger|Snapchat|TikTok|KAKAOTALK|UCBrowser|QQBrowser|Quark|VivoBrowser|MiuiBrowser|HeyTapBrowser|HuaweiBrowser/i.test(navigator.userAgent),lastFault=0,got=false,tm=null;
 if(inapp)$("w2").textContent=T.inapp;
 function fault(c){if(lastFault===c)return;lastFault=c;post({fault:c}).catch(function(){})}
