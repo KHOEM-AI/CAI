@@ -85,9 +85,9 @@ button.danger{border-color:var(--r);color:var(--r)}button[disabled]{opacity:.5}<
 <div><button id="b2"></button><button class="danger" id="b3"></button></div>
 <div id="s" class="mu" style="margin-top:10px"></div><div class="mu" id="n" style="margin-top:14px"></div><script>
 var L=/^km/.test(navigator.language)?"km":/^zh/.test(navigator.language)?"zh":"en";
-var T={en:{t:"Location request",who:"{n} would like to see your location.",once:"Share once",live:"Allow (share until it ends)",stop:"Stop sharing",no:"Decline",sent:"Sent. You can close this page.",live_on:"Sharing live. Close this page or press Stop to end.",declined:"You declined. Nothing was sent.",deny:"Location permission was not given.",n:"Nothing is sent until you press a button above.",end:"Sharing has ended."},
-km:{t:"សំណើសុំទីតាំង",who:"{n} សុំមើលទីតាំងរបស់អ្នក។",once:"ផ្ញើម្ដង",live:"យល់ព្រម (ចែករំលែករហូតដល់ផុត)",stop:"ឈប់ចែករំលែក",no:"បដិសេធ",sent:"បានផ្ញើ។ អ្នកអាចបិទទំព័រនេះបាន។",live_on:"កំពុងចែករំលែកបន្ត។ បិទទំព័រនេះ ឬចុចឈប់ ដើម្បីបញ្ចប់។",declined:"អ្នកបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",deny:"មិនបានអនុញ្ញាតទីតាំងទេ។",n:"គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចប៊ូតុងខាងលើ។",end:"ការចែករំលែកបានបញ្ចប់។"},
-zh:{t:"位置请求",who:"{n} 想查看你的位置。",once:"分享一次",live:"允许（持续分享至结束）",stop:"停止分享",no:"拒绝",sent:"已发送。你可以关闭此页面。",live_on:"正在持续分享。关闭此页面或点击停止即可结束。",declined:"你已拒绝，未发送任何内容。",deny:"未授予位置权限。",n:"在你点击上方按钮之前，不会发送任何内容。",end:"分享已结束。"}}[L];
+var T={en:{t:"Location request",who:"Do you allow {n} to know your location?",live:"Yes, allow",no:"No",live_on:"Sharing is on. Keep this page open.",declined:"You said no. Nothing was sent.",deny:"Location permission was not given.",n:"Nothing is sent unless you press Yes.",end:"Sharing has ended.",stop:"Stop sharing"},
+km:{t:"សំណើសុំទីតាំង",who:"តើអ្នកយល់ព្រមឲ្យ {n} ដឹងទីតាំងរបស់អ្នកដែរឬទេ?",live:"យល់ព្រម",no:"មិនយល់ព្រម",live_on:"កំពុងចែករំលែកទីតាំង។ សូមទុកទំព័រនេះបើក។",declined:"អ្នកបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",deny:"មិនបានអនុញ្ញាតទីតាំងទេ។",n:"គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម។",end:"ការចែករំលែកបានបញ្ចប់។",stop:"ឈប់ចែករំលែក"},
+zh:{t:"位置请求",who:"你是否允许 {n} 知道你的位置？",live:"同意",no:"不同意",live_on:"正在分享位置，请保持此页面打开。",declined:"你已拒绝，未发送任何内容。",deny:"未授予位置权限。",n:"除非你点击“同意”，否则不会发送任何内容。",end:"分享已结束。",stop:"停止分享"}}[L];
 var $=function(i){return document.getElementById(i)},tok=location.pathname.split("/")[2],watch=null,lastT=0;
 document.title="KHOEM-AI · "+T.t;$("t").textContent=T.t;$("w").textContent=T.who.replace("{n}",$("who").textContent);$("n").textContent=T.n;
 $("b2").textContent=T.live;$("b3").textContent=T.no;
