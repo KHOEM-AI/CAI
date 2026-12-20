@@ -72,6 +72,36 @@ $("b").onclick=function(){navigator.geolocation.getCurrentPosition(function(p){v
  if(last)t+=" · "+T.d+": "+km(p.coords.latitude,p.coords.longitude,last.lat,last.lon).toFixed(2)+" km";$("me").textContent=t},function(){$("me").textContent=T.deny},{enableHighAccuracy:true,timeout:15000})};
 </script></body></html>`;
 
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+// consent page for a location request: no account, nothing is sent until the visitor presses a button.
+const REQUEST_PAGE = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>KHOEM-AI · Location request</title><style>
+:root{color-scheme:light dark;--bg:#e3f4ff;--tx:#0b2a44;--mu:#4a6f8c;--g:#0a84ff;--r:#d32f2f}@media(prefers-color-scheme:dark){:root{--bg:#06203a;--tx:#e6f3ff;--mu:#8fb6da}}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto Sans Khmer","Noto Sans SC",sans-serif;padding:14px;max-width:520px;margin:auto}
+b.l{font-size:22px}b.l i{color:var(--g);font-style:normal}.mu{color:var(--mu);font-size:13px}
+button{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--g);background:none;color:var(--g);margin-top:10px;margin-right:8px}
+button.danger{border-color:var(--r);color:var(--r)}button[disabled]{opacity:.5}</style></head><body>
+<b class="l">KHOEM<i>-AI</i></b><h3 id="t"></h3><div id="w" class="mu"></div><span id="who" hidden>__NAME__</span>
+<div><button id="b2"></button><button class="danger" id="b3"></button></div>
+<div id="s" class="mu" style="margin-top:10px"></div><div class="mu" id="n" style="margin-top:14px"></div><script>
+var L=/^km/.test(navigator.language)?"km":/^zh/.test(navigator.language)?"zh":"en";
+var T={en:{t:"Location request",who:"{n} would like to see your location.",once:"Share once",live:"Allow (share until it ends)",stop:"Stop sharing",no:"Decline",sent:"Sent. You can close this page.",live_on:"Sharing live. Close this page or press Stop to end.",declined:"You declined. Nothing was sent.",deny:"Location permission was not given.",n:"Nothing is sent until you press a button above.",end:"Sharing has ended."},
+km:{t:"សំណើសុំទីតាំង",who:"{n} សុំមើលទីតាំងរបស់អ្នក។",once:"ផ្ញើម្ដង",live:"យល់ព្រម (ចែករំលែករហូតដល់ផុត)",stop:"ឈប់ចែករំលែក",no:"បដិសេធ",sent:"បានផ្ញើ។ អ្នកអាចបិទទំព័រនេះបាន។",live_on:"កំពុងចែករំលែកបន្ត។ បិទទំព័រនេះ ឬចុចឈប់ ដើម្បីបញ្ចប់។",declined:"អ្នកបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",deny:"មិនបានអនុញ្ញាតទីតាំងទេ។",n:"គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចប៊ូតុងខាងលើ។",end:"ការចែករំលែកបានបញ្ចប់។"},
+zh:{t:"位置请求",who:"{n} 想查看你的位置。",once:"分享一次",live:"允许（持续分享至结束）",stop:"停止分享",no:"拒绝",sent:"已发送。你可以关闭此页面。",live_on:"正在持续分享。关闭此页面或点击停止即可结束。",declined:"你已拒绝，未发送任何内容。",deny:"未授予位置权限。",n:"在你点击上方按钮之前，不会发送任何内容。",end:"分享已结束。"}}[L];
+var $=function(i){return document.getElementById(i)},tok=location.pathname.split("/")[2],watch=null,lastT=0;
+document.title="KHOEM-AI · "+T.t;$("t").textContent=T.t;$("w").textContent=T.who.replace("{n}",$("who").textContent);$("n").textContent=T.n;
+$("b2").textContent=T.live;$("b3").textContent=T.no;
+function post(b){return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}}
+var wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&watch!=null)wake()});
+$("b2").onclick=function(){if(watch!=null)return;$("b3").disabled=true;wake();
+ watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).catch(function(e){navigator.geolocation.clearWatch(watch);watch=null;$("s").textContent=T.end})},function(){$("s").textContent=T.deny},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+ $("s").textContent=T.live_on;$("b2").textContent=T.stop;
+ $("b2").onclick=function(){navigator.geolocation.clearWatch(watch);watch=null;try{wl&&wl.release()}catch(e){}$("b2").textContent=T.live;$("s").textContent=""}};
+$("b3").onclick=function(){post({decline:true}).then(function(){$("s").textContent=T.declined;$("b2").disabled=true;$("b3").disabled=true}).catch(function(){})};
+</script></body></html>`;
+
 export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
   const home = os.homedir();
   dbFile ||= path.join(home, ".cai-share.json");
@@ -80,7 +110,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
   clientId ??= (process.env.GOOGLE_CLIENT_ID || (fs.existsSync(cidFile) ? fs.readFileSync(cidFile, "utf8") : "")).trim();
   verify ||= (tok) => verifyGoogle(tok, clientId);
 
-  let db = { sessions: {}, shares: {}, devices: {}, loc: {}, blocks: {}, devkeys: {}, links: {}, scans: {}, hist: {}, hset: {} };
+  let db = { sessions: {}, shares: {}, devices: {}, loc: {}, blocks: {}, devkeys: {}, links: {}, scans: {}, hist: {}, hset: {}, requests: {} };
   try { Object.assign(db, JSON.parse(fs.readFileSync(dbFile, "utf8"))); } catch {}
   let dirty = false;
   const save = () => { dirty = true; };
@@ -96,6 +126,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
   const open = (s) => live(s) || (s.state === "pending" && Date.now() - s.created < DAY);
   const end = (s) => { s.state = "ended"; s.ended = Date.now(); };
   const liveLink = (l) => l.state === "active" && l.until > Date.now();
+  const liveReq = (r) => (r.state === "pending" || r.state === "granted") && (r.until === null || r.until > Date.now());
   const hasActive = (email) =>
     Object.values(db.shares).some((s) => s.from === email && live(s)) ||
     Object.values(db.links).some((l) => l.from === email && liveLink(l));
@@ -126,6 +157,10 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     for (const [k, l] of Object.entries(db.links)) {
       if (l.state === "active" && l.until <= n) { l.state = "ended"; l.ended = l.until; }
       if (l.state === "ended" && n - (l.ended || l.created) > 7 * DAY) delete db.links[k];
+    }
+    for (const [k, r] of Object.entries(db.requests)) {
+      if ((r.state === "pending" || r.state === "granted") && r.until !== null && r.until <= n) { r.state = "ended"; r.ended = r.until; delete r.loc; }
+      if (r.state !== "pending" && r.state !== "granted" && n - (r.ended || r.created) > 7 * DAY) delete db.requests[k];
     }
     for (const [e, L] of Object.entries(db.hist)) {
       const keep = n - ((db.hset[e] && db.hset[e].days) || 7) * DAY;
@@ -173,7 +208,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     } catch { throw err(400, "bad_body"); }
   }
 
-  const AUDIT = { "POST /auth/logout": "logout", "POST /device/remove": "device_remove", "POST /device/key": "device_key", "POST /share": "share_create", "POST /share/respond": "share_respond", "POST /share/stop": "share_stop", "POST /share/stop-all": "share_stop_all", "POST /link": "link_create", "POST /link/stop": "link_stop", "POST /history/settings": "history_setting", "POST /history/clear": "history_clear", "POST /scan/clear": "scan_clear" };
+  const AUDIT = { "POST /auth/logout": "logout", "POST /device/remove": "device_remove", "POST /device/key": "device_key", "POST /share": "share_create", "POST /share/respond": "share_respond", "POST /share/stop": "share_stop", "POST /share/stop-all": "share_stop_all", "POST /link": "link_create", "POST /link/stop": "link_stop", "POST /request": "request_create", "POST /request/stop": "request_stop", "POST /request/remove": "request_remove", "POST /history/settings": "history_setting", "POST /history/clear": "history_clear", "POST /scan/clear": "scan_clear" };
   function audit(email, type) {
     try {
       db.activity ||= {};
@@ -219,6 +254,30 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       if (!liveLink(l)) throw err(410, "gone");
       const p = db.loc[l.from];
       return send(res, 200, { label: l.label, until: l.until, loc: p ? { lat: p.lat, lon: p.lon, acc: p.acc, t: p.t } : null });
+    }
+    const rqm = /^\/rq\/([\w-]{32})(\/consent)?$/.exec(new URL(req.url, "http://x").pathname);
+    if (rqm && ((!rqm[2] && req.method === "GET") || (rqm[2] && req.method === "POST"))) {
+      if (limited("q" + ip, 90)) throw err(429, "rate");
+      const th = sha(rqm[1]), r = Object.values(db.requests).find((x) => x.th === th);
+      const alive = !!r && liveReq(r);
+      if (!rqm[2]) {
+        res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" });
+        return res.end(alive ? REQUEST_PAGE.replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
+      }
+      if (!r) throw err(404, "not_found");
+      if (!alive) throw err(410, "gone");
+      const b = await body(req);
+      if (b.decline === true) {
+        if (r.state !== "pending") throw err(409, "answered");
+        r.state = "declined"; r.ended = Date.now(); save();
+        return send(res, 200, { ok: true });
+      }
+      const la = num(b.lat, -90, 90), lo = num(b.lon, -180, 180);
+      if (la === null || lo === null) throw err(400, "bad_body");
+      r.loc = { lat: la, lon: lo, acc: num(b.acc, 0, 1e6) ?? 0, t: Date.now() };
+      r.state = "granted"; r.granted ||= Date.now();
+      save();
+      return send(res, 200, { ok: true });
     }
     if (route === "POST /auth/google") {
       if (limited("a" + ip, 30)) throw err(429, "rate");
@@ -447,6 +506,32 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       if (!l || l.from !== me.email) throw err(404, "not_found");
       if (route === "POST /link/remove") delete db.links[l.id]; else if (l.state === "active") { l.state = "ended"; l.ended = Date.now(); }
       dropLoc(me.email);
+      save();
+      return send(res, 200, { ok: true });
+    }
+
+    // ---- location requests: a consent link the user sends; location arrives only if its owner presses a button ----
+    if (route === "POST /request") {
+      const b = await body(req);
+      if (![0, 30, 60].includes(b.minutes)) throw err(400, "bad_minutes");
+      const phone = String(b.phone || "").trim();
+      if (!/^\+\d[\d ]{5,17}$/.test(phone)) throw err(400, "bad_phone");
+      const mine = Object.values(db.requests).filter((r) => r.from === me.email && liveReq(r));
+      if (mine.length >= 10) throw err(400, "too_many");
+      const id = crypto.randomBytes(8).toString("hex"), token = crypto.randomBytes(24).toString("base64url");
+      db.requests[id] = { id, from: me.email, fromName: me.name, phone, th: sha(token), created: Date.now(), until: b.minutes ? Date.now() + b.minutes * 60000 : null, state: "pending" };
+      save();
+      return send(res, 200, { id, token, path: "/rq/" + token, until: db.requests[id].until }); // token is shown only once
+    }
+    if (route === "GET /requests") {
+      const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc }) => ({ id, phone, created, until, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
+      return send(res, 200, { requests: out });
+    }
+    if (route === "POST /request/stop" || route === "POST /request/remove") {
+      const b = await body(req), r = db.requests[String(b.id)];
+      if (!r || r.from !== me.email) throw err(404, "not_found");
+      if (route === "POST /request/remove") delete db.requests[r.id];
+      else { if (r.state === "pending" || r.state === "granted") { r.state = "ended"; r.ended = Date.now(); } delete r.loc; }
       save();
       return send(res, 200, { ok: true });
     }

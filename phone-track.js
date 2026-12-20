@@ -1,0 +1,94 @@
+(() => {
+  if (window.__phTrack) return; window.__phTrack = 1;
+  const CO = [["កម្ពុជា","855",8,9],["中国 · ចិន","86",11,11],["USA / Canada","1",10,10],["UK","44",10,10],["ไทย · ថៃ","66",9,9],["Việt Nam","84",9,10],["ລາວ · ឡាវ","856",8,10],["日本 · ជប៉ុន","81",9,10],["한국 · កូរ៉េ","82",9,10],["Singapore","65",8,8],["Malaysia","60",9,10],["Indonesia","62",9,12],["France","33",9,9],["Deutschland","49",10,11],["Australia","61",9,9],["India","91",10,10]];
+  const ls = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+  const api = () => String(ls("cai:shareapi") || window.CAI_SHARE_API || "http://" + (location.hostname || "localhost") + ":5181").replace(/\/+$/, "");
+  const tk = () => ls("cai:sharetok") || "";
+  const h = (t, a, ...k) => { const e = document.createElement(t); a = a || {}; if (a.style) { e.style.cssText = a.style; delete a.style; } Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
+  const fmt = t => new Date(t).toLocaleString();
+  async function call(p, body) {
+    const r = await fetch(api() + p, { method: body === undefined ? "GET" : "POST", headers: Object.assign({ "Content-Type": "application/json" }, tk() ? { Authorization: "Bearer " + tk() } : {}), body: body === undefined ? undefined : JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "HTTP " + r.status);
+    return j;
+  }
+  const blk = document.getElementById("sh-blk");
+  if (!blk) return;
+  const sel = h("select", { style: "width:100%;padding:8px" });
+  CO.forEach((c, i) => sel.append(h("option", { value: i, textContent: c[0] + " +" + c[1] })));
+  const inp = h("input", { type: "tel", placeholder: "លេខទូរស័ព្ទ (ឧ. 12345678)", style: "flex:1;min-width:140px;padding:8px" });
+  const bChk = h("button", { textContent: "ពិនិត្យលេខ" });
+  const info = h("div", { className: "mu", style: "margin-top:6px" });
+  const dur = h("select", { style: "padding:8px" });
+  [["30", "កន្លះម៉ោង"], ["60", "១ ម៉ោង"], ["0", "24/7"]].forEach(o => dur.append(h("option", { value: o[0], textContent: o[1] })));
+  const bMake = h("button", { textContent: "បង្កើតតំណសុំទីតាំង" });
+  const base = h("input", { type: "text", placeholder: "អាសយដ្ឋានសាធារណៈ (tunnel) សម្រាប់តំណ", style: "width:100%;margin-top:6px;padding:8px" });
+  base.value = ls("cai:rqbase") || "";
+  const out = h("input", { type: "text", readOnly: true, style: "width:100%;margin-top:6px;padding:8px" });
+  const bCopy = h("button", { textContent: "ចម្លង/ចែក" });
+  const list = h("div", { style: "margin-top:8px" });
+  const mapBox = h("div");
+  const msg = h("div", { className: "mu", style: "margin-top:6px" });
+  const card = h("div", { className: "card", id: "sh-phone" },
+    h("h3", { textContent: "📞 តាមដានលេខទូរស័ព្ទ (ដោយការយល់ព្រម)" }),
+    sel,
+    h("div", { className: "row", style: "margin-top:6px" }, inp, bChk),
+    info,
+    h("div", { className: "row", style: "margin-top:8px" }, dur, bMake),
+    base, h("div", { className: "row" }, out, bCopy), msg, list, mapBox,
+    h("div", { className: "mu", style: "margin-top:6px", textContent: "លេខផ្តល់បានតែប្រទេស ហើយមិនប្រាប់ទីតាំងទេ។ ទីតាំងពិតបានតែពេលម្ចាស់ទូរស័ព្ទបើកតំណ ហើយចុចយល់ព្រមដោយខ្លួនឯង។ ម្ចាស់ចុចយល់ព្រមម្ដង ទីតាំងបន្តស្វ័យប្រវត្តិរហូតដល់ផុតកំណត់ ឬបងបញ្ឈប់ (ត្រូវទុកទំព័រនោះបើក)។ តំណបង្ហាញម្ដងតែមួយ។" }));
+  blk.before(card);
+  const say = t => { msg.textContent = t; };
+  function check() {
+    const c = CO[sel.value];
+    let d = inp.value.replace(/\D/g, "").replace(/^0+/, "");
+    if (!d) { info.textContent = "វាយលេខជាមុន"; return null; }
+    if (d.startsWith(c[1]) && d.length > c[3]) d = d.slice(c[1].length);
+    if (d.length < c[2] || d.length > c[3]) { info.textContent = "ទម្រង់មិនត្រឹមត្រូវសម្រាប់ " + c[0] + " (ត្រូវ " + c[2] + "–" + c[3] + " ខ្ទង់)"; return null; }
+    const full = "+" + c[1] + " " + d;
+    info.textContent = "ទម្រង់ត្រឹមត្រូវ៖ " + full + " · ប្រទេសតាមលេខកូដ៖ " + c[0] + " · ប្រភព៖ តារាងលេខកូដក្នុងកម្មវិធី (មិនមែនទីតាំង ហើយលេខអាចនៅបរទេសបាន) · ពិនិត្យ " + fmt(Date.now());
+    return full;
+  }
+  bChk.onclick = check;
+  bMake.onclick = async () => {
+    const phone = check(); if (!phone) return;
+    if (!tk()) return say("ត្រូវចូល Google ជាមុន");
+    try {
+      const j = await call("/request", { phone, minutes: +dur.value });
+      const b = (base.value.trim() || api()).replace(/\/+$/, "");
+      try { localStorage.setItem("cai:rqbase", JSON.stringify(base.value.trim())); } catch (e) {}
+      out.value = b + j.path;
+      say(/localhost|127\./.test(b) ? "⚠ តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel (bash ai.sh tunnel) ហើយដាក់អាសយដ្ឋានខាងលើ។ ផ្ញើតំណទៅម្ចាស់លេខដោយខ្លួនឯង។" : "បានបង្កើត។ ចម្លងហើយផ្ញើទៅម្ចាស់លេខ (បង្ហាញតែលើកនេះ)។");
+      refresh();
+    } catch (e) { say("កំហុស: " + e.message); }
+  };
+  bCopy.onclick = async () => {
+    if (!out.value) return;
+    try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", url: out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
+  };
+  const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
+  async function refresh() {
+    if (!tk()) return;
+    let j; try { j = await call("/requests"); } catch (e) { return; }
+    list.textContent = "";
+    mapBox.textContent = "";
+    j.requests.sort((a, b) => b.created - a.created).forEach(r => {
+      const l = r.loc;
+      const row = h("div", { className: "r" },
+        h("span", {}, h("b", { textContent: r.phone, style: "min-width:0" }), h("br"),
+          h("span", { className: "mu", textContent: ST[r.state] + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) : "") })));
+      const btns = h("span");
+      if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => {
+        mapBox.textContent = "";
+        mapBox.append(h("iframe", { src: "https://www.openstreetmap.org/export/embed.html?bbox=" + (l.lon - .004) + "," + (l.lat - .003) + "," + (l.lon + .004) + "," + (l.lat + .003) + "&layer=mapnik&marker=" + l.lat + "," + l.lon, referrerPolicy: "no-referrer" }));
+      } }));
+      if (r.state === "pending" || r.state === "granted") btns.append(h("button", { textContent: "បញ្ឈប់", onclick: async () => { try { await call("/request/stop", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));
+      btns.append(h("button", { textContent: "🗑", onclick: async () => { if (!confirm("លុបធាតុនេះ?")) return; try { await call("/request/remove", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));
+      row.append(btns); list.append(row);
+    });
+    if (!j.requests.length) list.append(h("div", { className: "mu", textContent: "មិនទាន់មាន" }));
+  }
+  setInterval(() => { const v = document.getElementById("v-share"); if (v && !v.classList.contains("hide")) refresh(); }, 10000);
+  document.addEventListener("click", () => setTimeout(refresh, 400), true);
+  refresh();
+})();

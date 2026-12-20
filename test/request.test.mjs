@@ -1,0 +1,75 @@
+import test, { after } from "node:test";
+import assert from "node:assert/strict";
+import os from "node:os";
+import path from "node:path";
+import fs from "node:fs";
+import { makeServer } from "../share-server.mjs";
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rq-"));
+const { server } = makeServer({ dbFile: path.join(dir, "db.json"), clientId: "cid", verify: async (t) => ({ email: t + "@x.com", name: t === "alice" ? '<b>Al"ice' : t }) });
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = "http://127.0.0.1:" + server.address().port;
+after(() => { server.close(); server.closeAllConnections?.(); });
+async function call(p, body, tok) {
+  const r = await fetch(base + p, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", ...(tok ? { Authorization: "Bearer " + tok } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  let j = null; try { j = await r.json(); } catch {}
+  return { s: r.status, j };
+}
+const login = async (n) => (await call("/auth/google", { credential: n })).j.token;
+const PH = "+855 12345678";
+
+test("request: login needed, input checked, link page hides the number and escapes the name", async () => {
+  assert.equal((await call("/request", { phone: PH, minutes: 60 })).s, 401);
+  const a = await login("alice");
+  assert.equal((await call("/request", { phone: "abc", minutes: 60 }, a)).s, 400);
+  assert.equal((await call("/request", { phone: PH, minutes: 1440 }, a)).s, 400);
+  const c = await call("/request", { phone: PH, minutes: 60 }, a);
+  assert.equal(c.s, 200);
+  const pg = await fetch(base + c.j.path);
+  assert.equal(pg.status, 200);
+  const html = await pg.text();
+  assert.ok(html.includes("&lt;b&gt;Al&quot;ice") && !html.includes('<b>Al"ice'));
+  assert.ok(!html.includes("12345678"));
+  new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
+  assert.equal((await fetch(base + "/rq/" + "x".repeat(32))).status, 404);
+});
+
+test("location arrives only after the visitor sends it; others cannot see or stop it", async () => {
+  const a = await login("alice"), b = await login("bob");
+  const c = await call("/request", { phone: PH, minutes: 60 }, a);
+  let l = (await call("/requests", null, a)).j.requests.find((r) => r.id === c.j.id);
+  assert.equal(l.state, "pending"); assert.equal(l.loc, null);
+  assert.equal((await call(c.j.path + "/consent", { lat: 200, lon: 0 })).s, 400);
+  assert.equal((await call(c.j.path + "/consent", { lat: 11.5564, lon: 104.9282, acc: 12 })).s, 200);
+  l = (await call("/requests", null, a)).j.requests.find((r) => r.id === c.j.id);
+  assert.equal(l.state, "granted"); assert.equal(l.loc.lat, 11.5564);
+  assert.deepEqual((await call("/requests", null, b)).j.requests, []);
+  assert.equal((await call("/request/stop", { id: c.j.id }, b)).s, 404);
+  assert.equal((await call("/request/remove", { id: c.j.id }, b)).s, 404);
+});
+
+test("decline, stop and delete work; nothing is accepted afterwards", async () => {
+  const a = await login("alice");
+  const d = await call("/request", { phone: PH, minutes: 30 }, a);
+  assert.equal((await call(d.j.path + "/consent", { decline: true })).s, 200);
+  assert.equal((await fetch(base + d.j.path)).status, 410);
+  assert.equal((await call(d.j.path + "/consent", { lat: 1, lon: 1 })).s, 410);
+  const e = await call("/request", { phone: PH, minutes: 30 }, a);
+  await call(e.j.path + "/consent", { lat: 1, lon: 1 });
+  assert.equal((await call("/request/stop", { id: e.j.id }, a)).s, 200);
+  const r = (await call("/requests", null, a)).j.requests.find((x) => x.id === e.j.id);
+  assert.equal(r.state, "ended"); assert.equal(r.loc, null);
+  assert.equal((await call(e.j.path + "/consent", { lat: 2, lon: 2 })).s, 410);
+  assert.equal((await call("/request/remove", { id: e.j.id }, a)).s, 200);
+  assert.ok(!(await call("/requests", null, a)).j.requests.some((x) => x.id === e.j.id));
+});
+
+test("24/7 request has no end time until stopped", async () => {
+  const a = await login("alice");
+  const c = await call("/request", { phone: PH, minutes: 0 }, a);
+  assert.equal(c.s, 200); assert.equal(c.j.until, null);
+  assert.equal((await call(c.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
+  assert.equal((await call(c.j.path + "/consent", { lat: 6, lon: 6 })).s, 200);
+  const r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.state, "granted"); assert.equal(r.loc.lat, 6);
+});
