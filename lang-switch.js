@@ -1,47 +1,48 @@
 // KHOEM-LANG v2: tap = ខ្មែរ → 中文 → English ; long-press = copy untranslated text
 (function () {
-  var C = ['km', 'zh', 'en'];
-  var SHORT = { km: 'ខ្ម', zh: '中', en: 'EN' };
-  var NAME = { km: 'ភាសាខ្មែរ', zh: '中文', en: 'English' };
+  var C = ['km', 'zh', 'en', 'fr'];
+  var SHORT = { km: 'ខ្ម', zh: '中', en: 'EN', fr: 'FR' };
+  var NAME = { km: 'ភាសាខ្មែរ', zh: '中文', en: 'English', fr: 'Français' };
   var D = [
-    ['កាមេរ៉ា', '相机', 'Camera'],
-    ['ស្កេន 360°', '360° 扫描', '360° Scan'],
-    ['ចែករំលែក', '分享', 'Share'],
-    ['រាប់', '计数', 'Count'],
-    ['ស្វែងរកវត្ថុ', '检测物体', 'Detect Objects'],
-    ['ទីតាំង GPS', 'GPS 定位', 'GPS Location'],
-    ['បង្ហាញលើផែនទី', '在地图上显示', 'Show on Map'],
-    ['ព័ត៌មានរូបថត', '照片信息', 'Photo Info'],
-    ['បើកកាមេរ៉ា', '打开相机', 'Open Camera'],
-    ['ថតរូប និងស្កេនដោយ AI (360°)', '拍照并进行 AI 扫描 (360°)', 'Take a photo & AI scan (360°)'],
-    ['ជ្រើសពីវិចិត្រសាល', '从相册选择', 'Choose from Gallery'],
-    ['ជ្រើសរូប ហើយស្កេន', '选择照片并扫描', 'Select photo & scan'],
-    ['ស្កេនច្រើនសន្លឹក', '批量扫描', 'Bulk Scan'],
-    ['រូបច្រើន (360°)', '多张照片 (360°)', 'Multi-Photo (360°)'],
-    ['រាប់វត្ថុ', '物体计数', 'Object Counting'],
-    ['ស្វែងរក និងរាប់វត្ថុពីរូបថត', '从照片中检测并统计物体', 'Detect and count objects from photo'],
-    ['ទីតាំងរូបថត', '照片位置', 'Photo Location'],
-    ['យកទីតាំង GPS ពីរូបថត', '从照片获取 GPS 位置', 'Get GPS location from photo'],
-    ['ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម', '拍照或选择照片开始', 'Take or choose a photo to start'],
-    ['ការមើល · រាប់ · ទីតាំង', '视觉 · 计数 · 定位', 'Vision · Count · Locate'],
-    ['មិនទាន់មានរូប', '还没有照片', 'No photo yet'],
-    ['មិនទាន់មានលទ្ធផល', '还没有结果', 'No results yet'],
-    ['លទ្ធផល', '结果', 'Results'],
-    ['ការកំណត់', '设置', 'Settings'],
-    ['ភាពជឿជាក់', '置信度', 'Confidence'],
-    ['រូបច្រើន', '多张照片', 'Multi-photo'],
-    ['ចំនួនរូប 360°', '360° 拍摄数', '360° shots'],
-    ['ចាប់ផ្តើម', '开始', 'Start'],
-    ['បញ្ឈប់', '停止', 'Stop'],
-    ['បញ្ចប់', '停止', 'Stop'],
-    ['ផ្ញើទីតាំងឧបករណ៍ទៅ KI', '发送设备位置到 KI', 'Send device location to KI'],
-    ['ចាប់ផ្តើមធ្វើស្វ័យប្រវត្តិ', '开始自动运行', 'Start automatically'],
-    ['ចែករំលែកទីតាំង · ឧបករណ៍', '分享位置 · 设备', 'Share location · devices'],
-    ['ចូលដោយប្រើ Google', '使用 Google 登录', 'Sign in with Google'],
+    ['កាមេរ៉ា', '相机', 'Camera', 'Caméra'],
+    ['ស្កេន 360°', '360° 扫描', '360° Scan', 'Scan 360°'],
+    ['ចែករំលែក', '分享', 'Share', 'Partager'],
+    ['រាប់', '计数', 'Count', 'Compter'],
+    ['ស្វែងរកវត្ថុ', '检测物体', 'Detect Objects', 'Détecter les objets'],
+    ['ទីតាំង GPS', 'GPS 定位', 'GPS Location', 'Position GPS'],
+    ['បង្ហាញលើផែនទី', '在地图上显示', 'Show on Map', 'Afficher sur la carte'],
+    ['ព័ត៌មានរូបថត', '照片信息', 'Photo Info', 'Infos photo'],
+    ['បើកកាមេរ៉ា', '打开相机', 'Open Camera', 'Ouvrir la caméra'],
+    ['ថតរូប និងស្កេនដោយ AI (360°)', '拍照并进行 AI 扫描 (360°)', 'Take a photo & AI scan (360°)', 'Prendre une photo et scan IA (360°)'],
+    ['ជ្រើសពីវិចិត្រសាល', '从相册选择', 'Choose from Gallery', 'Choisir dans la galerie'],
+    ['ជ្រើសរូប ហើយស្កេន', '选择照片并扫描', 'Select photo & scan', 'Choisir une photo et scanner'],
+    ['ស្កេនច្រើនសន្លឹក', '批量扫描', 'Bulk Scan', 'Scan par lots'],
+    ['រូបច្រើន (360°)', '多张照片 (360°)', 'Multi-Photo (360°)', 'Multi-photos (360°)'],
+    ['រាប់វត្ថុ', '物体计数', 'Object Counting', 'Comptage d\'objets'],
+    ['ស្វែងរក និងរាប់វត្ថុពីរូបថត', '从照片中检测并统计物体', 'Detect and count objects from photo', 'Détecter et compter des objets depuis une photo'],
+    ['ទីតាំងរូបថត', '照片位置', 'Photo Location', 'Position de la photo'],
+    ['យកទីតាំង GPS ពីរូបថត', '从照片获取 GPS 位置', 'Get GPS location from photo', 'Obtenir la position GPS depuis la photo'],
+    ['ថតរូប ឬជ្រើសរូបដើម្បីចាប់ផ្តើម', '拍照或选择照片开始', 'Take or choose a photo to start', 'Prenez ou choisissez une photo pour commencer'],
+    ['ការមើល · រាប់ · ទីតាំង', '视觉 · 计数 · 定位', 'Vision · Count · Locate', 'Vision · Comptage · Position'],
+    ['មិនទាន់មានរូប', '还没有照片', 'No photo yet', 'Pas encore de photo'],
+    ['មិនទាន់មានលទ្ធផល', '还没有结果', 'No results yet', 'Pas encore de résultats'],
+    ['លទ្ធផល', '结果', 'Results', 'Résultats'],
+    ['ការកំណត់', '设置', 'Settings', 'Paramètres'],
+    ['ភាពជឿជាក់', '置信度', 'Confidence', 'Confiance'],
+    ['រូបច្រើន', '多张照片', 'Multi-photo', 'Multi-photos'],
+    ['ចំនួនរូប 360°', '360° 拍摄数', '360° shots', 'Prises 360°'],
+    ['ចាប់ផ្តើម', '开始', 'Start', 'Démarrer'],
+    ['បញ្ឈប់', '停止', 'Stop', 'Arrêter'],
+    ['បញ្ចប់', '停止', 'Stop', 'Terminer'],
+    ['ផ្ញើទីតាំងឧបករណ៍ទៅ KI', '发送设备位置到 KI', 'Send device location to KI', 'Envoyer la position à KI'],
+    ['ចាប់ផ្តើមធ្វើស្វ័យប្រវត្តិ', '开始自动运行', 'Start automatically', 'Démarrage automatique'],
+    ['ចែករំលែកទីតាំង · ឧបករណ៍', '分享位置 · 设备', 'Share location · devices', 'Partager la position · appareils'],
+    ['ចូលដោយប្រើ Google', '使用 Google 登录', 'Sign in with Google', 'Se connecter avec Google'],
     ['ចូលដោយគណនី Google របស់បង · app មិនទទួល password ទេ',
      '使用你的 Google 账号登录 · 应用不会接收密码',
-     'Sign in with your Google account · the app never receives your password']
-  ];
+     'Sign in with your Google account · the app never receives your password',
+     'Connectez-vous avec votre compte Google · l\'application ne reçoit jamais votre mot de passe']
+  ]
   function norm(s) {
     return s.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ')
       .replace(/[\u17D4\u17D5\u17D7]/g, '').replace(/\u17D2\u178A/g, '\u17D2\u178F')
