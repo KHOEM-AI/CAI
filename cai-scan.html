@@ -7,7 +7,7 @@
 body.light{--bg:#06203a;--pn:#0c2f52;--pn2:#12406c;--ln:#1e5a94;--tx:#e6f3ff;--mu:#8fb6da;--sh:rgba(0,0,0,.4)}
 *{box-sizing:border-box}html,body{margin:0}html{background:#8fd3ff}
 body{background:linear-gradient(180deg,#8fd3ff,#e3f4ff) fixed;color:var(--tx);font:14px/1.4 system-ui,"Noto Sans Khmer",sans-serif;padding-bottom:84px}
-body.light{background:linear-gradient(180deg,#06203a,#0b3a63) fixed}
+body.light{background:linear-gradient(180deg,#06203a,#0b3a63) fixed}/*ki-bg*/html:not(:has(body.light)){background:linear-gradient(180deg,#8fd3ff,#e3f4ff) fixed}html:has(body.light){background:linear-gradient(180deg,#06203a,#0b3a63) fixed}
 #app{max-width:520px;margin:auto;padding:12px}
 button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--pn2);border-radius:12px;padding:9px 12px;box-shadow:0 4px 0 var(--sh);transition:transform .08s,box-shadow .08s}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sh)}
