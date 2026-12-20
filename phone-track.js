@@ -6,6 +6,12 @@
   const tk = () => ls("cai:sharetok") || "";
   const h = (t, a, ...k) => { const e = document.createElement(t); a = a || {}; if (a.style) { e.style.cssText = a.style; delete a.style; } Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
   const fmt = t => new Date(t).toLocaleString();
+  const TK = "cai:rqtok";
+  const tokGet = () => { const o = ls(TK); return o && typeof o === "object" ? o : {}; };
+  const tokPut = (id, t) => { try { const o = tokGet(); if (t) o[id] = t; else delete o[id]; localStorage.setItem(TK, JSON.stringify(o)); } catch (e) {} };
+  const baseUrl = () => (base.value.trim() || api()).replace(/\/+$/, "");
+  const SMS_TXT = "សំណើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ (គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម)៖ ";
+  const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ទើបតែ" : m < 60 ? m + " នាទីមុន" : Math.round(m / 60) + " ម៉ោងមុន"; };
   async function call(p, body) {
     const r = await fetch(api() + p, { method: body === undefined ? "GET" : "POST", headers: Object.assign({ "Content-Type": "application/json" }, tk() ? { Authorization: "Bearer " + tk() } : {}), body: body === undefined ? undefined : JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
@@ -57,7 +63,7 @@
       const j = await call("/request", { phone, minutes: +dur.value });
       const b = (base.value.trim() || api()).replace(/\/+$/, "");
       try { localStorage.setItem("cai:rqbase", JSON.stringify(base.value.trim())); } catch (e) {}
-      out.value = b + j.path; lastPhone = phone;
+      tokPut(j.id, j.token); out.value = b + j.path; lastPhone = phone;
       say(/localhost|127\./.test(b) ? "⚠ តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel (bash ai.sh tunnel) ហើយដាក់អាសយដ្ឋានខាងលើ។ ផ្ញើតំណទៅម្ចាស់លេខដោយខ្លួនឯង។" : "បានបង្កើត។ ចម្លងហើយផ្ញើទៅម្ចាស់លេខ (បង្ហាញតែលើកនេះ)។");
       refresh();
     } catch (e) { say("កំហុស: " + e.message); }
@@ -67,6 +73,7 @@
     try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", url: out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
   };
   let lastPhone = "";
+  const sendSms = (phone, link) => { location.href = "sms:" + String(phone).replace(/\s/g, "") + "?body=" + encodeURIComponent(SMS_TXT + link); };
   const bSms = document.createElement("button");
   bSms.className = bCopy.className; bSms.style.cssText = bCopy.style.cssText;
   bSms.textContent = "💬 SMS";
@@ -74,9 +81,8 @@
   bSms.onclick = () => {
     if (!out.value) return say("បង្កើតតំណជាមុន");
     if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
-    const to = lastPhone.replace(/\s/g, "");
-    const body = "សំណើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ (គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម)៖ " + out.value;
-    location.href = "sms:" + to + "?body=" + encodeURIComponent(body);
+    if (!/\/rq\/[\w-]{32}$/.test(out.value)) return say("តំណមិនពេញ (ត្រូវមាន /rq/...)។ ចុច បង្កើតតំណសុំទីតាំង ម្តងទៀត។");
+    sendSms(lastPhone, out.value);
   };
   const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
   async function refresh() {
@@ -88,14 +94,20 @@
       const l = r.loc;
       const row = h("div", { className: "r" },
         h("span", {}, h("b", { textContent: r.phone, style: "min-width:0" }), h("br"),
-          h("span", { className: "mu", textContent: ST[r.state] + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) : "") })));
+          h("span", { className: "mu", textContent: ST[r.state] + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (l && r.state === "granted" && Date.now() - l.t > 120000 ? " · ⚠ ឈប់ទទួលហើយ (ចុងក្រោយ " + ago(l.t) + ") ទូរស័ព្ទអាចបិទទំព័រ/អេក្រង់" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) : "") })));
       const btns = h("span");
       if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => {
         mapBox.textContent = "";
         mapBox.append(h("iframe", { src: "https://www.openstreetmap.org/export/embed.html?bbox=" + (l.lon - .004) + "," + (l.lat - .003) + "," + (l.lon + .004) + "," + (l.lat + .003) + "&layer=mapnik&marker=" + l.lat + "," + l.lon, referrerPolicy: "no-referrer" }));
       } }));
+      const tkn = tokGet()[r.id];
+      if (r.state === "pending" && tkn) {
+        const lk = baseUrl() + "/rq/" + tkn;
+        btns.append(h("button", { textContent: "💬", title: "ផ្ញើ SMS ម្តងទៀត", onclick: () => /localhost|127\./.test(lk) ? say("ត្រូវដាក់អាសយដ្ឋាន tunnel ជាមុន") : sendSms(r.phone, lk) }));
+        btns.append(h("button", { textContent: "📋", title: "ចម្លងតំណ", onclick: async () => { out.value = lk; lastPhone = r.phone; try { await navigator.clipboard.writeText(lk); say("បានចម្លងតំណ"); } catch (e) { say("តំណនៅក្នុងប្រអប់ខាងលើ"); } } }));
+      } else if (r.state === "pending") btns.append(h("span", { className: "mu", textContent: "តំណបាត់ (បង្កើតថ្មី)" }));
       if (r.state === "pending" || r.state === "granted") btns.append(h("button", { textContent: "បញ្ឈប់", onclick: async () => { try { await call("/request/stop", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));
-      btns.append(h("button", { textContent: "🗑", onclick: async () => { if (!confirm("លុបធាតុនេះ?")) return; try { await call("/request/remove", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));
+      btns.append(h("button", { textContent: "🗑", onclick: async () => { if (!confirm("លុបធាតុនេះ?")) return; try { await call("/request/remove", { id: r.id }); tokPut(r.id, null); } catch (e) { say(e.message); } refresh(); } }));
       row.append(btns); list.append(row);
     });
     if (!j.requests.length) list.append(h("div", { className: "mu", textContent: "មិនទាន់មាន" }));
