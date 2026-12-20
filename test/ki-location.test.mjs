@@ -78,3 +78,14 @@ test("mount: adds one panel to #v-gps card, does nothing without it", () => {
   vm.runInNewContext(src, { document: doc(true), navigator: {}, localStorage: {} });
   assert.equal(card.kids.length, 1); assert.equal(card.kids[0].id, "ki-auto");
 });
+
+// ki-cap2-tests
+test("30/45/60 minute choices are honoured; cap is at least two intervals and is named in the message", async () => {
+  for (const [m, capMs, capMin] of [[30, 3610000, "60"], [45, 5410000, "90"], [60, 7210000, "120"]]) {
+    const e = env(), a = make()(e);
+    await a.start(m);
+    assert.equal(e.intervals[0].ms, m * 60000); assert.equal(e.timeouts[0].ms, capMs);
+    await e.timeouts[0].f();
+    assert.ok(e.says.at(-1).includes(capMin), "cap message names " + capMin);
+  }
+});
