@@ -67,10 +67,11 @@
       tokPut(j.id, j.token); out.value = b + j.path; lastPhone = phone;
       say(/localhost|127\./.test(b) ? "⚠ តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel (bash ai.sh tunnel) ហើយដាក់អាសយដ្ឋានខាងលើ។ ផ្ញើតំណទៅម្ចាស់លេខដោយខ្លួនឯង។" : "បានបង្កើត។ ចម្លងហើយផ្ញើទៅម្ចាស់លេខ (បង្ហាញតែលើកនេះ)។");
       refresh();
-    } catch (e) { say("កំហុស: " + e.message); }
+    } catch (e) { say(e.message === "exists" ? "មានសំណើសម្រាប់លេខនេះរួចហើយ។ បញ្ឈប់ ឬលុបវាជាមុន ទើបបង្កើតថ្មីបាន។" : "កំហុស: " + e.message); }
   };
   bCopy.onclick = async () => {
     if (!out.value) return;
+    if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
     try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", url: out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
   };
   let lastPhone = "";
@@ -84,6 +85,16 @@
     if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
     if (!/\/rq\/[\w-]{32}$/.test(out.value)) return say("តំណមិនពេញ (ត្រូវមាន /rq/...)។ ចុច បង្កើតតំណសុំទីតាំង ម្តងទៀត។");
     sendSms(lastPhone, out.value);
+  };
+  const bClear = h("button", { textContent: "🗑 លុបប្រវត្តិដែលចប់ហើយ" });
+  list.before(bClear);
+  bClear.onclick = async () => {
+    let j; try { j = await call("/requests"); } catch (e) { return say(e.message); }
+    const dead = j.requests.filter(r => r.state === "ended" || r.state === "declined");
+    if (!dead.length) return say("គ្មានអ្វីត្រូវលុបទេ");
+    if (!confirm("លុប " + dead.length + " ធាតុដែលចប់ ឬត្រូវបានបដិសេធ? (សំណើដែលកំពុងដំណើរការមិនត្រូវលុបទេ)")) return;
+    for (const r of dead) { try { await call("/request/remove", { id: r.id }); tokPut(r.id, null); } catch (e) {} }
+    say("បានលុប " + dead.length + " ធាតុ"); refresh();
   };
   const tkI = ok => { if (!ok) return document.createElement("span"); const n = "http://www.w3.org/2000/svg", v = document.createElementNS(n, "svg"), q = document.createElementNS(n, "path"); v.setAttribute("viewBox", "0 0 24 24"); v.setAttribute("class", "tkm " + (ok ? "on" : "off")); q.setAttribute("d", ok ? "M4 12.5l5 5L20 6.5" : "M5 5l14 14M19 5L5 19"); v.append(q); return v; };
   const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
