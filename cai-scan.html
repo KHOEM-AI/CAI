@@ -404,7 +404,7 @@ $('#fg').onchange=e=>{if(e.target.files[0])run([e.target.files[0]],'single',fals
 $('#fb').onchange=e=>{if(e.target.files.length)run([...e.target.files],'bulk',false);e.target.value=''};
 $$('.side button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='cam')cam();else if(a==='gal')gal();else if(a==='r360')show('r360');else if(a==='gps')show('gps');
  else if(a==='map'){const g=anyg();g?window.open(mapUrl(g),'_blank','noopener'):toast('មិនទាន់មានទីតាំង')}else info()});
-function rp(){$('#rp').textContent=ring?'រូប '+ring+'/'+cfg.rs:'';$('#rn').innerHTML='<b>'+(ring?'Next ('+(ring+1)+')':'Start')+'</b>'}
+function rp(){$('#rp').textContent=ring?'រូប '+ring+'/'+cfg.rs:'';$('#rn').innerHTML='<b>'+(ring?'បន្ទាប់ ('+(ring+1)+')':'ចាប់ផ្តើម')+'</b>'}
 $('#rn').onclick=()=>{if(ring>=cfg.rs)return toast('គ្រប់ហើយ ចុច "បញ្ចប់"');$('#fr').click()};
 $('#fr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await run([f],'360',ring>0);ring++;rp();if(ring>=cfg.rs)say('ថតគ្រប់ '+cfg.rs+' រូប · ចុច "បញ្ចប់"')};
 $('#rf').onclick=()=>{ring=0;rp();toast('បញ្ចប់ 360° · កែលេខ +/− ហើយ Save')};
