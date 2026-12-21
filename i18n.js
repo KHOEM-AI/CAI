@@ -255,7 +255,8 @@
 
   const t = (k, l = cur) => (D[k] && D[k][l]) || (D[k] && D[k].km) || "";
   const trStr = s => {
-    if (cur === "km" || !s) return s;
+    if (!s) return s;
+    if (cur === "km") { let o = s; for (const k of KTXT) { const v = TXT[k].km; if (v && o.includes(k)) o = o.split(k).join(v); } return o; }
     for (const k of KTXT) { const v = TXT[k][cur]; if (v && s.includes(k)) s = s.split(k).join(v); }
     return s;
   };
@@ -264,7 +265,7 @@
     if (!el) return;
     if (!orig.has(el)) orig.set(el, { t: el.innerHTML });
     const o = orig.get(el), v = t(k);
-    if (cur === "km" || !v) el.innerHTML = o.t; else el.innerHTML = v;
+    if (cur === "km") { const dv = D[k] && D[k].km; el.innerHTML = dv || o.t; } else if (!v) { el.innerHTML = o.t; } else { el.innerHTML = v; }
   }
 
   function walkText(root) {
