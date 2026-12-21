@@ -96,10 +96,10 @@ function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords
 var wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
 function beat(){if(watch==null||!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){})},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&watch!=null){wake();beat()}});
-setInterval(function(){if(document.visibilityState==="visible")beat()},30000);
 var inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\\/|MicroMessenger|Snapchat|TikTok|KAKAOTALK|UCBrowser|QQBrowser|Quark|VivoBrowser|MiuiBrowser|HeyTapBrowser|HuaweiBrowser/i.test(navigator.userAgent),lastFault=0,got=false,tm=null;
 if(inapp)$("w2").textContent=T.inapp;
 function fault(c){if(lastFault===c)return;lastFault=c;post({fault:c}).catch(function(){})}
+addEventListener("pagehide",function(){if(watch!=null){try{fetch("/rq/"+tok+"/consent",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({fault:5})})}catch(e){}}});
 function hint(c){$("s").textContent=(c===1?T.d1:c===2?T.d2:T.d3)+T.ios}
 var key="rq:"+tok;function mem(on){try{if(on)localStorage.setItem(key,"1");else localStorage.removeItem(key)}catch(e){}}
 function stopW(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(tm);try{wl&&wl.release()}catch(e){}$("b2").textContent=T.live;$("b3").disabled=false}
@@ -286,7 +286,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
         return send(res, 200, { ok: true });
       }
       if (b.fault !== undefined) {
-        if (![1, 2, 3, 4].includes(b.fault)) throw err(400, "bad_body");
+        if (![1, 2, 3, 4, 5].includes(b.fault)) throw err(400, "bad_body");
         r.fault = { code: b.fault, t: Date.now() }; save();
         return send(res, 200, { ok: true });
       }

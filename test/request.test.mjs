@@ -100,3 +100,16 @@ test("consent page tells the visitor the duration (30 min / 1 hour / 24-7) befor
     assert.ok(!html.includes("__MIN__") && !html.includes("__NAME__"));
   }
 });
+
+test("page-close signal (fault 5) is accepted, shown to the owner, cleared by the next location", async () => {
+  const a = await login("alice");
+  const c = await call("/request", { phone: PH, minutes: 0 }, a);
+  assert.equal((await call(c.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
+  assert.equal((await call(c.j.path + "/consent", { fault: 5 })).s, 200);
+  let r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.fault.code, 5);
+  assert.equal((await call(c.j.path + "/consent", { fault: 9 })).s, 400);
+  await call(c.j.path + "/consent", { lat: 6, lon: 6 });
+  r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.ok(!r.fault);
+});

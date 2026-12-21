@@ -11,7 +11,7 @@
   const tokPut = (id, t) => { try { const o = tokGet(); if (t) o[id] = t; else delete o[id]; localStorage.setItem(TK, JSON.stringify(o)); } catch (e) {} };
   const baseUrl = () => (base.value.trim() || api()).replace(/\/+$/, "");
   const SMS_TXT = ["Someone asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:", "有人请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：", "មានអ្នកស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
-  const FAULT = { 1: "ទូរសព្ទគេបដិសេធ/បិទការអនុញ្ញាតទីតាំងសម្រាប់ browser (iPhone៖ Settings > Privacy > Location Services > Safari Websites)", 2: "ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)", 3: "GPS យឺតពេក ឬមិនដំណើរការ", 4: "browser គេមិនអាចផ្ញើទីតាំងបាន (ត្រូវបើកក្នុង Safari/Chrome មិនមែន Messenger/WeChat)" };
+  const FAULT = { 1: "ទូរសព្ទគេបដិសេធ/បិទការអនុញ្ញាតទីតាំងសម្រាប់ browser (iPhone៖ Settings > Privacy > Location Services > Safari Websites)", 2: "ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)", 3: "GPS យឺតពេក ឬមិនដំណើរការ", 4: "browser គេមិនអាចផ្ញើទីតាំងបាន (ត្រូវបើកក្នុង Safari/Chrome មិនមែន Messenger/WeChat)", 5: "គេបានបិទទំព័រ (ឬ browser/កម្មវិធីសម្អាតបិទវា) ទីតាំងឈប់" };
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ទើបតែ" : m < 60 ? m + " នាទីមុន" : Math.round(m / 60) + " ម៉ោងមុន"; };
   async function call(p, body) {
     const r = await fetch(api() + p, { method: body === undefined ? "GET" : "POST", headers: Object.assign({ "Content-Type": "application/json" }, tk() ? { Authorization: "Bearer " + tk() } : {}), body: body === undefined ? undefined : JSON.stringify(body) });
@@ -96,7 +96,7 @@
       const l = r.loc;
       const row = h("div", { className: "r" },
         h("span", {}, h("b", { textContent: r.phone, style: "min-width:0" }), h("br"),
-          h("span", { className: "mu", textContent: ST[r.state] + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ " + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 ? " · ⚠ ឈប់ទទួលហើយ (ចុងក្រោយ " + ago(l.t) + ") ទូរស័ព្ទអាចបិទទំព័រ/អេក្រង់" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) : "") })));
+          h("span", { className: "mu", textContent: ST[r.state] + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ " + (r.fault.code === 5 ? "" : "គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ ") + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 ? " · ⚠ ឈប់ទទួលហើយ (ចុងក្រោយ " + ago(l.t) + ") ទូរស័ព្ទអាចបិទទំព័រ/អេក្រង់" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) : "") })));
       const btns = h("span");
       if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => {
         mapBox.textContent = "";
@@ -114,7 +114,7 @@
     });
     if (!j.requests.length) list.append(h("div", { className: "mu", textContent: "មិនទាន់មាន" }));
   }
-  setInterval(() => { const v = document.getElementById("v-share"); if (v && !v.classList.contains("hide")) refresh(); }, 10000);
+  setInterval(() => { const v = document.getElementById("v-share"); if (v && !v.classList.contains("hide")) refresh(); }, 20000);
   document.addEventListener("click", () => setTimeout(refresh, 400), true);
   refresh();
 })();
