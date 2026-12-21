@@ -133,3 +133,12 @@ test("owner list carries the consent time, and only after the visitor agreed", a
   r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
   assert.ok(r.granted > 0);
 });
+
+test("consent page carries CSP and frame protection", async () => {
+  const a = await login("alice");
+  const c = await call("/request", { phone: ph(), minutes: 30 }, a);
+  const r = await fetch(base + c.j.path);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get("content-security-policy") || "", /default-src 'none'/);
+  assert.equal(r.headers.get("x-frame-options"), "DENY");
+});
