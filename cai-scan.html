@@ -299,6 +299,7 @@ function caOpen(){if(!ses||!ses.shots.length)return;const im=ses.shots[ses.shots
  const el=document.createElement('div');el.id='ca';el.style.cssText='position:fixed;inset:0;z-index:20;overflow:auto;padding:12px;background:var(--bg)';
  el.innerHTML=`<div class="card" style="margin-top:0"><div class="row" style="justify-content:space-between"><h3 style="margin:0"><svg aria-hidden="true"><use href="#i-target"/></svg> រាប់វត្ថុអ្វីក៏បាន</h3><button id="ca-x" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button></div>
  <div class="mu" id="ca-h" style="margin-top:6px">១) អូសគូសប្រអប់ជុំវិញវត្ថុ <b>១</b> ដែលចង់រាប់ (ឧ. សរសៃដែក ១) → app រកវត្ថុដូចគ្នាទាំងអស់ · ២) ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម</div>
+ <div class="row" style="margin-top:8px"><button id="ca-m1">រូបរាង</button><button id="ca-m2">ពណ៌</button></div>
  <canvas id="ca-c" style="width:100%;touch-action:none;border-radius:12px;margin-top:8px;display:block"></canvas>
  <div class="row" style="margin-top:8px"><span id="ca-thl">ភាពស្រដៀង</span> <input id="ca-th" type="range" min="40" max="95" step="1" value="70" style="flex:1"><b id="ca-thv">70%</b></div>
  <div class="mu" id="ca-thh">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
