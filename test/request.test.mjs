@@ -115,13 +115,16 @@ test("page-close signal (fault 5) is accepted, shown to the owner, cleared by th
   assert.ok(!r.fault);
 });
 
-test("one live request per phone number: a duplicate is refused, a stopped one frees the number", async () => {
+test("a new request for the same number replaces the live one (the old link stops working)", async () => {
   const a = await login("alice"), n = "+855 99998888";
-  const c = await call("/request", { phone: n, minutes: 30 }, a);
-  assert.equal(c.s, 200);
-  assert.equal((await call("/request", { phone: n, minutes: 30 }, a)).s, 409);
-  await call("/request/stop", { id: c.j.id }, a);
-  assert.equal((await call("/request", { phone: n, minutes: 30 }, a)).s, 200);
+  const c1 = await call("/request", { phone: n, minutes: 0 }, a);
+  assert.equal((await call(c1.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
+  const c2 = await call("/request", { phone: n, minutes: 0 }, a);
+  assert.equal(c2.s, 200);
+  const L = (await call("/requests", null, a)).j.requests;
+  assert.equal(L.find((q) => q.id === c1.j.id).state, "ended");
+  assert.equal(L.find((q) => q.id === c2.j.id).state, "pending");
+  assert.notEqual((await call(c1.j.path + "/consent", { lat: 6, lon: 6 })).s, 200);
 });
 
 test("owner list carries the consent time, and only after the visitor agreed", async () => {

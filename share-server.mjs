@@ -537,7 +537,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       if (!/^\+\d[\d ]{5,17}$/.test(phone)) throw err(400, "bad_phone");
       const mine = Object.values(db.requests).filter((r) => r.from === me.email && liveReq(r));
       if (mine.length >= 10) throw err(400, "too_many");
-      if (mine.some((r) => r.phone === phone)) throw err(409, "exists");
+      for (const r of mine) if (r.phone === phone) { r.state = "ended"; r.ended = Date.now(); delete r.loc; }
       const id = crypto.randomBytes(8).toString("hex"), token = crypto.randomBytes(24).toString("base64url");
       db.requests[id] = { id, from: me.email, fromName: me.name, phone, th: sha(token), created: Date.now(), until: b.minutes ? Date.now() + b.minutes * 60000 : null, state: "pending" };
       save();
