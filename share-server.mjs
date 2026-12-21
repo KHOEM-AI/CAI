@@ -274,7 +274,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       const th = sha(rqm[1]), r = Object.values(db.requests).find((x) => x.th === th);
       const alive = !!r && liveReq(r);
       if (!rqm[2]) {
-        res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" });
+        res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" });
         return res.end(alive ? REQUEST_PAGE.replace(/__GR__/g, () => (r.state === "granted" ? "1" : "0")).replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
       }
       if (!r) throw err(404, "not_found");

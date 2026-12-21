@@ -22,3 +22,5 @@ share.log
 .tmp-serve.log
 .tmp-share.log
 state.json
+add-langs.py
+jvt-block.js
