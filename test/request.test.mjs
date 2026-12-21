@@ -123,3 +123,13 @@ test("one live request per phone number: a duplicate is refused, a stopped one f
   await call("/request/stop", { id: c.j.id }, a);
   assert.equal((await call("/request", { phone: n, minutes: 30 }, a)).s, 200);
 });
+
+test("owner list carries the consent time, and only after the visitor agreed", async () => {
+  const a = await login("alice");
+  const c = await call("/request", { phone: ph(), minutes: 0 }, a);
+  let r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.granted, null);
+  assert.equal((await call(c.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
+  r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.ok(r.granted > 0);
+});

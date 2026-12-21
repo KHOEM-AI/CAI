@@ -544,7 +544,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       return send(res, 200, { id, token, path: "/rq/" + token, until: db.requests[id].until }); // token is shown only once
     }
     if (route === "GET /requests") {
-      const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc, fault }) => ({ id, phone, created, until, fault: fault || null, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
+      const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc, fault, granted }) => ({ id, phone, created, until, granted: granted || null, fault: fault || null, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
       return send(res, 200, { requests: out });
     }
     if (route === "POST /request/stop" || route === "POST /request/remove") {
