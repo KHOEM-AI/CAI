@@ -17,13 +17,14 @@ async function call(p, body, tok) {
 }
 const login = async (n) => (await call("/auth/google", { credential: n })).j.token;
 const PH = "+855 12345678";
+let _n = 0; const ph = () => "+855 " + String(20000000 + ++_n);
 
 test("request: login needed, input checked, link page hides the number and escapes the name", async () => {
-  assert.equal((await call("/request", { phone: PH, minutes: 60 })).s, 401);
+  assert.equal((await call("/request", { phone: ph(), minutes: 60 })).s, 401);
   const a = await login("alice");
   assert.equal((await call("/request", { phone: "abc", minutes: 60 }, a)).s, 400);
-  assert.equal((await call("/request", { phone: PH, minutes: 1440 }, a)).s, 400);
-  const c = await call("/request", { phone: PH, minutes: 60 }, a);
+  assert.equal((await call("/request", { phone: ph(), minutes: 1440 }, a)).s, 400);
+  const c = await call("/request", { phone: ph(), minutes: 60 }, a);
   assert.equal(c.s, 200);
   const pg = await fetch(base + c.j.path);
   assert.equal(pg.status, 200);
@@ -36,7 +37,7 @@ test("request: login needed, input checked, link page hides the number and escap
 
 test("location arrives only after the visitor sends it; others cannot see or stop it", async () => {
   const a = await login("alice"), b = await login("bob");
-  const c = await call("/request", { phone: PH, minutes: 60 }, a);
+  const c = await call("/request", { phone: ph(), minutes: 60 }, a);
   let l = (await call("/requests", null, a)).j.requests.find((r) => r.id === c.j.id);
   assert.equal(l.state, "pending"); assert.equal(l.loc, null);
   assert.equal((await call(c.j.path + "/consent", { lat: 200, lon: 0 })).s, 400);
@@ -50,11 +51,11 @@ test("location arrives only after the visitor sends it; others cannot see or sto
 
 test("decline, stop and delete work; nothing is accepted afterwards", async () => {
   const a = await login("alice");
-  const d = await call("/request", { phone: PH, minutes: 30 }, a);
+  const d = await call("/request", { phone: ph(), minutes: 30 }, a);
   assert.equal((await call(d.j.path + "/consent", { decline: true })).s, 200);
   assert.equal((await fetch(base + d.j.path)).status, 410);
   assert.equal((await call(d.j.path + "/consent", { lat: 1, lon: 1 })).s, 410);
-  const e = await call("/request", { phone: PH, minutes: 30 }, a);
+  const e = await call("/request", { phone: ph(), minutes: 30 }, a);
   await call(e.j.path + "/consent", { lat: 1, lon: 1 });
   assert.equal((await call("/request/stop", { id: e.j.id }, a)).s, 200);
   const r = (await call("/requests", null, a)).j.requests.find((x) => x.id === e.j.id);
@@ -66,7 +67,7 @@ test("decline, stop and delete work; nothing is accepted afterwards", async () =
 
 test("24/7 request has no end time until stopped", async () => {
   const a = await login("alice");
-  const c = await call("/request", { phone: PH, minutes: 0 }, a);
+  const c = await call("/request", { phone: ph(), minutes: 0 }, a);
   assert.equal(c.s, 200); assert.equal(c.j.until, null);
   assert.equal((await call(c.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
   assert.equal((await call(c.j.path + "/consent", { lat: 6, lon: 6 })).s, 200);
@@ -76,7 +77,7 @@ test("24/7 request has no end time until stopped", async () => {
 
 test("fault report (iOS/Android location blocked): owner sees it, no fake location, cleared by a real position", async () => {
   const a = await login("alice");
-  const c = await call("/request", { phone: PH, minutes: 60 }, a);
+  const c = await call("/request", { phone: ph(), minutes: 60 }, a);
   const post = (b) => call(c.j.path + "/consent", b);
   assert.equal((await post({ fault: 9 })).s, 400);
   assert.equal((await post({ fault: "1" })).s, 400);
@@ -94,7 +95,7 @@ test("fault report (iOS/Android location blocked): owner sees it, no fake locati
 test("consent page tells the visitor the duration (30 min / 1 hour / 24-7) before anything is sent", async () => {
   const a = await login("alice");
   for (const [m, want] of [[30, "30"], [60, "60"], [0, "0"]]) {
-    const c = await call("/request", { phone: PH, minutes: m }, a);
+    const c = await call("/request", { phone: ph(), minutes: m }, a);
     const html = await (await fetch(base + c.j.path)).text();
     assert.ok(html.includes(`<span id="min" hidden>${want}</span>`), "minutes " + m);
     assert.ok(!html.includes("__MIN__") && !html.includes("__NAME__"));
@@ -103,7 +104,7 @@ test("consent page tells the visitor the duration (30 min / 1 hour / 24-7) befor
 
 test("page-close signal (fault 5) is accepted, shown to the owner, cleared by the next location", async () => {
   const a = await login("alice");
-  const c = await call("/request", { phone: PH, minutes: 0 }, a);
+  const c = await call("/request", { phone: ph(), minutes: 0 }, a);
   assert.equal((await call(c.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
   assert.equal((await call(c.j.path + "/consent", { fault: 5 })).s, 200);
   let r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
@@ -112,4 +113,13 @@ test("page-close signal (fault 5) is accepted, shown to the owner, cleared by th
   await call(c.j.path + "/consent", { lat: 6, lon: 6 });
   r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
   assert.ok(!r.fault);
+});
+
+test("one live request per phone number: a duplicate is refused, a stopped one frees the number", async () => {
+  const a = await login("alice"), n = "+855 99998888";
+  const c = await call("/request", { phone: n, minutes: 30 }, a);
+  assert.equal(c.s, 200);
+  assert.equal((await call("/request", { phone: n, minutes: 30 }, a)).s, 409);
+  await call("/request/stop", { id: c.j.id }, a);
+  assert.equal((await call("/request", { phone: n, minutes: 30 }, a)).s, 200);
 });
