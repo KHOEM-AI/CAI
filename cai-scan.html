@@ -383,10 +383,13 @@ async function askAI(){if(!lastImg)return;if(!confirm('ផ្ញើរូបច�
 function placeHtml(g,j,err){
  const SRC={EXIF:'GPS ក្នុងរូប',device:'GPS ទូរសព្ទ',manual:'វាយដោយដៃ'},a=Number.isFinite(g.acc)?g.acc:null;
  const h='<svg aria-hidden="true"><use href="#i-pin"/></svg> '+esc(g.lat+', '+g.lon)+' <span class="mu">('+esc(SRC[g.src]||'មិនដឹងប្រភព')+')</span><br>ភាពត្រឹមត្រូវ GPS៖ '+(a===null?'មិនដឹង (ប្រភពនេះមិនមានតម្លៃ)':'±'+a+' ម៉ែត្រ'+(a>100?' · ខ្សោយ ឈ្មោះអាចខុស':''));
- const ad=j&&j.address,pick=ks=>{for(const k of ks)if(ad&&ad[k])return String(ad[k]);return''};
- const L=[['ភូមិ',pick(['village','hamlet'])],['ឃុំ/សង្កាត់',pick(['suburb','quarter'])],['ស្រុក/ខណ្ឌ',pick(['city_district','district','county'])],['ខេត្ត/រាជធានី',pick(['state','province','city'])]];
- if(!L.some(x=>x[1]))return h+'<br>ឈ្មោះភូមិ ឃុំ/សង្កាត់ ស្រុក/ខណ្ឌ ខេត្ត/រាជធានី៖ មិនទាន់អាចផ្ទៀងផ្ទាត់បាន'+(err?' ('+esc(err)+')':'');
- return h+L.map(x=>'<br>'+x[0]+'៖ '+(x[1]?esc(x[1]):'មិនទាន់អាចផ្ទៀងផ្ទាត់បាន')).join('')+'<br><span class="mu">តាមទិន្នន័យ OpenStreetMap · មិនមែនឯកសាររដ្ឋបាលផ្លូវការ · ប្រភេទភូមិ/ឃុំ/ស្រុក/ខេត្តដាក់ដោយ app តាមស្លាក OSM</span>'}
+ const ad=(j&&j.address)||{},KEYS=['hamlet','village','quarter','suburb','neighbourhood','city_district','district','town','city','municipality','county','state_district','state','province','region'],vals=[];
+ KEYS.forEach(k=>{const v=ad[k];if(v&&!vals.includes(String(v)))vals.push(String(v))});
+ const LV=[['ភូមិ',/^ភូមិ/],['ឃុំ/សង្កាត់',/^(ឃុំ|សង្កាត់)/],['ស្រុក/ខណ្ឌ/ក្រុង',/^(ស្រុក|ខណ្ឌ|ក្រុង)/],['ខេត្ត/រាជធានី',/^(ខេត្ត|រាជធានី)/]];
+ const NV='មិនទាន់អាចផ្ទៀងផ្ទាត់បាន',rows=LV.map(([n,re])=>[n,vals.find(v=>re.test(v))||'']),other=vals.filter(v=>!LV.some(([,re])=>re.test(v)));
+ const iso=/^KH-\d{1,2}$/.test(String(ad['ISO3166-2-lvl4']||''))?ad['ISO3166-2-lvl4']:'';
+ if(!rows.some(r=>r[1])&&!other.length)return h+'<br>ឈ្មោះភូមិ ឃុំ/សង្កាត់ ស្រុក/ខណ្ឌ ខេត្ត/រាជធានី៖ '+NV+(err?' ('+esc(err)+')':'');
+ return h+rows.map(r=>'<br>'+r[0]+'៖ '+(r[1]?esc(r[1]):NV)).join('')+(other.length?'<br>ឈ្មោះផ្សេងក្នុង OSM (មិនដឹងថាកម្រិតអ្វី)៖ '+esc(other.join(' · ')):'')+(iso?'<br>កូដខេត្ត (OSM)៖ '+esc(iso):'')+'<br><span class="mu">តាមទិន្នន័យ OpenStreetMap · កម្រិតកំណត់ពីពាក្យនាំមុខក្នុងឈ្មោះ (ភូមិ/ឃុំ/សង្កាត់/ស្រុក/ខណ្ឌ/ក្រុង/ខេត្ត/រាជធានី) មិនមែនពីស្លាក OSM · មិនមែនឯកសាររដ្ឋបាលផ្លូវការ</span>'}
 function renderGps(){const gl=$('#gl'),gm=$('#gm'),g=anyg();if(!gl)return;
  gl.innerHTML=(ses&&ses.shots.length?ses.shots.map((s,i)=>`រូប ${i+1}: ${s.gps?esc(s.gps.lat+', '+s.gps.lon)+' (GPS ក្នុងរូប)':'មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}`).join('<br>')+(ses.gps?`<br>ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប): ${esc(ses.gps.lat+', '+ses.gps.lon)}`:''):'មិនទាន់មានរូប')+(place?'<br>'+place:'');
  gm.innerHTML=g&&mapOn?`<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=${g.lon-.004},${g.lat-.003},${g.lon+.004},${g.lat+.003}&layer=mapnik&marker=${g.lat},${g.lon}"></iframe>`:''}

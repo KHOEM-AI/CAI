@@ -12,24 +12,30 @@ const placeHtml = new Function("esc", html.slice(i, j) + ";return placeHtml")(es
 const g = { lat: 11.5564, lon: 104.9282, acc: 12, src: "device" };
 const NV = "មិនទាន់អាចផ្ទៀងផ្ទាត់បាន";
 
-test("coordinates, accuracy and only the names OSM really returned are shown", () => {
-  const h = placeHtml(g, { address: { village: "V1", suburb: "S1", city_district: "D1", state: "P1" }, display_name: "SHOULD NOT APPEAR" });
-  for (const x of ["11.5564, 104.9282", "±12", "V1", "S1", "D1", "P1"]) assert.ok(h.includes(x), x);
-  assert.ok(!h.includes("SHOULD NOT APPEAR"));
+test("real OSM answer for Phnom Penh: a sangkat tagged village is shown as sangkat, never as village", () => {
+  const h = placeHtml(g, { address: { tourism: "X", road: "Some Road", village: "សង្កាត់បឹងកេងកងទី ១", town: "ខណ្ឌបឹងកេងកង", state: "រាជធានីភ្នំពេញ", "ISO3166-2-lvl4": "KH-12" } });
+  assert.ok(h.includes("ឃុំ/សង្កាត់៖ សង្កាត់បឹងកេងកងទី ១"));
+  assert.ok(h.includes("ស្រុក/ខណ្ឌ/ក្រុង៖ ខណ្ឌបឹងកេងកង"));
+  assert.ok(h.includes("ខេត្ត/រាជធានី៖ រាជធានីភ្នំពេញ"));
+  assert.ok(h.includes("ភូមិ៖ " + NV) && !h.includes("ភូមិ៖ សង្កាត់"));
+  assert.ok(h.includes("KH-12") && h.includes("±12") && h.includes("11.5564, 104.9282"));
+  assert.ok(!h.includes("Some Road"));
 });
-test("a missing level says it cannot be verified, nothing is invented", () => {
-  const h = placeHtml(g, { address: { state: "P1" } });
-  assert.ok(h.includes("P1"));
-  assert.equal(h.split(NV).length - 1, 3);
+test("a province answer fills only the levels whose names say so; the rest is not invented", () => {
+  const h = placeHtml(g, { address: { village: "ភូមិ១", county: "ស្រុក២", state: "ខេត្ត៣" } });
+  assert.ok(h.includes("ភូមិ៖ ភូមិ១") && h.includes("ស្រុក២") && h.includes("ខេត្ត៣"));
+  assert.ok(h.includes("ឃុំ/សង្កាត់៖ " + NV));
 });
-test("no administrative names at all: not verified, no guessed place name", () => {
+test("names without a level word are listed as unknown level, all four levels stay unverified", () => {
+  const h = placeHtml(g, { address: { village: "Foo" } });
+  assert.ok(h.includes("មិនដឹងថាកម្រិតអ្វី") && h.includes("Foo"));
+  assert.equal(h.split(NV).length - 1, 4);
+});
+test("nothing usable: not verified, no guessed place name; weak accuracy and HTML are handled", () => {
   for (const j of [null, {}, { error: "x" }, { address: { road: "Some Road" }, display_name: "Some Road, X" }]) {
     const h = placeHtml(g, j);
-    assert.ok(h.includes(NV));
-    assert.ok(!h.includes("Some Road"));
+    assert.ok(h.includes(NV) && !h.includes("Some Road"));
   }
-});
-test("weak or unknown accuracy is stated and OSM text cannot inject HTML", () => {
   assert.ok(placeHtml({ ...g, acc: 250 }, null).includes("ខ្សោយ"));
   assert.ok(placeHtml({ lat: 1, lon: 2, src: "manual" }, null).includes("មិនដឹង"));
   assert.ok(!placeHtml(g, { address: { village: "<img src=x onerror=1>" } }).includes("<img"));
