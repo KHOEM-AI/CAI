@@ -139,13 +139,13 @@
       const l = r.loc;
       const row = h("div", { className: "r" },
         h("span", {}, h("b", { textContent: r.phone + (() => { const x = CO.find(c => String(r.phone).startsWith("+" + c[1] + " ")); return x ? " · " + x[0] : ""; })(), style: "min-width:0" }), h("br"),
-          h("span", { className: "mu", textContent: ST[r.state] + (r.granted ? " " + fmt(r.granted) : "") + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ " + (r.fault.code === 5 ? "" : "គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ ") + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 ? " · ⚠ ឈប់ទទួលហើយ (ចុងក្រោយ " + ago(l.t) + ") ទូរស័ព្ទអាចបិទទំព័រ/អេក្រង់" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) + " (" + ago(l.t) + ")" : "") })));
+          h("span", { className: "mu", textContent: ST[r.state] + (r.dev ? " · " + r.dev : "") + (r.granted ? " " + fmt(r.granted) : "") + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ " + (r.fault.code === 5 ? "" : "គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ ") + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 ? " · ចាំគេបើកទំព័រវិញ (បានយល់ព្រមរួចហើយ · ចុងក្រោយ " + ago(l.t) + ")" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) + " (" + ago(l.t) + ")" : "") })));
       const btns = h("span");
       if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => { mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
       const tkn = tokGet()[r.id];
       if ((r.state === "pending" || r.state === "granted") && tkn) {
         const lk = baseUrl() + "/rq/" + tkn;
-        btns.append(h("button", { textContent: "💬", title: r.state === "granted" ? "ផ្ញើតំណម្តងទៀតឲ្យគេបើកវិញ (គេអនុញ្ញាតរួច មិនសួរទៀត)" : "ផ្ញើ SMS ម្តងទៀត", onclick: () => /localhost|127\./.test(lk) ? say("ត្រូវដាក់អាសយដ្ឋាន tunnel ជាមុន") : sendSms(r.phone, lk) }));
+        if (r.state === "pending") btns.append(h("button", { textContent: "💬", title: r.state === "granted" ? "ផ្ញើតំណម្តងទៀតឲ្យគេបើកវិញ (គេអនុញ្ញាតរួច មិនសួរទៀត)" : "ផ្ញើ SMS ម្តងទៀត", onclick: () => /localhost|127\./.test(lk) ? say("ត្រូវដាក់អាសយដ្ឋាន tunnel ជាមុន") : sendSms(r.phone, lk) }));
         btns.append(h("button", { textContent: "📋", title: "ចម្លងតំណ", onclick: async () => { out.value = lk; lastPhone = r.phone; try { await navigator.clipboard.writeText(lk); say("បានចម្លងតំណ"); } catch (e) { say("តំណនៅក្នុងប្រអប់ខាងលើ"); } } }));
       } else if (r.state === "pending") btns.append(h("span", { className: "mu", textContent: "តំណបាត់ (បង្កើតថ្មី)" }));
       if (r.state === "pending" || r.state === "granted") btns.append(h("button", { textContent: "បញ្ឈប់", onclick: async () => { try { await call("/request/stop", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));

@@ -23,11 +23,13 @@ header{display:flex;align-items:center;gap:10px}.logo{display:flex;gap:10px;alig
 .r1{width:290px;height:290px}.r2{width:220px;height:220px}
 body.busy .r1{animation:sp 12s linear infinite}body.busy .r2{animation:sp 8s linear infinite reverse}
 @keyframes sp{to{transform:rotateX(70deg) rotateZ(360deg)}}
-.hero svg{position:relative;width:170px;filter:drop-shadow(0 0 18px #0a84ff88)}
+.hero>svg{position:relative;width:170px;filter:drop-shadow(0 0 18px #0a84ff88)}
 .t360{position:absolute;bottom:20px;font-size:34px;font-weight:800;color:var(--g)}
 .side{position:absolute;top:0;display:flex;flex-direction:column;gap:10px}.side.l{left:0}.side.r{right:0}
-.side button{width:68px;padding:8px 2px;font-size:11px;text-align:center;border-radius:14px;line-height:1.2;background:linear-gradient(#fff,#d4ecff)}
-.side span{display:block;font-size:22px}
+/*hero-btn*/.side{padding:0;border:0;justify-content:flex-start}
+.side button{width:72px;height:74px;padding:5px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;line-height:1.25;text-align:center;overflow-wrap:anywhere;border-radius:14px;background:linear-gradient(#fff,#d4ecff)}
+.side span{display:flex;align-items:center;justify-content:center;height:22px;font-size:22px;flex:none}
+.side button svg{width:22px;height:22px;flex:none;vertical-align:0;filter:none}
 body.light .side button,body.light .two button{background:linear-gradient(#17508a,#0f3d6e)}
 .big{width:100%;margin-top:6px;padding:18px;border-radius:40px;border:2px solid #0a5cb5;background:linear-gradient(#5bbcff,#0a74e0);color:#fff;display:flex;align-items:center;gap:14px;text-align:left;box-shadow:0 6px 0 #084a94,0 12px 20px rgba(10,90,180,.35)}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #084a94}
@@ -426,7 +428,7 @@ const ER={bad_email:'អ៊ីមែលមិនត្រឹមត្រូវ',
 const er=e=>ER[e.message]||e.message||'error',DUR={30:'កន្លះម៉ោង',60:'១ ម៉ោង',0:'24/7'};
 let tok=ls.get('cai:sharetok','')||'',me=null,watch=null,pos=null,lastPush=0,sel=null,gsi=false,wl=null,S={out:[],in:[]},D=[],B=[];
 let devId=ls.get('cai:devid','');if(!devId){devId='d'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);ls.set('cai:devid',devId)}
-const mob=/Mobi|Android|iPhone/.test(navigator.userAgent);
+const mob=/Mobi|Android|iPhone|iPad|iPod/.test(navigator.userAgent)||!!(navigator.userAgentData&&navigator.userAgentData.mobile)||(navigator.maxTouchPoints>1&&Math.min(screen.width,screen.height)<900);
 let track=!!ls.get('cai:track',false),awake=!!ls.get('cai:awake',false),devName=ls.get('cai:devname','')||(mob?'Phone':'Computer');
 const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
 const msg=t=>{$('#sh-msg').textContent=t},hm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
@@ -474,7 +476,7 @@ function wantWatch(){if(tok&&(S.out.some(s=>s.state==='active')||track)){startWa
 async function push(force){if(!tok||!pos||(!force&&Date.now()-lastPush<10000))return;lastPush=Date.now();
  try{if(S.out.some(s=>s.state==='active'))await call('/loc',pos);if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob?'phone':'laptop'},pos))}catch(e){}}
 async function refresh(){if(!tok)return;
- try{const[a,b,c]=await Promise.all([call('/shares'),call('/devices'),call('/blocks')]);S=a;D=b.devices;B=c.blocks;render();wantWatch();push(true)}catch(e){if(view==='share')toast(er(e))}}
+ try{const[a,b,c]=await Promise.all([call('/shares'),call('/devices'),call('/blocks')]);S=a;D=b.devices;B=c.blocks;if(track&&!D.some(x=>x.id===devId)){try{await call('/device',{id:devId,name:devName,kind:mob?'phone':'laptop'});D=(await call('/devices')).devices}catch(e2){}}render();wantWatch();push(true);if(!document.hidden&&window._stTok!==tok){window._stTok=tok;stSend('open')}}catch(e){if(view==='share')toast(er(e))}}
 window.shareOpen=async()=>{$('#sh-api').placeholder=A0;$('#sh-api').value=ls.get('cai:shareapi','')||'';$('#sh-dn').value=devName;$('#sh-awake').checked=awake;
  if(tok&&!me){try{me=await call('/me')}catch(e){}}paint();if(me)refresh();else initLogin()};
 on('#sh-apisave',()=>{const v=$('#sh-api').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('Server URL ត្រូវចាប់ផ្តើមដោយ http:// ឬ https://');ls.set('cai:shareapi',v);initLogin()});
@@ -516,7 +518,7 @@ setTimeout(async()=>{if(!tok)return;await monReport();try{await call('/activity'
 /*state*/
 const stSend=s=>{if(!tok||!devId)return;try{fetch(api()+'/device/state',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({id:devId,state:s})}).catch(()=>{})}catch(e){}};
 addEventListener('pagehide',()=>stSend('closed'));
-document.addEventListener('visibilitychange',()=>stSend(document.hidden?'hidden':'open'));
+document.addEventListener('visibilitychange',()=>{stSend(document.hidden?'hidden':'open');if(!document.hidden&&tok&&me&&track)push(true)});
 setTimeout(()=>stSend('open'),5000);
 setTimeout(async()=>{try{if(!tok||!devId||!navigator.userAgentData)return;const l=(await call('/devices')).devices||[],d=l.find(x=>x.id===devId);if(!d||!/@/.test(d.name||''))return;const h=await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion']);if(!h.model)return;await call('/device',{id:devId,name:(h.model+' · '+(h.platform||'')+' '+String(h.platformVersion||'').split('.')[0]).trim().slice(0,40),kind:navigator.userAgentData.mobile?'phone':'laptop'})}catch(e){}},6000);
 /*remember*/

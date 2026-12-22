@@ -92,7 +92,7 @@ var $=function(i){return document.getElementById(i)},tok=location.pathname.split
 document.title="KHOEM-AI · "+T.t;$("t").textContent=T.t;$("w").textContent=T.who.replace("{n}",$("who").textContent)+" "+({"0":T.dur0,"30":T.dur30,"60":T.dur60}[$("min").textContent]||T.dur0);$("n").textContent=T.n+" "+T.next;
 $("b2").textContent=T.live;$("b3").textContent=T.no;
 function post(b){return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
-function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy}}
+var rqUA=navigator.userAgent,rqDV=/iPhone|iPad|iPod/.test(rqUA)||(/Macintosh/.test(rqUA)&&navigator.maxTouchPoints>1)?"iOS":/Android/.test(rqUA)?"Android":"Other";function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,dev:rqDV}}
 var wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
 function beat(){if(watch==null||!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){})},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
 document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&watch!=null){wake();beat()}});
@@ -298,6 +298,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       if (la === null || lo === null) throw err(400, "bad_body");
       delete r.fault;
       r.loc = { lat: la, lon: lo, acc: num(b.acc, 0, 1e6) ?? 0, t: Date.now() };
+      if (["iOS", "Android", "Other"].includes(b.dev)) r.dev = b.dev;
       r.state = "granted"; r.granted ||= Date.now();
       save();
       return send(res, 200, { ok: true });
@@ -549,7 +550,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     }
     if (route === "GET /requests") {
       const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc, fault, granted }) => ({ id, phone, created, until, granted: granted || null, fault: fault || null, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
-      return send(res, 200, { requests: out });
+      return send(res, 200, { requests: out.map((o) => ({ ...o, dev: (db.requests[o.id] || {}).dev || null })) });
     }
     if (route === "POST /request/stop" || route === "POST /request/remove") {
       const b = await body(req), r = db.requests[String(b.id)];
