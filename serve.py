@@ -132,7 +132,7 @@ class H(h.SimpleHTTPRequestHandler):
         if self.path.startswith("/tess/") and self.path.split("?")[0][6:] in TESS:
             return super().do_GET()
         p = self.path.split("?")[0]
-        if p == "/geo-lookup.js" or re.fullmatch(r"/geo/(index|names-km|KH[0-9]{2})\.json", p):
+        if p in ("/geo-lookup.js", "/geo-roads.js") or re.fullmatch(r"/geo/(index|names-km|KH[0-9]{2})\.json", p):
             return super().do_GET()
         if self.path.split("?")[0].split("#")[0] not in PUBLIC:
             return self.reply(404, b'{"error":"not found"}')
