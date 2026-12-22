@@ -110,7 +110,8 @@ function startW(){
  watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;clearTimeout(tm);$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){stopW();$("s").textContent=T.end})},function(e){var c=e&&e.code||2;hint(c);fault(c);if(c===1){mem(0);stopW()}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
 $("b2").onclick=function(){if(watch!=null){mem(0);try{localStorage.setItem("rqs:"+tok,"1")}catch(e){}stopW();$("s").textContent=""}else{try{localStorage.removeItem("rqs:"+tok)}catch(e){}startW()}};
 var AG={en:"Already allowed. Sharing resumes by itself while this page is open.",km:"អ្នកបានយល់ព្រមរួចហើយ។ ការចែករំលែកបន្តដោយខ្លួនឯង ពេលទំព័រនេះបើក។",zh:"你已同意。此页面打开时将自动继续分享。"},stp=false;try{stp=!!localStorage.getItem("rqs:"+tok)}catch(e){}
-if($("gr").textContent==="1"){$("b3").style.display="none";$("w").textContent=AG[L];if(!stp)startW()}
+var own=false;try{own=!!localStorage.getItem(key)}catch(e){}
+if($("gr").textContent==="1"&&own){$("b3").style.display="none";$("w").textContent=AG[L];if(!stp)startW()}
 try{if(localStorage.getItem(key)&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(function(q){if(q.state==="granted"&&watch==null)startW()}).catch(function(){})}catch(e){}
 $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textContent=T.declined;$("b2").disabled=true;$("b3").disabled=true}).catch(function(){})};
 </script></body></html>`;

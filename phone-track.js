@@ -11,9 +11,9 @@
   const tokPut = (id, t) => { try { const o = tokGet(); if (t) o[id] = t; else delete o[id]; localStorage.setItem(TK, JSON.stringify(o)); } catch (e) {} };
   const baseUrl = () => (base.value.trim() || api()).replace(/\/+$/, "");
   let myName = "";
-  const SMS = n => [n + " asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:",
-    n + " 请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：",
-    n + " បានស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
+  const SMS = () => ["Someone asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:",
+    "有人请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：",
+    "មានអ្នកស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
   const FAULT = { 1: "ទូរសព្ទគេបដិសេធ/បិទការអនុញ្ញាតទីតាំងសម្រាប់ browser (iPhone៖ Settings > Privacy > Location Services > Safari Websites)", 2: "ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)", 3: "GPS យឺតពេក ឬមិនដំណើរការ", 4: "browser គេមិនអាចផ្ញើទីតាំងបាន (ត្រូវបើកក្នុង Safari/Chrome មិនមែន Messenger/WeChat)", 5: "គេបានបិទទំព័រ (ឬ browser/កម្មវិធីសម្អាតបិទវា) ទីតាំងឈប់" };
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ទើបតែ" : m < 60 ? m + " នាទីមុន" : Math.round(m / 60) + " ម៉ោងមុន"; };
   async function call(p, body) {
@@ -79,7 +79,7 @@
   bCopy.onclick = async () => {
     if (!out.value) return;
     if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
-    try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", url: out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
+    try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", text: SMS() + out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
   };
   let lastPhone = "";
   const sendSms = (phone, link) => { location.href = "sms:" + String(phone).replace(/\s/g, "") + "?body=" + encodeURIComponent(SMS(myName || "Someone") + link); };
@@ -87,6 +87,27 @@
   bSms.className = bCopy.className; bSms.style.cssText = bCopy.style.cssText;
   bSms.textContent = "💬 SMS";
   bCopy.after(bSms);
+  const okLink = () => {
+    if (!out.value) { say("បង្កើតតំណជាមុន"); return ""; }
+    if (/localhost|127\./.test(out.value)) { say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។"); return ""; }
+    if (!/\/rq\/[\w-]{32}$/.test(out.value)) { say("តំណមិនពេញ (ត្រូវមាន /rq/...)។ ចុច បង្កើតតំណសុំទីតាំង ម្តងទៀត។"); return ""; }
+    return out.value;
+  };
+  const openApp = u => { if (/^https?:/.test(u)) window.open(u, "_blank", "noopener"); else location.href = u; };
+  const E = encodeURIComponent;
+  const APPS = [
+    ["Telegram", (t, l) => "https://t.me/share/url?url=" + E(l) + "&text=" + E(t)],
+    ["WhatsApp", (t, l, ph) => "https://wa.me/" + String(ph).replace(/\D/g, "") + "?text=" + E(t + l)],
+    ["Messenger", (t, l) => "fb-messenger://share/?link=" + E(l)],
+    ["Line", (t, l) => "https://line.me/R/msg/text/?" + E(t + l)],
+    ["Viber", (t, l) => "viber://forward?text=" + E(t + l)],
+    ["Email", (t, l) => "mailto:?subject=" + E("Location request") + "&body=" + E(t + l)],
+  ];
+  const shareRow = h("div", { className: "row", style: "margin-top:6px;gap:6px;flex-wrap:wrap" });
+  APPS.forEach(([name, mk]) => shareRow.append(h("button", { textContent: name, onclick: () => { const l = okLink(); if (!l) return; openApp(mk(SMS(), l, lastPhone || "")); say("បើក " + name + " · ជ្រើសអ្នកទទួល ហើយចុចផ្ញើ"); } })));
+  shareRow.append(h("button", { textContent: "WeChat", onclick: async () => { const l = okLink(); if (!l) return; try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង WeChat"); } catch (e) { say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); } location.href = "weixin://"; } }));
+  shareRow.append(h("button", { textContent: "ផ្សេងទៀត…", onclick: async () => { const l = okLink(); if (!l) return; try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", text: SMS() + l }); else { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លង"); } } catch (e) {} } }));
+  bCopy.parentNode.after(shareRow);
   bSms.onclick = () => {
     if (!out.value) return say("បង្កើតតំណជាមុន");
     if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
@@ -145,7 +166,7 @@
       const tkn = tokGet()[r.id];
       if ((r.state === "pending" || r.state === "granted") && tkn) {
         const lk = baseUrl() + "/rq/" + tkn;
-        if (r.state === "pending") btns.append(h("button", { textContent: "💬", title: r.state === "granted" ? "ផ្ញើតំណម្តងទៀតឲ្យគេបើកវិញ (គេអនុញ្ញាតរួច មិនសួរទៀត)" : "ផ្ញើ SMS ម្តងទៀត", onclick: () => /localhost|127\./.test(lk) ? say("ត្រូវដាក់អាសយដ្ឋាន tunnel ជាមុន") : sendSms(r.phone, lk) }));
+        if (r.state === "pending") btns.append(h("button", { textContent: "💬", title: r.state === "granted" ? "ផ្ញើតំណម្តងទៀតឲ្យគេបើកវិញ (គេអនុញ្ញាតរួច មិនសួរទៀត)" : "ផ្ញើ SMS ម្តងទៀត", onclick: () => /localhost|127\./.test(lk) ? say("ត្រូវដាក់អាសយដ្ឋាន tunnel ជាមុន") : (out.value = lk, lastPhone = r.phone, shareRow.scrollIntoView({ behavior: "smooth", block: "center" }), say("ជ្រើសកម្មវិធីខាងលើ ដើម្បីផ្ញើតំណនេះ")) }));
         btns.append(h("button", { textContent: "📋", title: "ចម្លងតំណ", onclick: async () => { out.value = lk; lastPhone = r.phone; try { await navigator.clipboard.writeText(lk); say("បានចម្លងតំណ"); } catch (e) { say("តំណនៅក្នុងប្រអប់ខាងលើ"); } } }));
       } else if (r.state === "pending") btns.append(h("span", { className: "mu", textContent: "តំណបាត់ (បង្កើតថ្មី)" }));
       if (r.state === "pending" || r.state === "granted") btns.append(h("button", { textContent: "បញ្ឈប់", onclick: async () => { try { await call("/request/stop", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));
