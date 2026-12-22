@@ -115,6 +115,10 @@ try{if(localStorage.getItem(key)&&navigator.permissions&&navigator.permissions.q
 $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textContent=T.declined;$("b2").disabled=true;$("b3").disabled=true}).catch(function(){})};
 </script></body></html>`;
 
+// Only the exact inline script and style of this page may run (hash allow-list): injected code cannot execute, even if a name or number were ever mis-escaped.
+const cspHash = (t) => "'sha256-" + crypto.createHash("sha256").update(t).digest("base64") + "'";
+const RQ_CSP = `default-src 'none'; script-src ${cspHash(/<script>([\s\S]*?)<\/script>/.exec(REQUEST_PAGE)[1])}; style-src ${cspHash(/<style>([\s\S]*?)<\/style>/.exec(REQUEST_PAGE)[1])}; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+
 export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
   const home = os.homedir();
   dbFile ||= path.join(home, ".cai-share.json");
@@ -274,7 +278,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       const th = sha(rqm[1]), r = Object.values(db.requests).find((x) => x.th === th);
       const alive = !!r && liveReq(r);
       if (!rqm[2]) {
-        res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" });
+        res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": RQ_CSP, "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()", "Cross-Origin-Opener-Policy": "same-origin" });
         return res.end(alive ? REQUEST_PAGE.replace(/__GR__/g, () => (r.state === "granted" ? "1" : "0")).replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
       }
       if (!r) throw err(404, "not_found");

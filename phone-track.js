@@ -10,7 +10,10 @@
   const tokGet = () => { const o = ls(TK); return o && typeof o === "object" ? o : {}; };
   const tokPut = (id, t) => { try { const o = tokGet(); if (t) o[id] = t; else delete o[id]; localStorage.setItem(TK, JSON.stringify(o)); } catch (e) {} };
   const baseUrl = () => (base.value.trim() || api()).replace(/\/+$/, "");
-  const SMS_TXT = ["Someone asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:", "有人请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：", "មានអ្នកស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
+  let myName = "";
+  const SMS = n => [n + " asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:",
+    n + " 请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：",
+    n + " បានស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
   const FAULT = { 1: "ទូរសព្ទគេបដិសេធ/បិទការអនុញ្ញាតទីតាំងសម្រាប់ browser (iPhone៖ Settings > Privacy > Location Services > Safari Websites)", 2: "ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)", 3: "GPS យឺតពេក ឬមិនដំណើរការ", 4: "browser គេមិនអាចផ្ញើទីតាំងបាន (ត្រូវបើកក្នុង Safari/Chrome មិនមែន Messenger/WeChat)", 5: "គេបានបិទទំព័រ (ឬ browser/កម្មវិធីសម្អាតបិទវា) ទីតាំងឈប់" };
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ទើបតែ" : m < 60 ? m + " នាទីមុន" : Math.round(m / 60) + " ម៉ោងមុន"; };
   async function call(p, body) {
@@ -34,7 +37,11 @@
   const out = h("input", { type: "text", readOnly: true, style: "width:100%;margin-top:6px;padding:8px" });
   const bCopy = h("button", { textContent: "ចម្លង/ចែក" });
   const list = h("div", { style: "margin-top:8px" });
-  const mapBox = h("div");
+  const mapBox = h("div", { style: "display:none;margin-top:8px" });
+  const mInfo = h("div", { style: "font-weight:600" }), mLinks = h("div", { className: "row", style: "margin-top:4px;gap:8px;flex-wrap:wrap" }), mPlace = h("div", { className: "mu", style: "margin-top:4px" });
+  const mFrame = h("iframe", { referrerPolicy: "no-referrer", style: "width:100%;height:260px;border:0;border-radius:12px;margin-top:6px" });
+  mapBox.append(mInfo, mLinks, mPlace, mFrame);
+  let mapId = null, mapKey = "";
   const msg = h("div", { className: "mu", style: "margin-top:6px" });
   const card = h("div", { className: "card", id: "sh-phone" },
     h("h3", { textContent: "📞 តាមដានលេខទូរស័ព្ទ (ដោយការយល់ព្រម)" }),
@@ -42,7 +49,7 @@
     h("div", { className: "row", style: "margin-top:6px" }, inp, bChk),
     info,
     h("div", { className: "row", style: "margin-top:8px" }, dur, bMake),
-    base, h("div", { className: "row" }, out, bCopy), msg, list, mapBox,
+    base, h("div", { className: "row" }, out, bCopy), msg, mapBox, list,
     h("div", { className: "mu", style: "margin-top:6px", textContent: "លេខផ្តល់បានតែប្រទេស ហើយមិនប្រាប់ទីតាំងទេ។ ទីតាំងពិតបានតែពេលម្ចាស់ទូរស័ព្ទបើកតំណ ហើយចុចយល់ព្រមដោយខ្លួនឯង។ ម្ចាស់ចុចយល់ព្រមម្ដង ទីតាំងបន្តស្វ័យប្រវត្តិរហូតដល់ផុតកំណត់ ឬបងបញ្ឈប់ (ត្រូវទុកទំព័រនោះបើក)។ តំណបង្ហាញម្ដងតែមួយ។" }));
   blk.before(card);
   const say = t => { msg.textContent = t; };
@@ -75,7 +82,7 @@
     try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", url: out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
   };
   let lastPhone = "";
-  const sendSms = (phone, link) => { location.href = "sms:" + String(phone).replace(/\s/g, "") + "?body=" + encodeURIComponent(SMS_TXT + link); };
+  const sendSms = (phone, link) => { location.href = "sms:" + String(phone).replace(/\s/g, "") + "?body=" + encodeURIComponent(SMS(myName || "Someone") + link); };
   const bSms = document.createElement("button");
   bSms.className = bCopy.className; bSms.style.cssText = bCopy.style.cssText;
   bSms.textContent = "💬 SMS";
@@ -98,25 +105,47 @@
   };
   const tkI = ok => { if (!ok) return document.createElement("span"); const n = "http://www.w3.org/2000/svg", v = document.createElementNS(n, "svg"), q = document.createElementNS(n, "path"); v.setAttribute("viewBox", "0 0 24 24"); v.setAttribute("class", "tkm " + (ok ? "on" : "off")); q.setAttribute("d", ok ? "M4 12.5l5 5L20 6.5" : "M5 5l14 14M19 5L5 19"); v.append(q); return v; };
   const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
+  const gm = l => "https://www.google.com/maps?q=" + l.lat + "," + l.lon;
+  const place = {};
+  function paintMap(r) {
+    const l = r && r.loc;
+    if (!l) { mapBox.style.display = "none"; return; }
+    mapBox.style.display = "block";
+    mInfo.textContent = "📍 " + r.phone + " · " + ago(l.t) + " · ±" + Math.round(l.acc) + "ម · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5);
+    mLinks.textContent = "";
+    mLinks.append(h("a", { href: gm(l), target: "_blank", rel: "noopener noreferrer", textContent: "Google Maps" }),
+      h("a", { href: "https://www.openstreetmap.org/?mlat=" + l.lat + "&mlon=" + l.lon + "#map=18/" + l.lat + "/" + l.lon, target: "_blank", rel: "noopener noreferrer", textContent: "OpenStreetMap" }),
+      h("button", { textContent: "ឈ្មោះទីកន្លែង", onclick: async () => {
+        const k = l.lat.toFixed(4) + "," + l.lon.toFixed(4);
+        if (place[k]) { mPlace.textContent = place[k]; return; }
+        mPlace.textContent = "កំពុងរក...";
+        try {
+          const j = await (await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=km,en&lat=" + l.lat + "&lon=" + l.lon)).json();
+          place[k] = j.display_name || "រកឈ្មោះមិនបាន (មានតែកូអរដោនេ)"; mPlace.textContent = place[k];
+        } catch (e) { mPlace.textContent = "រកឈ្មោះមិនបាន"; }
+      } }));
+    const key = r.id + "|" + l.lat + "|" + l.lon;
+    if (key !== mapKey) {
+      mapKey = key; mPlace.textContent = place[l.lat.toFixed(4) + "," + l.lon.toFixed(4)] || "";
+      mFrame.src = "https://www.openstreetmap.org/export/embed.html?bbox=" + (l.lon - .004) + "," + (l.lat - .003) + "," + (l.lon + .004) + "," + (l.lat + .003) + "&layer=mapnik&marker=" + l.lat + "," + l.lon;
+    }
+  }
   async function refresh() {
     if (!tk()) return;
     let j; try { j = await call("/requests"); } catch (e) { return; }
     list.textContent = "";
-    mapBox.textContent = "";
+    if (!myName) { try { myName = String((await call("/me")).name || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40); } catch (e) {} }
     j.requests.sort((a, b) => b.created - a.created).forEach(r => {
       const l = r.loc;
       const row = h("div", { className: "r" },
         h("span", {}, h("b", { textContent: r.phone + (() => { const x = CO.find(c => String(r.phone).startsWith("+" + c[1] + " ")); return x ? " · " + x[0] : ""; })(), style: "min-width:0" }), h("br"),
           h("span", { className: "mu", textContent: ST[r.state] + (r.granted ? " " + fmt(r.granted) : "") + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ " + (r.fault.code === 5 ? "" : "គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ ") + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 ? " · ⚠ ឈប់ទទួលហើយ (ចុងក្រោយ " + ago(l.t) + ") ទូរស័ព្ទអាចបិទទំព័រ/អេក្រង់" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) + " (" + ago(l.t) + ")" : "") })));
       const btns = h("span");
-      if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => {
-        mapBox.textContent = "";
-        mapBox.append(h("iframe", { src: "https://www.openstreetmap.org/export/embed.html?bbox=" + (l.lon - .004) + "," + (l.lat - .003) + "," + (l.lon + .004) + "," + (l.lat + .003) + "&layer=mapnik&marker=" + l.lat + "," + l.lon, referrerPolicy: "no-referrer" }));
-      } }));
+      if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => { mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
       const tkn = tokGet()[r.id];
-      if (r.state === "pending" && tkn) {
+      if ((r.state === "pending" || r.state === "granted") && tkn) {
         const lk = baseUrl() + "/rq/" + tkn;
-        btns.append(h("button", { textContent: "💬", title: "ផ្ញើ SMS ម្តងទៀត", onclick: () => /localhost|127\./.test(lk) ? say("ត្រូវដាក់អាសយដ្ឋាន tunnel ជាមុន") : sendSms(r.phone, lk) }));
+        btns.append(h("button", { textContent: "💬", title: r.state === "granted" ? "ផ្ញើតំណម្តងទៀតឲ្យគេបើកវិញ (គេអនុញ្ញាតរួច មិនសួរទៀត)" : "ផ្ញើ SMS ម្តងទៀត", onclick: () => /localhost|127\./.test(lk) ? say("ត្រូវដាក់អាសយដ្ឋាន tunnel ជាមុន") : sendSms(r.phone, lk) }));
         btns.append(h("button", { textContent: "📋", title: "ចម្លងតំណ", onclick: async () => { out.value = lk; lastPhone = r.phone; try { await navigator.clipboard.writeText(lk); say("បានចម្លងតំណ"); } catch (e) { say("តំណនៅក្នុងប្រអប់ខាងលើ"); } } }));
       } else if (r.state === "pending") btns.append(h("span", { className: "mu", textContent: "តំណបាត់ (បង្កើតថ្មី)" }));
       if (r.state === "pending" || r.state === "granted") btns.append(h("button", { textContent: "បញ្ឈប់", onclick: async () => { try { await call("/request/stop", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));
@@ -124,6 +153,9 @@
       row.append(btns); list.append(row);
     });
     if (!j.requests.length) list.append(h("div", { className: "mu", textContent: "មិនទាន់មាន" }));
+    let pick = j.requests.find(x => x.id === mapId && x.loc);
+    if (!pick) { pick = j.requests.filter(x => x.loc).sort((a, b) => b.loc.t - a.loc.t)[0] || null; mapId = pick ? pick.id : null; }
+    paintMap(pick);
   }
   setInterval(() => { const v = document.getElementById("v-share"); if (v && !v.classList.contains("hide")) refresh(); }, 20000);
   document.addEventListener("click", () => setTimeout(refresh, 400), true);

@@ -145,3 +145,17 @@ test("consent page carries CSP and frame protection", async () => {
   assert.match(r.headers.get("content-security-policy") || "", /default-src 'none'/);
   assert.equal(r.headers.get("x-frame-options"), "DENY");
 });
+
+test("consent page: only its own script may run (hash CSP), geolocation-only permissions", async () => {
+  const a = await login("csp-user");
+  const c = await call("/request", { phone: ph(), minutes: 30 }, a);
+  const r = await fetch(base + c.j.path);
+  const html = await r.text(), csp = r.headers.get("content-security-policy") || "";
+  const script = /<script>([\s\S]*?)<\/script>/.exec(html)[1];
+  const { createHash } = await import("node:crypto");
+  assert.ok(csp.includes("'sha256-" + createHash("sha256").update(script).digest("base64") + "'"), "script hash matches the served script");
+  const sa = /script-src ([^;]*)/.exec(csp)[1];
+  assert.ok(!/unsafe-inline|unsafe-eval|\*/.test(sa), "script-src is hash-only: " + sa);
+  assert.match(r.headers.get("permissions-policy") || "", /geolocation=\(self\)/);
+  assert.match(r.headers.get("permissions-policy") || "", /camera=\(\)/);
+});
