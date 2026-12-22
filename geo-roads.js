@@ -23,6 +23,14 @@ if(!gp||!gl)return;
 const btn=document.createElement('button'),out=document.createElement('div');
 btn.textContent='ផ្លូវជិតខាង';out.style.whiteSpace='pre-line';
 gp.after(btn);gl.after(out);
+let shown=null;
+const stale=()=>{
+  const g=anyg();if(!shown||!g)return;
+  if(Math.hypot((g.lat-shown.lat)*110540,(g.lon-shown.lon)*111320*Math.cos(shown.lat*Math.PI/180))>30){
+    shown=null;out.textContent='ទីតាំងបានប្ដូរ — ចុច «ផ្លូវជិតខាង» ម្ដងទៀត';
+  }
+};
+if(typeof MutationObserver!=='undefined')new MutationObserver(stale).observe(gl,{childList:true,characterData:true,subtree:true});
 btn.onclick=async()=>{
   const g=anyg();
   if(!g){out.textContent='មិនទាន់មានទីតាំង';return}
@@ -52,6 +60,7 @@ btn.onclick=async()=>{
     const els=[...ways.values(),...sig.values()];
     const s=summarize(els,Number(g.lat),Number(g.lon));
     out.textContent=['ទីតាំង '+g.lat+', '+g.lon,...(s.roads.length?s.roads.map(([n,d])=>n+' · '+Math.round(d)+' ម'):['OSM គ្មានផ្លូវកត់ត្រាក្នុង ១៥០ ម']),'ចំណុចប្រសព្វ៖ '+s.junctions+' · ភ្លើងស្តុប៖ '+s.signals,...more,'ប្រភព OpenStreetMap (ទុកក្នុងម៉ាស៊ីន) · អាចមិនគ្រប់ផ្លូវ'].join('\n');
+    shown={lat:Number(g.lat),lon:Number(g.lon)};stale();
   }catch(e){out.textContent=e.message+'\n'+'រកផ្លូវមិនបាន (ផ្ទុកទិន្នន័យមិនបាន) សាកម្តងទៀត'}
   btn.disabled=false;
 };
@@ -61,7 +70,7 @@ btn.onclick=async()=>{
   if(typeof document==='undefined'||!document.getElementById)return;
   const m=document.getElementById('gm');if(!m||!m.before)return;
   const css=document.createElement('style');
-  css.textContent='#mapz{margin-top:8px}#mapz:has(+#gm:empty){display:none}#gm.m1 iframe{height:50vh}#gm.m2{position:fixed;inset:0;z-index:99998;background:#fff}#gm.m2 iframe{height:100%;margin:0;border-radius:0}#mapz.m2{position:fixed;left:10px;top:10px;margin:0;z-index:99999}';
+  css.textContent='#mapz{margin-top:8px}#mapz:has(+#gm:empty){display:none}#gm.m1 iframe{height:40vh!important}#gm.m2{position:fixed;inset:0;z-index:99998;background:#fff}#gm.m2 iframe{height:100%;margin:0;border-radius:0}#mapz.m2{position:fixed;left:10px;top:10px;margin:0;z-index:99999}';
   document.head.append(css);
   const b=document.createElement('button');b.id='mapz';b.type='button';
   const label=['⛶ ពាក់កណ្តាលអេក្រង់','⛶ ពេញអេក្រង់','✕ ទំហំដើម'];
