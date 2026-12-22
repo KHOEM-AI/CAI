@@ -157,7 +157,7 @@
         mPlace.textContent = "កំពុងរក...";
         try {
           const j = await (await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=km,en&lat=" + l.lat + "&lon=" + l.lon)).json();
-          place[k] = j.display_name || "រកឈ្មោះមិនបាន (មានតែកូអរដោនេ)"; mPlace.textContent = place[k];
+          place[k] = j.display_name ? "ប្រហែល៖ " + j.display_name + " (ពី OpenStreetMap · ការប៉ាន់ស្មាន មិនមែនការបញ្ជាក់)" : "រកឈ្មោះមិនបាន (មានតែកូអរដោនេ)"; mPlace.textContent = place[k];
         } catch (e) { mPlace.textContent = "រកឈ្មោះមិនបាន"; }
       } }));
     const key = r.id + "|" + l.lat + "|" + l.lon;
