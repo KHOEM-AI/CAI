@@ -26,15 +26,20 @@ gp.after(btn);gl.after(out);
 btn.onclick=async()=>{
   const g=anyg();
   if(!g){out.textContent='មិនទាន់មានទីតាំង';return}
-  if(!confirm('ផ្ញើកូអរដោនេទៅ OpenStreetMap ដើម្បីរកផ្លូវជិតខាង?'))return;
+  if(!confirm('ផ្ញើកូអរដោនេទៅ OpenStreetMap (Overpass) ដើម្បីរកផ្លូវជិតខាង?'))return;
   btn.disabled=true;out.textContent='កំពុងរកផ្លូវ...';
   const at='(around:150,'+Number(g.lat)+','+Number(g.lon)+')';
   try{
-    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:'[out:json][timeout:25];(way'+at+'[highway];node'+at+'[highway=traffic_signals];);out geom;'})});
-    if(!r.ok)throw new Error(r.status);
-    const s=summarize((await r.json()).elements,Number(g.lat),Number(g.lon));
+    const body=new URLSearchParams({data:'[out:json][timeout:25];(way'+at+'[highway];node'+at+'[highway=traffic_signals];);out geom;'});
+    let els;const why=[];
+    for(const host of ['overpass-api.de','overpass.kumi.systems','overpass.private.coffee']){
+      try{const r=await fetch('https://'+host+'/api/interpreter',{method:'POST',body,signal:AbortSignal.timeout(30000)});if(!r.ok)throw new Error('HTTP '+r.status);els=(await r.json()).elements;break}
+      catch(e){why.push(host+': '+e.message)}
+    }
+    if(!els)throw new Error(why.join('\n'));
+    const s=summarize(els,Number(g.lat),Number(g.lon));
     out.textContent=['ទីតាំង '+g.lat+', '+g.lon,...(s.roads.length?s.roads.map(([n,d])=>n+' · '+Math.round(d)+' ម'):['OSM គ្មានផ្លូវកត់ត្រាក្នុង ១៥០ ម']),'ចំណុចប្រសព្វ៖ '+s.junctions+' · ភ្លើងស្តុប៖ '+s.signals,'ប្រភព OpenStreetMap · អាចមិនគ្រប់ផ្លូវ'].join('\n');
-  }catch(e){out.textContent='រកផ្លូវមិនបាន (server រវល់ ឬគ្មានអ៊ីនធឺណិត) សាកម្តងទៀត'}
+  }catch(e){out.textContent=e.message+'\n'+'រកផ្លូវមិនបាន (server រវល់ ឬគ្មានអ៊ីនធឺណិត) សាកម្តងទៀត'}
   btn.disabled=false;
 };
 })();
