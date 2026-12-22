@@ -29,16 +29,29 @@ btn.onclick=async()=>{
   btn.disabled=true;out.textContent='កំពុងរកផ្លូវ...';
   const at='(around:150,'+Number(g.lat)+','+Number(g.lon)+')';
   try{
-    const la=Number(g.lat),lo=Number(g.lon),c=v=>Math.floor(v*20),ways=new Map(),sig=new Map();
+    const la=Number(g.lat),lo=Number(g.lon),c=v=>Math.floor(v*20),ways=new Map(),sig=new Map(),xl=new Map(),xp=new Map();
     for(const i of new Set([c(la-.0015),c(la+.0015)]))for(const j of new Set([c(lo-.0015),c(lo+.0015)])){
       const r=await fetch('roads/'+i+'_'+j+'.json.gz');if(r.status===404)continue;if(!r.ok)throw new Error('HTTP '+r.status);
       const t=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
       for(const [id,tags,nodes,pts] of t.w)ways.set(id,{type:'way',tags,nodes,geometry:pts.map(([lat,lon])=>({lat,lon}))});
+      for(const k of ['r','h'])for(const [id,tags,line] of t[k]||[])xl.set(k+id,[k,tags,line]);
+      for(const [kd,pt] of t.p||[])xp.set(kd+pt,[kd,pt]);
       for(const [a,b] of t.s)if(Math.hypot((a-la)*110540,(b-lo)*111320*Math.cos(la*Math.PI/180))<=150)sig.set(a+','+b,{type:'node',tags:{highway:'traffic_signals'}});
     }
+    const M=([a,b])=>[(b-lo)*111320*Math.cos(la*Math.PI/180),(a-la)*110540];
+    const D=(p,q)=>{const [x,y]=M(p),[u,v]=M(q),dx=u-x,dy=v-y,k=Math.max(0,Math.min(1,-(x*dx+y*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x+k*dx,y+k*dy)};
+    const near=new Map(),num={};
+    for(const [k,tags,line] of xl.values()){
+      let d=Infinity;for(let i=1;i<line.length;i++)d=Math.min(d,D(line[i-1],line[i]));
+      const name=(k==='r'?'ផ្លូវដែក':'ផ្លូវទឹក')+' '+(tags['name:km']||tags.name||'(គ្មានឈ្មោះ)');
+      if(d<=150&&!(d>near.get(name)))near.set(name,d);
+    }
+    for(const [kd,pt] of xp.values())if(D(pt,pt)<=150)num[kd]=(num[kd]||0)+1;
+    const KM={crossing:'ផ្លូវឆ្លងថ្មើរជើង',bus_stop:'ចំណតឡានក្រុង',bus_station:'ស្ថានីយឡានក្រុង',parking:'ចំណតយានយន្ត',ferry_terminal:'កំពង់ចម្លង',level_crossing:'ចំណុចឆ្លងផ្លូវដែក',traffic_sign:'ផ្លាកសញ្ញា',stop:'សញ្ញាឈប់'};
+    const more=[...[...near].map(([n,d])=>n+' · '+Math.round(d)+' ម'),...Object.entries(num).map(([k,n])=>(KM[k]||k)+'៖ '+n)];
     const els=[...ways.values(),...sig.values()];
     const s=summarize(els,Number(g.lat),Number(g.lon));
-    out.textContent=['ទីតាំង '+g.lat+', '+g.lon,...(s.roads.length?s.roads.map(([n,d])=>n+' · '+Math.round(d)+' ម'):['OSM គ្មានផ្លូវកត់ត្រាក្នុង ១៥០ ម']),'ចំណុចប្រសព្វ៖ '+s.junctions+' · ភ្លើងស្តុប៖ '+s.signals,'ប្រភព OpenStreetMap (ទុកក្នុងម៉ាស៊ីន) · អាចមិនគ្រប់ផ្លូវ'].join('\n');
+    out.textContent=['ទីតាំង '+g.lat+', '+g.lon,...(s.roads.length?s.roads.map(([n,d])=>n+' · '+Math.round(d)+' ម'):['OSM គ្មានផ្លូវកត់ត្រាក្នុង ១៥០ ម']),'ចំណុចប្រសព្វ៖ '+s.junctions+' · ភ្លើងស្តុប៖ '+s.signals,...more,'ប្រភព OpenStreetMap (ទុកក្នុងម៉ាស៊ីន) · អាចមិនគ្រប់ផ្លូវ'].join('\n');
   }catch(e){out.textContent=e.message+'\n'+'រកផ្លូវមិនបាន (ផ្ទុកទិន្នន័យមិនបាន) សាកម្តងទៀត'}
   btn.disabled=false;
 };
