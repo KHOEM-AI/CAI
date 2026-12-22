@@ -56,3 +56,21 @@ btn.onclick=async()=>{
   btn.disabled=false;
 };
 })();
+
+;(()=>{
+  if(typeof document==='undefined'||!document.getElementById)return;
+  const m=document.getElementById('gm');if(!m||!m.before)return;
+  const css=document.createElement('style');
+  css.textContent='#mapz{margin-top:8px}#mapz:has(+#gm:empty){display:none}#gm.m1 iframe{height:50vh}#gm.m2{position:fixed;inset:0;z-index:99998;background:#fff}#gm.m2 iframe{height:100%;margin:0;border-radius:0}#mapz.m2{position:fixed;left:10px;top:10px;margin:0;z-index:99999}';
+  document.head.append(css);
+  const b=document.createElement('button');b.id='mapz';b.type='button';
+  const label=['⛶ ពាក់កណ្តាលអេក្រង់','⛶ ពេញអេក្រង់','✕ ទំហំដើម'];
+  let n=0;b.textContent=label[0];
+  b.onclick=()=>{
+    n=(n+1)%3;
+    m.classList.toggle('m1',n===1);m.classList.toggle('m2',n===2);b.classList.toggle('m2',n===2);
+    b.textContent=label[n];
+    if(n!==2)b.scrollIntoView({block:'start',behavior:'smooth'});
+  };
+  m.before(b);
+})();
