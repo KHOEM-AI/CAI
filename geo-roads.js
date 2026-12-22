@@ -54,6 +54,12 @@ btn.onclick=async()=>{
       const name=(k==='r'?'ផ្លូវដែក':'ផ្លូវទឹក')+' '+(tags['name:km']||tags.name||'(គ្មានឈ្មោះ)');
       if(d<=150&&!(d>near.get(name)))near.set(name,d);
     }
+    for(const w of ways.values())for(const [key,word] of [['bridge','ស្ពាន'],['tunnel','ផ្លូវក្រោមដី']]){
+      const v=w.tags[key];if(!v||v==='no'||v==='building_passage')continue;
+      let d=Infinity;for(let i=1;i<w.geometry.length;i++){const a=w.geometry[i-1],b=w.geometry[i];d=Math.min(d,D([a.lat,a.lon],[b.lat,b.lon]))}
+      const name=word+' '+(w.tags['name:km']||w.tags.name||'(គ្មានឈ្មោះ)');
+      if(d<=150&&!(d>near.get(name)))near.set(name,d);
+    }
     for(const [kd,pt] of xp.values())if(D(pt,pt)<=150)num[kd]=(num[kd]||0)+1;
     const KM={crossing:'ផ្លូវឆ្លងថ្មើរជើង',bus_stop:'ចំណតឡានក្រុង',bus_station:'ស្ថានីយឡានក្រុង',parking:'ចំណតយានយន្ត',ferry_terminal:'កំពង់ចម្លង',level_crossing:'ចំណុចឆ្លងផ្លូវដែក',traffic_sign:'ផ្លាកសញ្ញា',stop:'សញ្ញាឈប់'};
     const more=[...[...near].map(([n,d])=>n+' · '+Math.round(d)+' ម'),...Object.entries(num).map(([k,n])=>(KM[k]||k)+'៖ '+n)];
