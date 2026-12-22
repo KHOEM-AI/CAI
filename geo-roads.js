@@ -29,10 +29,10 @@ btn.onclick=async()=>{
   btn.disabled=true;out.textContent='កំពុងរកផ្លូវ...';
   const at='(around:150,'+Number(g.lat)+','+Number(g.lon)+')';
   try{
-    const la=Number(g.lat),lo=Number(g.lon),c=v=>Math.floor(v*50),ways=new Map(),sig=new Map();
+    const la=Number(g.lat),lo=Number(g.lon),c=v=>Math.floor(v*20),ways=new Map(),sig=new Map();
     for(const i of new Set([c(la-.0015),c(la+.0015)]))for(const j of new Set([c(lo-.0015),c(lo+.0015)])){
-      const r=await fetch('roads/'+i+'_'+j+'.json');if(r.status===404)continue;if(!r.ok)throw new Error('HTTP '+r.status);
-      const t=await r.json();
+      const r=await fetch('roads/'+i+'_'+j+'.json.gz');if(r.status===404)continue;if(!r.ok)throw new Error('HTTP '+r.status);
+      const t=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
       for(const [id,tags,nodes,pts] of t.w)ways.set(id,{type:'way',tags,nodes,geometry:pts.map(([lat,lon])=>({lat,lon}))});
       for(const [a,b] of t.s)if(Math.hypot((a-la)*110540,(b-lo)*111320*Math.cos(la*Math.PI/180))<=150)sig.set(a+','+b,{type:'node',tags:{highway:'traffic_signals'}});
     }

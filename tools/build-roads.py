@@ -1,4 +1,4 @@
-import zlib, json, math, collections
+import gzip, zlib, json, math, collections
 SRC="geo-src/khm.osm.pbf"
 def vi(b,i):
     r=s=0
@@ -60,11 +60,11 @@ for st,groups,x in blocks():
                     val=next(kv)
                     if st[key]==b"highway" and st[val]==b"traffic_signals": sig=True
                 if sig or i in need:
-                    p=(round((la0+gran*a)*1e-9,6),round((lo0+gran*o)*1e-9,6))
+                    p=(round((la0+gran*a)*1e-9,5),round((lo0+gran*o)*1e-9,5))
                     if i in need: pos[i]=p
                     if sig: signals.append(p)
 assert len(ways)>10000 and len(pos)>0.9*len(need), "ទិន្នន័យមិនពេញ"
-cell=lambda v:math.floor(v*50)
+cell=lambda v:math.floor(v*20)
 tiles=collections.defaultdict(lambda:{"w":[],"s":[]})
 for wid,tags,refs in ways:
     pts=[(r,pos[r]) for r in refs if r in pos]
@@ -75,5 +75,5 @@ for wid,tags,refs in ways:
     for key in keys: tiles[key]["w"].append([wid,tags,[r for r,_ in pts],[p for _,p in pts]])
 for p in signals: tiles[cell(p[0]),cell(p[1])]["s"].append(p)
 for (i,j),t in tiles.items():
-    json.dump(t,open(f"roads/{i}_{j}.json","w"),ensure_ascii=False,separators=(",",":"))
+    open(f"roads/{i}_{j}.json.gz","wb").write(gzip.compress(json.dumps(t,ensure_ascii=False,separators=(",",":")).encode(),9,mtime=0))
 print("ភ្លើងស្តុប:",len(signals),"ឯកសារ:",len(tiles))
