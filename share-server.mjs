@@ -540,18 +540,19 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
       const b = await body(req);
       if (![0, 30, 60].includes(b.minutes)) throw err(400, "bad_minutes");
       const phone = String(b.phone || "").trim();
-      if (!/^\+\d[\d ]{5,17}$/.test(phone)) throw err(400, "bad_phone");
+      const label = String(b.label || "").replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, 40);
+      if (!(phone === "" && label) && !/^\+\d[\d ]{5,17}$/.test(phone)) throw err(400, "bad_phone");
       const mine = Object.values(db.requests).filter((r) => r.from === me.email && liveReq(r));
       if (mine.length >= 10) throw err(400, "too_many");
-      for (const r of mine) if (r.phone === phone) { r.state = "ended"; r.ended = Date.now(); delete r.loc; }
+      for (const r of mine) if (phone && r.phone === phone) { r.state = "ended"; r.ended = Date.now(); delete r.loc; }
       const id = crypto.randomBytes(8).toString("hex"), token = crypto.randomBytes(24).toString("base64url");
-      db.requests[id] = { id, from: me.email, fromName: me.name, phone, th: sha(token), created: Date.now(), until: b.minutes ? Date.now() + b.minutes * 60000 : null, state: "pending" };
+      db.requests[id] = { id, from: me.email, fromName: me.name, phone, label, th: sha(token), created: Date.now(), until: b.minutes ? Date.now() + b.minutes * 60000 : null, state: "pending" };
       save();
       return send(res, 200, { id, token, path: "/rq/" + token, until: db.requests[id].until }); // token is shown only once
     }
     if (route === "GET /requests") {
       const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc, fault, granted }) => ({ id, phone, created, until, granted: granted || null, fault: fault || null, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
-      return send(res, 200, { requests: out.map((o) => ({ ...o, dev: (db.requests[o.id] || {}).dev || null })) });
+      return send(res, 200, { requests: out.map((o) => ({ ...o, dev: (db.requests[o.id] || {}).dev || null, label: (db.requests[o.id] || {}).label || null })) });
     }
     if (route === "POST /request/stop" || route === "POST /request/remove") {
       const b = await body(req), r = db.requests[String(b.id)];
