@@ -121,7 +121,7 @@
   const shareRow = h("div", { className: "row", style: "margin-top:6px;gap:6px;flex-wrap:wrap" });
   APPS.forEach(([name, mk]) => shareRow.append(h("button", { textContent: name, onclick: () => { const l = okLink(); if (!l) return; openApp(mk(SMS(), l, lastPhone || "")); say("បើក " + name + " · ជ្រើសអ្នកទទួល ហើយចុចផ្ញើ"); } })));
   shareRow.append(h("button", { textContent: "WeChat", onclick: async () => { const l = okLink(); if (!l) return; try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង WeChat"); } catch (e) { say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); } location.href = "weixin://"; } }));
-  shareRow.append(h("button", { textContent: "ផ្សេងទៀត…", onclick: async () => { const l = okLink(); if (!l) return; try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", text: SMS() + l }); else { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លង"); } } catch (e) {} } }));
+  shareRow.prepend(h("button", { textContent: "📤 ចែករំលែក · ជ្រើសកម្មវិធីណាក៏បាន", onclick: async () => { const l = okLink(); if (!l) return; try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", text: SMS() + l }); else { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លង · បិទភ្ជាប់ក្នុងកម្មវិធីណាក៏បាន"); } } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(SMS() + l); say("ចែករំលែកមិនបាន · បានចម្លងសារ"); } catch (e2) {} } } } }));
   bCopy.parentNode.after(shareRow);
   bSms.onclick = () => {
     if (!out.value) return say("បង្កើតតំណជាមុន");
