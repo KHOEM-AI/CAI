@@ -94,7 +94,7 @@
     try {
       const j = await call("/request", { label, minutes: +dur.value });
       const b = (base.value.trim() || api()).replace(/\/+$/, "");
-      tokPut(j.id, j.token); out.value = mkLink(b, j.token); lastPhone = "";
+      tokPut(j.id, j.token); out.value = mkLink(b, j.token); lastPhone = ""; lastId = j.id;
       say(/localhost|127\./.test(b) ? "⚠ តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ហើយដាក់អាសយដ្ឋានខាងលើ។" : "បានបង្កើត។ ជ្រើសកម្មវិធីខាងក្រោម ដើម្បីផ្ញើតំណ (បង្ហាញតែលើកនេះ)។");
       refresh();
     } catch (e) { say("កំហុស: " + e.message); }
@@ -103,10 +103,12 @@
     const phone = check(); if (!phone) return;
     if (!tk()) return say("ត្រូវចូល Google ជាមុន");
     try {
+      const cur = ((await call("/requests")).requests || []).find(r => r.phone === phone && r.state === "granted");
+      if (cur) return say("លេខនេះបានយល់ព្រមរួចហើយ មិនបាច់ផ្ញើទៀតទេ។ ចុច បញ្ឈប់ ជាមុន បើចង់បង្កើតថ្មី។");
       const j = await call("/request", { phone, minutes: +dur.value });
       const b = (base.value.trim() || api()).replace(/\/+$/, "");
       try { localStorage.setItem("cai:rqbase", JSON.stringify(base.value.trim())); } catch (e) {}
-      tokPut(j.id, j.token); out.value = mkLink(b, j.token); lastPhone = phone;
+      tokPut(j.id, j.token); out.value = mkLink(b, j.token); lastPhone = phone; lastId = j.id;
       say(/localhost|127\./.test(b) ? "⚠ តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel (bash ai.sh tunnel) ហើយដាក់អាសយដ្ឋានខាងលើ។ ផ្ញើតំណទៅម្ចាស់លេខដោយខ្លួនឯង។" : "បានបង្កើត។ ចម្លងហើយផ្ញើទៅម្ចាស់លេខ (បង្ហាញតែលើកនេះ)។");
       refresh();
     } catch (e) { say(e.message === "exists" ? "មានសំណើសម្រាប់លេខនេះរួចហើយ។ បញ្ឈប់ ឬលុបវាជាមុន ទើបបង្កើតថ្មីបាន។" : "កំហុស: " + e.message); }
@@ -116,7 +118,8 @@
     if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
     try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", text: SMS() + out.value }); else { await navigator.clipboard.writeText(out.value); say("បានចម្លង"); } } catch (e) {}
   };
-  let lastPhone = "";
+  let lastPhone = "", lastId = null;
+  const consume = () => { out.value = ""; if (lastId) tokPut(lastId, null); lastId = null; refresh(); };
   const sendSms = (phone, link) => { location.href = "sms:" + String(phone).replace(/\s/g, "") + "?body=" + encodeURIComponent(SMS(myName || "Someone") + link); };
   const bSms = document.createElement("button");
   bSms.className = bCopy.className; bSms.style.cssText = bCopy.style.cssText;
@@ -161,7 +164,7 @@
       const btn = h("button", { style: "display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px;font:inherit;color:inherit" });
       const svgWrap = h("div"); svgWrap.innerHTML = '<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + (ICONS[name] || "") + "</svg>";
       btn.append(svgWrap, h("span", { style: "font-size:12px" }, name));
-      btn.onclick = () => { closeShareSheet(); fn(); };
+      btn.onclick = () => { closeShareSheet(); fn(); consume(); };
       grid.append(btn);
     });
     const card = h("div", { className: "card", style: "max-width:360px;margin:auto" },
@@ -176,6 +179,7 @@
   const shareRow = h("div", { className: "row", style: "margin-top:6px;gap:6px;flex-wrap:wrap" });
   shareRow.prepend(h("button", { textContent: "📤 ចែករំលែក · ជ្រើសកម្មវិធីណាក៏បាន", onclick: openShareSheet }));
   bCopy.parentNode.after(shareRow);
+  bCopy.style.display = "none"; bSms.style.display = "none";
   bSms.onclick = () => {
     if (!out.value) return say("បង្កើតតំណជាមុន");
     if (/localhost|127\./.test(out.value)) return say("តំណនេះបើកបានតែលើទូរស័ព្ទបង។ ត្រូវប្រើ tunnel ជាមុន ទើបគេបើកបាន។");
