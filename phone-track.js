@@ -30,6 +30,7 @@
   CO.forEach((c, i) => sel.append(h("option", { value: i, textContent: c[0] + " +" + c[1] })));
   const inp = h("input", { type: "tel", placeholder: "លេខទូរស័ព្ទ (ឧ. 12345678)", style: "flex:1;min-width:140px;padding:8px" });
   const bChk = h("button", { textContent: "ពិនិត្យលេខ" });
+  inp.style.cssText += ";background:var(--pn2);color:inherit;border:1px solid var(--ln);border-radius:10px;font:inherit";
   const info = h("div", { className: "mu", style: "margin-top:6px" });
   const dur = h("select", { style: "padding:8px" });
   [["30", "កន្លះម៉ោង"], ["60", "១ ម៉ោង"], ["0", "24/7"]].forEach(o => dur.append(h("option", { value: o[0], textContent: o[1] })));
