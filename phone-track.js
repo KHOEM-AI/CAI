@@ -152,7 +152,7 @@
     WeChat: '<circle cx="24" cy="24" r="24" fill="#07C160"/><ellipse cx="19" cy="20" rx="9" ry="7.3" fill="#fff"/><ellipse cx="30" cy="29" rx="7.5" ry="6.2" fill="#fff"/><circle cx="16" cy="19" r="1.3" fill="#07C160"/><circle cx="22" cy="19" r="1.3" fill="#07C160"/><circle cx="27.5" cy="28" r="1.1" fill="#07C160"/><circle cx="32.5" cy="28" r="1.1" fill="#07C160"/>',
     Email: '<rect x="2" y="2" width="44" height="44" rx="12" fill="#5B6472"/><path d="M11 17h26v14H11z" fill="#fff"/><path d="M11 17l13 9 13-9" stroke="#5B6472" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
   };
-  [["SMS","#34A853","SMS"],["Signal","#3A76F0","Sg"],["Zalo","#0068FF","Za"],["KakaoTalk","#3C1E1E","Ka"],["Teams","#5059C9","T"],["ចម្លង","#5B6472","⧉"]]
+  [["SMS","#34A853","SMS"],["Signal","#3A76F0","Sg"],["Zalo","#0068FF","Za"],["KakaoTalk","#3C1E1E","Ka"],["Teams","#5059C9","T"],["ចម្លង","#5B6472","⧉"],["Instagram","#C13584","IG"],["Discord","#5865F2","Dc"],["Snapchat","#B59F00","Sc"],["imo","#0A8FDC","imo"],["QQ","#12B7F5","QQ"],["Threema","#3D9B35","Th"],["Slack","#4A154B","Sl"],["Google Chat","#00897B","GC"]]
     .forEach(([n, c, t]) => { ICONS[n] = '<circle cx="24" cy="24" r="24" fill="' + c + '"/><text x="24" y="30" text-anchor="middle" font-size="' + (t.length > 2 ? 13 : 18) + '" font-weight="700" fill="#fff">' + t + '</text>'; });
   const copyOpen = (name, l, url) => async () => {
     try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង " + name); } catch (e) { out.value = l; return say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); }
@@ -169,6 +169,14 @@
       ["Zalo", copyOpen("Zalo", l, "zalo://")],
       ["KakaoTalk", copyOpen("KakaoTalk", l, "kakaotalk://")],
       ["Teams", () => openApp("https://teams.microsoft.com/share?href=" + E(l) + "&msgText=" + E(SMS()))],
+      ["Instagram", copyOpen("Instagram", l, "instagram://direct-inbox")],
+      ["Discord", copyOpen("Discord", l, "discord://")],
+      ["Snapchat", copyOpen("Snapchat", l, "snapchat://")],
+      ["imo", copyOpen("imo", l)],
+      ["QQ", copyOpen("QQ", l, "mqq://")],
+      ["Threema", () => openApp("threema://compose?text=" + E(SMS() + l))],
+      ["Slack", copyOpen("Slack", l, "slack://open")],
+      ["Google Chat", copyOpen("Google Chat", l, "https://chat.google.com")],
       ["ចម្លង", copyOpen("កម្មវិធីណាក៏បាន", l)],
       ["WeChat", async () => { try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង WeChat"); } catch (e) { say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); } location.href = "weixin://"; }],
       ...(navigator.share ? [["ផ្សេងៗ", async () => { try { await navigator.share({ title: "KHOEM-AI", text: SMS() + l }); } catch (e) { /* cancelled */ } }]] : [])];
@@ -176,12 +184,12 @@
     tiles.forEach(([name, fn]) => {
       const btn = h("button", { style: "display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;box-shadow:none;padding:6px 0;min-width:0;font:inherit;color:inherit" });
       const svgWrap = h("div"); svgWrap.innerHTML = '<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + (ICONS[name] || "") + "</svg>";
-      svgWrap.firstChild.style.cssText = "width:58px;height:58px;display:block;fill:initial;stroke:none";
-      btn.append(svgWrap, h("span", { style: "font-size:14px" }, name));
+      svgWrap.firstChild.style.cssText = "width:68px;height:68px;display:block;fill:initial;stroke:none";
+      btn.append(svgWrap, h("span", { style: "font-size:15px" }, name));
       btn.onclick = async () => { closeShareSheet(); await fn(); consume(); };
       grid.append(btn);
     });
-    const card = h("div", { className: "card", style: "width:100%;max-width:520px;max-height:85vh;overflow:auto;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px))" },
+    const card = h("div", { className: "card", style: "width:100%;max-width:520px;max-height:90vh;overflow:auto;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px))" },
       h("div", { className: "row", style: "justify-content:space-between" },
         h("h3", { style: "margin:0" }, "ចែករំលែកតាម"),
         h("button", { textContent: "✕", onclick: closeShareSheet })),
