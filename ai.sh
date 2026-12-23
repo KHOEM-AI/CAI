@@ -79,6 +79,7 @@ case "${1:-run}" in
   restart) stop_cai; stop_share; stop_geo; stop_lang; stop_ki; start_cai; start_share; start_geo; start_lang; start_ki ;;
   run)     start_cai && { start_share; start_geo; start_lang; start_ki; trap 'stop_cai; stop_share; stop_geo; stop_lang; stop_ki; exit' INT TERM; wait "$(cat "$PIDF")"; } ;;
   sync)    D="${CAI_UI_DIR:-$HOME/ai-project/AI/public/cai}"; mkdir -p "$D" && rm -f "$D/index.html" && cp "$ROOT/cai-scan.html" "$D/" && echo "  ✔ synced → $D" ;;
-  tunnel)  command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_share; echo "  → add the https://….trycloudflare.com address to Google Authorized origins, then open it on the other phone"; exec cloudflared tunnel --url "http://127.0.0.1:$SPORT" ;;
+  tunnel)  command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_share; echo "  → add the https://….trycloudflare.com address to Google Authorized origins, then open it on the other phone"; TF="$HOME/.cai-tunnel-url"; rm -f "$TF"; trap 'rm -f "$TF"' EXIT INT TERM
+           cloudflared tunnel --url "http://127.0.0.1:$SPORT" 2>&1 | while IFS= read -r l; do printf '%s\n' "$l"; u=$(printf '%s' "$l" | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | head -1); [ -n "$u" ] && [ "$u" != "https://api.trycloudflare.com" ] && printf '%s\n' "$u" > "$TF"; done ;;
   *) echo "usage: $0 [start|run|stop|restart|sync|tunnel]"; exit 1 ;;
 esac

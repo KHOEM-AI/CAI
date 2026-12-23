@@ -36,6 +36,7 @@
   const bLink = h("button", { textContent: "🔗 បង្កើតតំណ (គ្មានលេខ)" });
   const base = h("input", { type: "text", placeholder: "អាសយដ្ឋានសាធារណៈ (tunnel) សម្រាប់តំណ", style: "width:100%;margin-top:6px;padding:8px" });
   base.value = ls("cai:rqbase") || "";
+  (async () => { try { if (!tk()) return; const j = await call("/tunnel"); if (j && j.url && (!base.value.trim() || /trycloudflare\.com/.test(base.value))) base.value = j.url; } catch (e) {} })();
   const out = h("input", { type: "text", readOnly: true, style: "width:100%;margin-top:6px;padding:8px" });
   const bCopy = h("button", { textContent: "ចម្លង/ចែក" });
   const list = h("div", { style: "margin-top:8px" });

@@ -120,10 +120,11 @@ $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textConte
 const cspHash = (t) => "'sha256-" + crypto.createHash("sha256").update(t).digest("base64") + "'";
 const RQ_CSP = `default-src 'none'; script-src ${cspHash(/<script>([\s\S]*?)<\/script>/.exec(REQUEST_PAGE)[1])}; style-src ${cspHash(/<style>([\s\S]*?)<\/style>/.exec(REQUEST_PAGE)[1])}; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 
-export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
+export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = {}) {
   const home = os.homedir();
   dbFile ||= path.join(home, ".cai-share.json");
   pageFile ||= path.join(HERE, "cai-scan.html");
+  tunnelFile ||= path.join(os.homedir(), ".cai-tunnel-url");
   const cidFile = path.join(home, ".cai-google-client-id");
   clientId ??= (process.env.GOOGLE_CLIENT_ID || (fs.existsSync(cidFile) ? fs.readFileSync(cidFile, "utf8") : "")).trim();
   verify ||= (tok) => verifyGoogle(tok, clientId);
@@ -320,6 +321,11 @@ export function makeServer({ dbFile, clientId, verify, pageFile } = {}) {
     if (AUDIT[route]) { const e0 = me.email; res.on("finish", () => { if (res.statusCode === 200) audit(e0, AUDIT[route]); }); }
 
     if (route === "GET /me") return send(res, 200, { email: me.email, name: me.name });
+    if (route === "GET /tunnel") {
+      let u = null;
+      try { const t = fs.readFileSync(tunnelFile, "utf8").trim(); if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(t)) u = t; } catch {}
+      return send(res, 200, { url: u });
+    }
     if (route === "GET /geocode" || route === "GET /resolve" || route === "GET /myip") {
       const q = new URL(req.url, "http://x").searchParams;
       try {
