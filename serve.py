@@ -119,6 +119,10 @@ class H(h.SimpleHTTPRequestHandler):
         return self.reply(200 if p else 404, json.dumps(p or {"error": "not found"}).encode())
 
     def do_GET(self):
+        # requests through a Cloudflare tunnel must not read this phone's photo locations or stored scans
+        path = self.path.split("?")[0].rstrip("/")
+        if self.headers.get("Cf-Connecting-Ip") and path in PHOTO_PATHS | {"/photo-latest", "/ki/api/scans"}:
+            return self.reply(403, b'{"error":"local only"}')
         if self.path.split("?")[0] == "/dict":
             try:
                 with urllib.request.urlopen(DICT + "?" + urllib.parse.urlparse(self.path).query, timeout=8) as r:
