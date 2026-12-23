@@ -60,7 +60,9 @@ test("the 60 minute cap stops it", async () => {
 });
 
 test("source: only POSTs to /ki/v1/location, no token, no watchPosition, no auto start", () => {
-  assert.equal(src.split('"/ki/v1/location"').length - 1, 1);
+  assert.equal(src.split('"/v1/location"').length - 1, 1);
+  assert.ok(/kiBase\(\)\s*\+\s*"\/v1\/location"/.test(src), "must fetch kiBase() + /v1/location so a configured tunnel is used");
+  assert.ok(!/fetch\(\s*"\/ki\/v1\/location"/.test(src), "must not hardcode the local-only path");
   assert.ok(!/x-ki-token|watchPosition|localStorage\.getItem\("cai:auto"/.test(src));
   const c = {}; vm.runInNewContext(src, c); // no document -> must not mount or throw
   assert.equal(typeof c.KILocationAuto, "function");
