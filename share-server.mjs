@@ -133,12 +133,26 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   try { Object.assign(db, JSON.parse(fs.readFileSync(dbFile, "utf8"))); } catch {}
   let dirty = false;
   const save = () => { dirty = true; };
+  let lastBak = 0;
+  const backup = () => {
+    try {
+      if (Date.now() - lastBak < 6 * 3600e3) return;
+      lastBak = Date.now();
+      const dir = dbFile + ".bak.d";
+      fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+      const f = path.join(dir, new Date().toISOString().replace(/[:.]/g, "-") + ".json");
+      fs.copyFileSync(dbFile, f); fs.chmodSync(f, 0o600);
+      const all = fs.readdirSync(dir).sort();
+      while (all.length > 20) fs.rmSync(path.join(dir, all.shift()));
+    } catch {}
+  };
   const flush = () => {
     if (!dirty) return;
     dirty = false;
     const tmp = dbFile + ".tmp";
     fs.writeFileSync(tmp, JSON.stringify(db), { mode: 0o600 });
     fs.renameSync(tmp, dbFile);
+    backup();
   };
 
   const live = (s) => s.state === "active" && (s.until === null || s.until > Date.now());
