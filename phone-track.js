@@ -15,7 +15,7 @@
   let myName = "";
   const SMS = () => (myName ? "👤 " + myName + "\n\n" : "") + ["Someone asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:",
     "有人请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：",
-    "មានអ្នកស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
+    "មានអ្នកស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].concat("If you Allow, your location keeps updating until the time limit ends or it is stopped.\n同意后，位置会持续更新，直到到期或被停止。\nបើអ្នកយល់ព្រម ទីតាំងនឹងបន្តផ្ញើរហូតដល់ផុតកំណត់ ឬត្រូវបានបញ្ឈប់។").join("\n\n") + "\n\n";
   const FAULT = { 1: "ទូរសព្ទគេបដិសេធ/បិទការអនុញ្ញាតទីតាំងសម្រាប់ browser (iPhone៖ Settings > Privacy > Location Services > Safari Websites)", 2: "ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)", 3: "GPS យឺតពេក ឬមិនដំណើរការ", 4: "browser គេមិនអាចផ្ញើទីតាំងបាន (ត្រូវបើកក្នុង Safari/Chrome មិនមែន Messenger/WeChat)", 5: "គេបានបិទទំព័រ (ឬ browser/កម្មវិធីសម្អាតបិទវា) ទីតាំងឈប់" };
   const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? "ទើបតែ" : m < 60 ? m + " នាទីមុន" : Math.round(m / 60) + " ម៉ោងមុន"; };
   async function call(p, body) {
@@ -152,28 +152,41 @@
     WeChat: '<circle cx="24" cy="24" r="24" fill="#07C160"/><ellipse cx="19" cy="20" rx="9" ry="7.3" fill="#fff"/><ellipse cx="30" cy="29" rx="7.5" ry="6.2" fill="#fff"/><circle cx="16" cy="19" r="1.3" fill="#07C160"/><circle cx="22" cy="19" r="1.3" fill="#07C160"/><circle cx="27.5" cy="28" r="1.1" fill="#07C160"/><circle cx="32.5" cy="28" r="1.1" fill="#07C160"/>',
     Email: '<rect x="2" y="2" width="44" height="44" rx="12" fill="#5B6472"/><path d="M11 17h26v14H11z" fill="#fff"/><path d="M11 17l13 9 13-9" stroke="#5B6472" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
   };
+  [["SMS","#34A853","SMS"],["Signal","#3A76F0","Sg"],["Zalo","#0068FF","Za"],["KakaoTalk","#3C1E1E","Ka"],["Teams","#5059C9","T"],["ចម្លង","#5B6472","⧉"]]
+    .forEach(([n, c, t]) => { ICONS[n] = '<circle cx="24" cy="24" r="24" fill="' + c + '"/><text x="24" y="30" text-anchor="middle" font-size="' + (t.length > 2 ? 13 : 18) + '" font-weight="700" fill="#fff">' + t + '</text>'; });
+  const copyOpen = (name, l, url) => async () => {
+    try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង " + name); } catch (e) { out.value = l; return say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); }
+    if (url) location.href = url;
+  };
   let shareSheet = null;
   function closeShareSheet() { if (shareSheet) { shareSheet.remove(); shareSheet = null; } }
   function openShareSheet() {
     const l = okLink(); if (!l) return;
     closeShareSheet();
     const tiles = [...APPS.map(([name, mk]) => [name, () => { openApp(mk(SMS(), l, lastPhone || "")); say("បើក " + name + " · ជ្រើសអ្នកទទួល ហើយចុចផ្ញើ"); }]),
+      ["SMS", () => sendSms(lastPhone, l)],
+      ["Signal", copyOpen("Signal", l, "sgnl://")],
+      ["Zalo", copyOpen("Zalo", l, "zalo://")],
+      ["KakaoTalk", copyOpen("KakaoTalk", l, "kakaotalk://")],
+      ["Teams", () => openApp("https://teams.microsoft.com/share?href=" + E(l) + "&msgText=" + E(SMS()))],
+      ["ចម្លង", copyOpen("កម្មវិធីណាក៏បាន", l)],
       ["WeChat", async () => { try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង WeChat"); } catch (e) { say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); } location.href = "weixin://"; }],
       ...(navigator.share ? [["ផ្សេងៗ", async () => { try { await navigator.share({ title: "KHOEM-AI", text: SMS() + l }); } catch (e) { /* cancelled */ } }]] : [])];
-    const grid = h("div", { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px" });
+    const grid = h("div", { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;margin-top:18px" });
     tiles.forEach(([name, fn]) => {
-      const btn = h("button", { style: "display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px;font:inherit;color:inherit" });
+      const btn = h("button", { style: "display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;box-shadow:none;padding:6px 0;min-width:0;font:inherit;color:inherit" });
       const svgWrap = h("div"); svgWrap.innerHTML = '<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + (ICONS[name] || "") + "</svg>";
-      btn.append(svgWrap, h("span", { style: "font-size:12px" }, name));
-      btn.onclick = () => { closeShareSheet(); fn(); consume(); };
+      svgWrap.firstChild.style.cssText = "width:58px;height:58px;display:block;fill:initial;stroke:none";
+      btn.append(svgWrap, h("span", { style: "font-size:14px" }, name));
+      btn.onclick = async () => { closeShareSheet(); await fn(); consume(); };
       grid.append(btn);
     });
-    const card = h("div", { className: "card", style: "max-width:360px;margin:auto" },
+    const card = h("div", { className: "card", style: "width:100%;max-width:520px;max-height:85vh;overflow:auto;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px))" },
       h("div", { className: "row", style: "justify-content:space-between" },
         h("h3", { style: "margin:0" }, "ចែករំលែកតាម"),
         h("button", { textContent: "✕", onclick: closeShareSheet })),
       grid);
-    shareSheet = h("div", { style: "position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(0,0,0,.4)" }, card);
+    shareSheet = h("div", { style: "position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;background:rgba(0,0,0,.4)" }, card);
     shareSheet.onclick = e => { if (e.target === shareSheet) closeShareSheet(); };
     document.body.append(shareSheet);
   }
