@@ -136,10 +136,41 @@
     ["Viber", (t, l) => "viber://forward?text=" + E(t + l)],
     ["Email", (t, l) => "mailto:?subject=" + E("Location request") + "&body=" + E(t + l)],
   ];
+  const ICONS = {
+    Telegram: '<circle cx="24" cy="24" r="24" fill="#2AABEE"/><path d="M35 15L13 23.5c-1.3.5-1.3 1.2-.2 1.5l5.6 1.8 2.2 6.8c.3.8.6 1.1 1.2 1.1.6 0 .9-.3 1.3-.7l3-2.9 6.2 4.6c1.1.6 1.9.3 2.2-1l4-19c.4-1.7-.6-2.4-1.5-2.2z" fill="#fff"/>',
+    WhatsApp: '<circle cx="24" cy="24" r="24" fill="#25D366"/><path d="M24 12a12 12 0 00-10.3 18.1L12 36l6.1-1.6A12 12 0 1024 12z" fill="#fff"/><path d="M19 18c.4-.8 1-.8 1.4-.8.3 0 .7 0 1 .9.3.8 1 2.6 1.1 2.8.1.2.1.5 0 .7-.2.3-.3.5-.5.7l-.6.7c-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.4 1.3 2.6 1.7 3 1.9.4.2.6.1.8-.1l1-1.2c.3-.3.5-.3.8-.2l2.5 1.2c.3.2.5.3.6.5.1.2.1 1-.3 1.9-.4.9-2 1.8-2.8 1.9-.7.1-1.6.2-5.1-1.1-4.3-1.7-7-6-7.2-6.3-.2-.3-1.7-2.3-1.7-4.4 0-2 1-3 1.4-3.4z" fill="#25D366"/>',
+    Messenger: '<circle cx="24" cy="24" r="24" fill="#8A3AB9"/><path d="M24 11c-7.2 0-13 5.3-13 12 0 3.8 1.9 7.2 4.9 9.5V38l4.5-2.5c1.1.3 2.3.5 3.6.5 7.2 0 13-5.3 13-12s-5.8-12-13-12z" fill="#fff"/><path d="M17 27.5l4.3-5 3 3 4.6-3-4.4 5-3-3z" fill="#8A3AB9"/>',
+    Line: '<rect x="2" y="2" width="44" height="44" rx="14" fill="#06C755"/><path d="M14 20v9M18 20v9M34 20h-6v9h6M28 24.5h-6M18.5 20L14 26v3" stroke="#fff" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+    Viber: '<circle cx="24" cy="24" r="24" fill="#7360F2"/><path d="M24 13c-6.6 0-11 4.1-11 10.3 0 3.7 1.9 7 5 9v5l4.8-3c.4 0 .8.1 1.2.1 6.6 0 11-4.1 11-10.3S30.6 13 24 13z" fill="#fff"/><path d="M19.5 20.5c0-.8.6-1.4 1.4-1.4s1.4.6 1.4 1.4m3.2 0c0-.8.6-1.4 1.4-1.4s1.4.6 1.4 1.4M19 25.5c0 2.5 2.2 4.5 5 4.5s5-2 5-4.5" stroke="#7360F2" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+    WeChat: '<circle cx="24" cy="24" r="24" fill="#07C160"/><ellipse cx="19" cy="20" rx="9" ry="7.3" fill="#fff"/><ellipse cx="30" cy="29" rx="7.5" ry="6.2" fill="#fff"/><circle cx="16" cy="19" r="1.3" fill="#07C160"/><circle cx="22" cy="19" r="1.3" fill="#07C160"/><circle cx="27.5" cy="28" r="1.1" fill="#07C160"/><circle cx="32.5" cy="28" r="1.1" fill="#07C160"/>',
+    Email: '<rect x="2" y="2" width="44" height="44" rx="12" fill="#5B6472"/><path d="M11 17h26v14H11z" fill="#fff"/><path d="M11 17l13 9 13-9" stroke="#5B6472" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>',
+  };
+  let shareSheet = null;
+  function closeShareSheet() { if (shareSheet) { shareSheet.remove(); shareSheet = null; } }
+  function openShareSheet() {
+    const l = okLink(); if (!l) return;
+    closeShareSheet();
+    const tiles = [...APPS.map(([name, mk]) => [name, () => { openApp(mk(SMS(), l, lastPhone || "")); say("បើក " + name + " · ជ្រើសអ្នកទទួល ហើយចុចផ្ញើ"); }]),
+      ["WeChat", async () => { try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង WeChat"); } catch (e) { say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); } location.href = "weixin://"; }]];
+    const grid = h("div", { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px" });
+    tiles.forEach(([name, fn]) => {
+      const btn = h("button", { style: "display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:4px;font:inherit;color:inherit" });
+      const svgWrap = h("div"); svgWrap.innerHTML = '<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + (ICONS[name] || "") + "</svg>";
+      btn.append(svgWrap, h("span", { style: "font-size:12px" }, name));
+      btn.onclick = () => { closeShareSheet(); fn(); };
+      grid.append(btn);
+    });
+    const card = h("div", { className: "card", style: "max-width:360px;margin:auto" },
+      h("div", { className: "row", style: "justify-content:space-between" },
+        h("h3", { style: "margin:0" }, "ចែករំលែកតាម"),
+        h("button", { textContent: "✕", onclick: closeShareSheet })),
+      grid);
+    shareSheet = h("div", { style: "position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(0,0,0,.4)" }, card);
+    shareSheet.onclick = e => { if (e.target === shareSheet) closeShareSheet(); };
+    document.body.append(shareSheet);
+  }
   const shareRow = h("div", { className: "row", style: "margin-top:6px;gap:6px;flex-wrap:wrap" });
-  APPS.forEach(([name, mk]) => shareRow.append(h("button", { textContent: name, onclick: () => { const l = okLink(); if (!l) return; openApp(mk(SMS(), l, lastPhone || "")); say("បើក " + name + " · ជ្រើសអ្នកទទួល ហើយចុចផ្ញើ"); } })));
-  shareRow.append(h("button", { textContent: "WeChat", onclick: async () => { const l = okLink(); if (!l) return; try { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លងសារ · បិទភ្ជាប់ក្នុង WeChat"); } catch (e) { say("ចម្លងមិនបាន · ចម្លងតំណដោយដៃ"); } location.href = "weixin://"; } }));
-  shareRow.prepend(h("button", { textContent: "📤 ចែករំលែក · ជ្រើសកម្មវិធីណាក៏បាន", onclick: async () => { const l = okLink(); if (!l) return; try { if (navigator.share) await navigator.share({ title: "KHOEM-AI", text: SMS() + l }); else { await navigator.clipboard.writeText(SMS() + l); say("បានចម្លង · បិទភ្ជាប់ក្នុងកម្មវិធីណាក៏បាន"); } } catch (e) { if (e && e.name !== "AbortError") { try { await navigator.clipboard.writeText(SMS() + l); say("ចែករំលែកមិនបាន · បានចម្លងសារ"); } catch (e2) {} } } } }));
+  shareRow.append(h("button", { textContent: "📤 ចែករំលែក · ជ្រើសកម្មវិធីណាក៏បាន", onclick: openShareSheet }));
   bCopy.parentNode.after(shareRow);
   bSms.onclick = () => {
     if (!out.value) return say("បង្កើតតំណជាមុន");
