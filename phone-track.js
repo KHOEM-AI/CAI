@@ -13,7 +13,7 @@
   const GO = ls("cai:go") || "https://khoem-ai.github.io/go/r.html";
   const mkLink = (b, tok) => /trycloudflare\.com/.test(b) ? GO + "#" + tok : b + "/rq/" + tok;
   let myName = "";
-  const SMS = () => ["Someone asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:",
+  const SMS = () => (myName ? "👤 " + myName + "\n\n" : "") + ["Someone asked to see your location. Open the link to Allow or Decline. Nothing is sent unless you tap Allow:",
     "有人请求查看你的位置。打开链接选择同意或拒绝。除非你点击“同意”，否则不会发送任何内容：",
     "មានអ្នកស្នើសុំមើលទីតាំងរបស់អ្នក។ សូមបើកតំណដើម្បីយល់ព្រម ឬបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម៖"].join("\n\n") + "\n\n";
   const FAULT = { 1: "ទូរសព្ទគេបដិសេធ/បិទការអនុញ្ញាតទីតាំងសម្រាប់ browser (iPhone៖ Settings > Privacy > Location Services > Safari Websites)", 2: "ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)", 3: "GPS យឺតពេក ឬមិនដំណើរការ", 4: "browser គេមិនអាចផ្ញើទីតាំងបាន (ត្រូវបើកក្នុង Safari/Chrome មិនមែន Messenger/WeChat)", 5: "គេបានបិទទំព័រ (ឬ browser/កម្មវិធីសម្អាតបិទវា) ទីតាំងឈប់" };
