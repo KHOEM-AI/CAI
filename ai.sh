@@ -81,5 +81,7 @@ case "${1:-run}" in
   sync)    D="${CAI_UI_DIR:-$HOME/ai-project/AI/public/cai}"; mkdir -p "$D" && rm -f "$D/index.html" && cp "$ROOT/cai-scan.html" "$D/" && echo "  ✔ synced → $D" ;;
   tunnel)  command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_share; echo "  → add the https://….trycloudflare.com address to Google Authorized origins, then open it on the other phone"; TF="$HOME/.cai-tunnel-url"; rm -f "$TF"; trap 'rm -f "$TF"' EXIT INT TERM
            cloudflared tunnel --url "http://127.0.0.1:$SPORT" 2>&1 | while IFS= read -r l; do printf '%s\n' "$l"; u=$(printf '%s' "$l" | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | head -1); [ -n "$u" ] && [ "$u" != "https://api.trycloudflare.com" ] && printf '%s\n' "$u" > "$TF"; done ;;
-  *) echo "usage: $0 [start|run|stop|restart|sync|tunnel]"; exit 1 ;;
+  tunnel-ki) command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_cai; start_ki; echo "  → once a URL appears, open the app, go to Settings, paste <URL>/ki/api into \"KI server URL\", tap OK"; TF="$HOME/.cai-tunnel-ki-url"; rm -f "$TF"; trap 'rm -f "$TF"' EXIT INT TERM
+           cloudflared tunnel --url "http://127.0.0.1:$PORT" 2>&1 | while IFS= read -r l; do printf '%s\n' "$l"; u=$(printf '%s' "$l" | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | head -1); [ -n "$u" ] && [ "$u" != "https://api.trycloudflare.com" ] && printf '%s\n' "$u" > "$TF"; done ;;
+  *) echo "usage: $0 [start|run|stop|restart|sync|tunnel|tunnel-ki]"; exit 1 ;;
 esac
