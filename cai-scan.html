@@ -220,7 +220,7 @@ async function rescan(){const s=ses.shots[ses.shots.length-1];busy(1);say('ក�
 async function run(files,mode,append){if(!append||!ses||ses.mode!==mode){ses={id:'s'+Date.now(),time:new Date().toISOString(),mode,shots:[],adj:{}};mapOn=0;place=''}
  busy(1);let i=0,ok=0;for(const f of files){i++;if(!/^image\//.test(f.type)||f.size>25e6){toast('ឯកសារមិនត្រឹមត្រូវ (ត្រូវជារូប ≤ 25MB)');continue}
   say('កំពុងវិភាគ '+i+'/'+files.length+'…');try{ses.shots.push(await one(f));ok++}catch(e){say('វិភាគមិនបាន: '+e.message,'er')}}
- busy(0,ok);if(ok)say('វិភាគរួច · សូមពិនិត្យលទ្ធផល','ok');renderOut()}
+ busy(0,ok);if(ok)say('វិភាគរួច · សូមពិនិត្យលទ្ធផល','ok');renderOut();return ok}
 function totals(){const t={};if(!ses)return t;const ks=new Set();ses.shots.forEach(s=>Object.keys(cn(s)).forEach(k=>ks.add(k)));Object.keys(ses.adj).forEach(k=>ks.add(k));
  ks.forEach(k=>{const a=ses.shots.map(s=>cn(s)[k]||0),b=a.length?(cfg.agg==='max'?Math.max(...a):a.reduce((x,y)=>x+y,0)):0,v=b+(ses.adj[k]||0);if(v>0)t[k]=v});return t}
 const sgps=()=>ses&&(ses.shots.find(s=>s.gps)||{}).gps||null,anyg=()=>sgps()||(ses&&ses.gps)||window.__me||null;
@@ -411,7 +411,7 @@ $$('.side button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;if(a==='cam')ca
  else if(a==='map'){const g=anyg();g?window.open(mapUrl(g),'_blank','noopener'):toast('មិនទាន់មានទីតាំង')}else info()});
 function rp(){$('#rp').textContent=ring?'រូប '+ring+'/'+cfg.rs:'';$('#rn').innerHTML='<b>'+(ring?'បន្ទាប់ ('+(ring+1)+')':'ចាប់ផ្តើម')+'</b>'}
 $('#rn').onclick=()=>{if(ring>=cfg.rs)return toast('គ្រប់ហើយ ចុច "បញ្ចប់"');$('#fr').click()};
-$('#fr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;await run([f],'360',ring>0);ring++;rp();if(ring>=cfg.rs)say('ថតគ្រប់ '+cfg.rs+' រូប · ចុច "បញ្ចប់"')};
+$('#fr').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!await run([f],'360',ring>0))return;ring++;rp();if(ring>=cfg.rs)say('ថតគ្រប់ '+cfg.rs+' រូប · ចុច "បញ្ចប់"')};
 $('#rf').onclick=()=>{ring=0;rp();toast('បញ្ចប់ 360° · កែលេខ +/− ហើយ Save')};
 $('#gk').onclick=async()=>{say('កំពុងយកទីតាំង…');const g=await devGps();if(!g){say('យកទីតាំងមិនបាន (បើកការអនុញ្ញាត GPS)');return}let id=ls.get('cai:dev',null);if(!id){id='cai-'+Math.random().toString(36).slice(2,8);ls.set('cai:dev',id)}try{const r=await fetch(KI.replace(/\/api$/,'')+'/v1/location',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({deviceId:id,lat:g.lat,lng:g.lon,accuracy:g.acc,ts:Date.now()})});say(r.ok?'ផ្ញើទីតាំងទៅ KI ✔':'KI error '+r.status)}catch(e){say('KI មិនឆ្លើយតប')}};
 $('#gd').onclick=async()=>{say('កំពុងយកទីតាំង…');const g=await devGps();if(g){if(ses){ses.gps=g;renderOut()}else{window.__me=g;mapOn=1}}else if(!ses)toast('ថតរូបជាមុន');say(g?'បានទីតាំង':'យកទីតាំងមិនបាន (បើកការអនុញ្ញាត GPS)');renderGps()};
