@@ -108,11 +108,17 @@
       if (!navigator.geolocation) return ok(null);
       navigator.geolocation.getCurrentPosition((p) => ok(p), () => ok(null), { enableHighAccuracy: true, timeout: 10000 });
     });
+    const kiBase = () => {
+      let v = "";
+      try { v = JSON.parse(localStorage.getItem("cai:kiapi")) || ""; } catch (e) { /* none */ }
+      v = (typeof v === "string" ? v.trim() : "").replace(/\/+$/, "");
+      return v ? v.replace(/\/api$/, "") : "/ki";
+    };
     const send = async () => {
       const p = await getPos();
       if (!p) return "gps";
       try {
-        const r = await fetch("/ki/v1/location", {
+        const r = await fetch(kiBase() + "/v1/location", {
           method: "POST", headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ deviceId: devId(), lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), accuracy: Math.round(p.coords.accuracy), ts: Date.now() }),
         });
