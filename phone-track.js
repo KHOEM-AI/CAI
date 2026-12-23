@@ -170,7 +170,7 @@
     document.body.append(shareSheet);
   }
   const shareRow = h("div", { className: "row", style: "margin-top:6px;gap:6px;flex-wrap:wrap" });
-  shareRow.append(h("button", { textContent: "📤 ចែករំលែក · ជ្រើសកម្មវិធីណាក៏បាន", onclick: openShareSheet }));
+  shareRow.prepend(h("button", { textContent: "📤 ចែករំលែក · ជ្រើសកម្មវិធីណាក៏បាន", onclick: openShareSheet }));
   bCopy.parentNode.after(shareRow);
   bSms.onclick = () => {
     if (!out.value) return say("បង្កើតតំណជាមុន");
