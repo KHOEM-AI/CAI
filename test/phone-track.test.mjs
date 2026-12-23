@@ -17,3 +17,9 @@ test("phone card keeps its features (fails if a restore drops them)", () => {
 test("phone card never reads the device location itself", () => {
   assert.ok(!/geolocation/.test(src));
 });
+
+test("owner map is a Leaflet pin with accuracy circle (not an iframe) and keeps the Google Maps link", () => {
+  assert.ok(src.includes("drawMap") && src.includes("L.marker") && src.includes("L.circle"));
+  assert.ok(!src.includes("mFrame") && !src.includes('h("iframe"'));
+  assert.ok(src.includes("google.com/maps"));
+});

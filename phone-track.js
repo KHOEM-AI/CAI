@@ -42,8 +42,25 @@
   const list = h("div", { style: "margin-top:8px" });
   const mapBox = h("div", { style: "display:none;margin-top:8px" });
   const mInfo = h("div", { style: "font-weight:600" }), mLinks = h("div", { className: "row", style: "margin-top:4px;gap:8px;flex-wrap:wrap" }), mPlace = h("div", { className: "mu", style: "margin-top:4px" });
-  const mFrame = h("iframe", { referrerPolicy: "no-referrer", style: "width:100%;height:260px;border:0;border-radius:12px;margin-top:6px" });
-  mapBox.append(mInfo, mLinks, mPlace, mFrame);
+  const mDiv = h("div", { className: "rqmap", style: "width:100%;height:260px;border-radius:12px;margin-top:6px;position:relative;z-index:0" });
+  mapBox.append(mInfo, mLinks, mPlace, mDiv);
+  let lmap = null, lmk = null, lci = null;
+  const loadLeaflet = () => new Promise((ok, no) => {
+    if (window.L) return ok();
+    const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "vendor/jsdelivr/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(c);
+    const j = document.createElement("script"); j.src = "vendor/jsdelivr/leaflet@1.9.4/dist/leaflet.js"; j.onload = ok; j.onerror = no; document.head.appendChild(j);
+  });
+  async function drawMap(l) {
+    try {
+      await loadLeaflet();
+      const p = [l.lat, l.lon];
+      if (!lmap) { lmap = L.map(mDiv).setView(p, 17); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(lmap); }
+      lmap.setView(p, 17);
+      if (lmk) lmk.setLatLng(p); else lmk = L.marker(p).addTo(lmap);
+      if (lci) { lci.setLatLng(p); lci.setRadius(l.acc || 0); } else lci = L.circle(p, { radius: l.acc || 0 }).addTo(lmap);
+      setTimeout(() => lmap.invalidateSize(), 200);
+    } catch (e) { mPlace.textContent = "ផែនទីមិនទាន់ផ្ទុក · ចុចតំណ Google Maps ខាងលើ"; }
+  }
   let mapId = null, mapKey = "";
   const msg = h("div", { className: "mu", style: "margin-top:6px" });
   const card = h("div", { className: "card", id: "sh-phone" },
@@ -164,7 +181,7 @@
     const key = r.id + "|" + l.lat + "|" + l.lon;
     if (key !== mapKey) {
       mapKey = key; mPlace.textContent = place[l.lat.toFixed(4) + "," + l.lon.toFixed(4)] || "";
-      mFrame.src = "https://www.openstreetmap.org/export/embed.html?bbox=" + (l.lon - .004) + "," + (l.lat - .003) + "," + (l.lon + .004) + "," + (l.lat + .003) + "&layer=mapnik&marker=" + l.lat + "," + l.lon;
+      drawMap(l);
     }
   }
   async function refresh() {
