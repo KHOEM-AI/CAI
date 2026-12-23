@@ -1,0 +1,42 @@
+# Publishes the browser-only part of the app (photo scan, count, photo location, map) to GitHub Pages.
+# Only the files the page loads are copied: no server code, no tests, no database.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          set -e
+          mkdir _site
+          cp cai-scan.html _site/cai-scan.html
+          cp cai-scan.html _site/index.html
+          for f in $(grep -o 'src="[A-Za-z0-9_.-]*\.js"' cai-scan.html | sed 's/src="//; s/"$//'); do cp "$f" _site/; done
+          cp sw.js manifest.webmanifest icon-192.png icon-512.png _site/
+          for d in geo roads vendor tess; do [ -d "$d" ] && cp -r "$d" _site/; done
+          touch _site/.nojekyll
+          du -sh _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
