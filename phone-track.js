@@ -250,6 +250,22 @@
     if (!pick) { pick = j.requests.filter(x => x.loc).sort((a, b) => b.loc.t - a.loc.t)[0] || null; mapId = pick ? pick.id : null; }
     paintMap(pick);
   }
+  const CP = '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/>', STOP = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
+  const PICK = [["ឈ្មោះទីកន្លែង","pin"],["ផែនទី","map"],["ពិនិត្យលេខ","check"],["គ្មានលេខ","link"],["បង្កើតតំណសុំ","send"],["ចែក","share"],["SMS","send"],["💬","send"],["📋",CP],["បញ្ឈប់",STOP],["🗑","trash"],["✕","close"],["📞","phone"]];
+  const icons = root => root.querySelectorAll("button,h3").forEach(b => {
+    if (b.querySelector("svg")) return;
+    const hit = PICK.find(x => b.textContent.includes(x[0]));
+    if (!hit) return;
+    b.childNodes.forEach(n => { if (n.nodeType === 3) n.nodeValue = n.nodeValue.replace(/(📞|🔗|💬|📤|📋|🗑|✕)\uFE0F?\s*/gu, ""); });
+    if (!b.textContent.trim()) b.setAttribute("aria-label", b.title || hit[1]);
+    const v = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    v.setAttribute("viewBox", "0 0 24 24"); v.setAttribute("class", "icn"); v.setAttribute("aria-hidden", "true");
+    v.innerHTML = hit[1][0] === "<" ? hit[1] : '<use href="#i-' + hit[1] + '"/>';
+    b.prepend(v, b.textContent.trim() ? " " : "");
+  });
+  new MutationObserver(() => icons(card)).observe(card, { childList: true, subtree: true });
+  new MutationObserver(() => { if (shareSheet) icons(shareSheet); }).observe(document.body, { childList: true });
+  icons(card);
   setInterval(() => { const v = document.getElementById("v-share"); if (v && !v.classList.contains("hide")) refresh(); }, 20000);
   document.addEventListener("click", () => setTimeout(refresh, 400), true);
   refresh();
