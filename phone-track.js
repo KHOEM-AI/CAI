@@ -48,12 +48,8 @@
   const mDiv = h("div", { className: "rqmap", style: "width:100%;height:260px;border-radius:12px;margin-top:6px;position:relative;z-index:0" });
   mapBox.append(mInfo, mLinks, mPlace, mDiv);
   mLinks.append(btnCenter, btnNav);
-    const ICN_CENTER = '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  const ICN_NAV = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2L19 21L12 17L5 21Z" fill="currentColor"/></svg>';
-  const btnCenter = h("button", { title: "ផ្លាស់ទៅទីតាំង", style: "display:inline-flex;align-items:center;gap:4px" }, h("span", { textContent: "ទីតាំង" }));
-  btnCenter.firstChild.before((() => { const d = document.createElement("span"); d.innerHTML = ICN_CENTER; return d.firstChild; })());
-  const btnNav = h("button", { title: "នាំផ្លូវទៅគោលដៅ", style: "display:inline-flex;align-items:center;gap:4px" }, h("span", { textContent: "នាំផ្លូវ" }));
-  btnNav.firstChild.before((() => { const d = document.createElement("span"); d.innerHTML = ICN_NAV; return d.firstChild; })());
+    const btnCenter = h("button", { title: "ផ្លាស់ទៅទីតាំង", textContent: "ទីតាំង" });
+  const btnNav = h("button", { title: "នាំផ្លូវទៅគោលដៅ", textContent: "នាំផ្លូវ" });
   let curLoc = null;
   btnCenter.onclick = () => { if (curLoc && lmap) { lmap.setView([curLoc.lat, curLoc.lon], 17); if (lmk) lmk.setLatLng([curLoc.lat, curLoc.lon]); } };
   btnNav.onclick = () => { if (curLoc) openApp("https://www.google.com/maps/dir/?api=1&destination=" + curLoc.lat + "," + curLoc.lon + "&travelmode=driving"); };
@@ -285,7 +281,7 @@
     paintMap(pick);
   }
   const CP = '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 011-1h10"/>', STOP = '<rect x="6" y="6" width="12" height="12" rx="2"/>';
-  const PICK = [["ឈ្មោះទីកន្លែង","pin"],["ផែនទី","map"],["ពិនិត្យលេខ","check"],["គ្មានលេខ","link"],["បង្កើតតំណសុំ","send"],["ចែក","share"],["SMS","send"],["💬","send"],["📋",CP],["បញ្ឈប់",STOP],["🗑","trash"],["✕","close"],["📞","phone"]];
+  const PICK = [["ឈ្មោះទីកន្លែង","pin"],["ផែនទី","map"],["ពិនិត្យលេខ","check"],["គ្មានលេខ","link"],["បង្កើតតំណសុំ","send"],["ចែក","share"],["SMS","send"],["💬","send"],["📋",CP],["បញ្ឈប់",STOP],["🗑","trash"],["✕","close"],["📞","phone"],["ទីតាំង","locate"],["នាំផ្លូវ","nav"]];
   const icons = root => root.querySelectorAll("button,h3").forEach(b => {
     if (b.querySelector("svg")) return;
     const hit = PICK.find(x => b.textContent.includes(x[0]));
