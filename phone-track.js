@@ -47,16 +47,6 @@
   const mInfo = h("div", { style: "font-weight:600" }), mLinks = h("div", { className: "row", style: "margin-top:4px;gap:8px;flex-wrap:wrap" }), mPlace = h("div", { className: "mu", style: "margin-top:4px" });
   const mDiv = h("div", { className: "rqmap", style: "width:100%;height:260px;border-radius:12px;margin-top:6px;position:relative;z-index:0" });
   mapBox.append(mInfo, mLinks, mPlace, mDiv);
-    const ICN_CENTER = '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
-  const ICN_NAV = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2L19 21L12 17L5 21Z" fill="currentColor"/></svg>';
-  const btnCenter = h("button", { title: "ផ្លាស់ទៅទីតាំង", style: "display:inline-flex;align-items:center;gap:4px" }, h("span", { textContent: "ទីតាំង" }));
-  btnCenter.firstChild.before((() => { const d = document.createElement("span"); d.innerHTML = ICN_CENTER; return d.firstChild; })());
-  const btnNav = h("button", { title: "នាំផ្លូវទៅគោលដៅ", style: "display:inline-flex;align-items:center;gap:4px" }, h("span", { textContent: "នាំផ្លូវ" }));
-  btnNav.firstChild.before((() => { const d = document.createElement("span"); d.innerHTML = ICN_NAV; return d.firstChild; })());
-  let curLoc = null;
-  btnCenter.onclick = () => { if (curLoc && lmap) { lmap.setView([curLoc.lat, curLoc.lon], 17); if (lmk) lmk.setLatLng([curLoc.lat, curLoc.lon]); } };
-  btnNav.onclick = () => { if (curLoc) openApp("https://www.google.com/maps/dir/?api=1&destination=" + curLoc.lat + "," + curLoc.lon + "&travelmode=driving"); };
-  mLinks.append(btnCenter, btnNav);
   let lmap = null, lmk = null, lci = null;
   const loadLeaflet = () => new Promise((ok, no) => {
     if (window.L) return ok();
@@ -233,11 +223,22 @@
   const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
   const gm = l => "https://www.google.com/maps?q=" + l.lat + "," + l.lon;
   const place = {};
+  const goBtn = (title, d, url) => {
+    const b = h("button", { title, onclick: () => openApp(url) });
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
+    b.setAttribute("aria-label", title);
+    return b;
+  };
+  const goRow = l => {
+    const dir = "https://www.google.com/maps/dir/?api=1&destination=" + l.lat + "," + l.lon;
+    return h("div", { style: "display:flex;gap:6px;justify-content:flex-end;margin-bottom:4px" },
+      goBtn("មើលផ្លូវទៅគោលដៅ", "M9 14L4 9l5-5M4 9h10a6 6 0 016 6v5", dir),
+      goBtn("ជិះទៅភ្លាម", "M12 3l7 18-7-4-7 4z", dir + "&dir_action=navigate"));
+  };
   function paintMap(r) {
     const l = r && r.loc;
     if (!l) { mapBox.style.display = "none"; return; }
     mapBox.style.display = "block";
-    curLoc = l;
     mInfo.textContent = "📍 " + (r.phone || r.label || "link") + " · " + ago(l.t) + " · ±" + Math.round(l.acc) + "ម · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5);
     mLinks.textContent = "";
     mLinks.append(h("a", { href: gm(l), target: "_blank", rel: "noopener noreferrer", textContent: "Google Maps" }),
@@ -268,7 +269,7 @@
         h("span", {}, h("b", { textContent: (r.phone || ("🔗 " + (r.label || "link"))) + (() => { const x = CO.find(c => String(r.phone).startsWith("+" + c[1] + " ")); return x ? " · " + x[0] : ""; })(), style: "min-width:0" }), h("br"),
           h("span", { className: "mu", textContent: ST[r.state] + (r.dev ? " · " + r.dev : "") + (r.granted ? " " + fmt(r.granted) : "") + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ " + (r.fault.code >= 5 ? "" : "គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ ") + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 && !(r.fault && r.fault.code === 6 && r.fault.t > l.t) ? " · ចាំគេបើកទំព័រវិញ (បានយល់ព្រមរួចហើយ · ចុងក្រោយ " + ago(l.t) + ")" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) + " (" + ago(l.t) + ")" : "") })));
       const btns = h("span");
-      if (l) btns.append(h("button", { textContent: "ផែនទី", onclick: () => { mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
+      if (l) btns.append(goRow(l), h("button", { textContent: "ផែនទី", onclick: () => { mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
       const tkn = tokGet()[r.id];
       if ((r.state === "pending" || r.state === "granted") && tkn) {
         const lk = mkLink(baseUrl(), tkn);
