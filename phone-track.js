@@ -184,7 +184,7 @@
     const grid = h("div", { style: "display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;margin-top:18px" });
     tiles.forEach(([name, fn]) => {
       const btn = h("button", { style: "display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;box-shadow:none;padding:6px 0;min-width:0;font:inherit;color:inherit" });
-      const svgWrap = h("div"); svgWrap.innerHTML = '<svg width="48" height="48" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + (ICONS[name] || "") + "</svg>";
+      const svgWrap = h("div"); svgWrap.innerHTML = '<svg style="width:56px;height:56px;stroke:none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + (ICONS[name] || "") + "</svg>";
       svgWrap.firstChild.style.cssText = "width:68px;height:68px;display:block;fill:initial;stroke:none";
       btn.append(svgWrap, h("span", { style: "font-size:15px" }, name));
       btn.onclick = async () => { closeShareSheet(); await fn(); consume(); };
