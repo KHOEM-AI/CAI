@@ -122,6 +122,8 @@ $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textConte
 // Only the exact inline script and style of this page may run (hash allow-list): injected code cannot execute, even if a name or number were ever mis-escaped.
 const cspHash = (t) => "'sha256-" + crypto.createHash("sha256").update(t).digest("base64") + "'";
 const RQ_CSP = `default-src 'none'; script-src ${cspHash(/<script>([\s\S]*?)<\/script>/.exec(REQUEST_PAGE)[1])}; style-src ${cspHash(/<style>([\s\S]*?)<\/style>/.exec(REQUEST_PAGE)[1])}; style-src-attr 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+const LINK_CSP = `default-src 'none'; script-src ${cspHash(/<script>([\s\S]*?)<\/script>/.exec(LINK_PAGE)[1])}; style-src ${cspHash(/<style>([\s\S]*?)<\/style>/.exec(LINK_PAGE)[1])}; style-src-attr 'unsafe-inline'; connect-src 'self'; frame-src https://www.openstreetmap.org; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
+const LINK_HDR = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": LINK_CSP, "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()", "Cross-Origin-Opener-Policy": "same-origin" };
 
 export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = {}) {
   const home = os.homedir();
@@ -131,6 +133,10 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   const cidFile = path.join(home, ".cai-google-client-id");
   clientId ??= (process.env.GOOGLE_CLIENT_ID || (fs.existsSync(cidFile) ? fs.readFileSync(cidFile, "utf8") : "")).trim();
   verify ||= (tok) => verifyGoogle(tok, clientId);
+  // origins allowed to call the API from a browser: this phone's own app + anything listed in CAI_CORS_ORIGINS / ~/.cai-cors-origins
+  const corsFile = path.join(home, ".cai-cors-origins");
+  const corsList = new Set(["http://localhost:5180", "http://127.0.0.1:5180", "http://localhost:5181", "http://127.0.0.1:5181",
+    ...String(process.env.CAI_CORS_ORIGINS || (fs.existsSync(corsFile) ? fs.readFileSync(corsFile, "utf8") : "")).split(/[\s,]+/).filter(Boolean).map((x) => x.replace(/\/+$/, ""))]);
 
   let db = { sessions: {}, shares: {}, devices: {}, loc: {}, blocks: {}, devkeys: {}, links: {}, scans: {}, hist: {}, hset: {}, requests: {} };
   try { Object.assign(db, JSON.parse(fs.readFileSync(dbFile, "utf8"))); } catch {}
@@ -258,11 +264,17 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   async function handle(req, res) {
     const o = req.headers.origin;
     if (o) {
-      res.setHeader("Access-Control-Allow-Origin", o);
-      res.setHeader("Vary", "Origin");
-      res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
-      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-      res.setHeader("Access-Control-Allow-Private-Network", "true");
+      let same = false; try { same = new URL(o).host === req.headers.host; } catch {}
+      if (same || corsList.has(o)) {
+        res.setHeader("Access-Control-Allow-Origin", o);
+        res.setHeader("Vary", "Origin");
+        res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+        if (req.headers["access-control-request-private-network"] === "true") res.setHeader("Access-Control-Allow-Private-Network", "true");
+      } else if (req.method !== "GET" && req.method !== "HEAD") {
+        res.writeHead(403, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+        return res.end('{"error":"origin"}');
+      }
     }
     if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
     const route = req.method + " " + new URL(req.url, "http://x").pathname;
@@ -283,7 +295,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       if (limited("l" + ip, 90)) throw err(429, "rate");
       const th = sha(lm[1]), l = Object.values(db.links).find((x) => x.th === th);
       if (!lm[2]) {
-        res.writeHead(l && liveLink(l) ? 200 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff" });
+        res.writeHead(l && liveLink(l) ? 200 : 404, LINK_HDR);
         return res.end(l && liveLink(l) ? LINK_PAGE : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Link expired · តំណផុតកំណត់ · 链接已失效");
       }
       if (!l) throw err(404, "not_found");
