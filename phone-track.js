@@ -47,7 +47,7 @@
   const mInfo = h("div", { style: "font-weight:600" }), mLinks = h("div", { className: "row", style: "margin-top:4px;gap:8px;flex-wrap:wrap" }), mPlace = h("div", { className: "mu", style: "margin-top:4px" });
   const mDiv = h("div", { className: "rqmap", style: "width:100%;height:260px;border-radius:12px;margin-top:6px;position:relative;z-index:0" });
   mapBox.append(mInfo, mLinks, mPlace, mDiv);
-  document.head.append(h("style", { textContent: ".card .rqmap img{background:none;border-radius:0}.leaflet-tooltip.pin-tip{background:none;border:0;box-shadow:none;padding:0}.pin-tip:before{display:none}.pin-go{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;color:#fff!important;font-weight:700;text-decoration:none;background:linear-gradient(#4fb3ff,#0a6fe0);box-shadow:0 5px 0 #064a99,0 9px 14px rgba(0,0,0,.3)}.pin-go:active{transform:translateY(4px);box-shadow:0 1px 0 #064a99}" }));
+  document.head.append(h("style", { textContent: ".card .rqmap img{background:none;border-radius:0}button.pin-go{display:inline-flex!important;width:auto;border:0!important;color:#fff!important;background:linear-gradient(#4fb3ff,#0a6fe0)!important;margin:0 0 8px}.leaflet-tooltip.pin-tip{background:none;border:0;box-shadow:none;padding:0}.pin-tip:before{display:none}.pin-go{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;color:#fff!important;font-weight:700;text-decoration:none;background:linear-gradient(#4fb3ff,#0a6fe0);box-shadow:0 5px 0 #064a99,0 9px 14px rgba(0,0,0,.3)}.pin-go:active{transform:translateY(4px);box-shadow:0 1px 0 #064a99}" }));
   let lmap = null, lmk = null, lci = null;
   const loadLeaflet = () => new Promise((ok, no) => {
     if (window.L) return ok();
@@ -62,13 +62,7 @@
       lmap.setView(p, 17);
       if (lmk) lmk.setLatLng(p); else lmk = L.marker(p).addTo(lmap);
       lmk.unbindTooltip();
-      if (name && name !== "link") {
-        const go = h("a", { className: "pin-go", target: "_blank", rel: "noopener", href: "https://www.google.com/maps/dir/?api=1&destination=" + l.lat + "," + l.lon });
-        go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2l8 19-8-4-8 4z"/></svg>';
-        go.append(h("span", { textContent: name }));
-        L.DomEvent.disableClickPropagation(go);
-        lmk.bindTooltip(go, { permanent: true, interactive: true, direction: "top", offset: [-16, -14], className: "pin-tip" });
-      }
+      if (name && name !== "link") lmk.bindTooltip(h("span", { textContent: name }), { permanent: true, direction: "top", offset: [-16, -14] });
       if (lci) { lci.setLatLng(p); lci.setRadius(l.acc || 0); } else lci = L.circle(p, { radius: l.acc || 0 }).addTo(lmap);
       setTimeout(() => lmap.invalidateSize(), 200);
     } catch (e) { mPlace.textContent = "ផែនទីមិនទាន់ផ្ទុក · ចុចតំណ Google Maps ខាងលើ"; }
@@ -277,6 +271,13 @@
       const row = h("div", { className: "r" },
         h("span", {}, h("b", { textContent: (r.phone || ("🔗 " + (r.label || "link"))) + (() => { const x = CO.find(c => String(r.phone).startsWith("+" + c[1] + " ")); return x ? " · " + x[0] : ""; })(), style: "min-width:0" }), h("br"),
           h("span", { className: "mu", textContent: ST[r.state] + (r.dev ? " · " + r.dev : "") + (r.granted ? " " + fmt(r.granted) : "") + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ " + (r.fault.code >= 5 ? "" : "គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ ") + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 && !(r.fault && r.fault.code === 6 && r.fault.t > l.t) ? " · ចាំគេបើកទំព័រវិញ (បានយល់ព្រមរួចហើយ · ចុងក្រោយ " + ago(l.t) + ")" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) + " (" + ago(l.t) + ")" : "") })));
+      const nm = row.querySelector("b");
+      if (nm) {
+        const go = h("button", { className: "pin-go", onclick: () => { if (!l) return say("មិនទាន់មានទីតាំង"); mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+        go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>';
+        go.append(h("span", { textContent: r.label || r.phone || "link" }));
+        nm.replaceWith(go);
+      }
       const btns = h("span");
       if (l) btns.append(goRow(l), h("button", { textContent: "ផែនទី", onclick: () => { mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } }));
       const tkn = tokGet()[r.id];
