@@ -237,6 +237,11 @@
       goBtn("មើលផ្លូវទៅគោលដៅ", "M9 14L4 9l5-5M4 9h10a6 6 0 016 6v5", dir),
       goBtn("ជិះទៅភ្លាម", "M12 3l7 18-7-4-7 4z", dir + "&dir_action=navigate"));
   };
+  setTimeout(() => {
+    const picks = h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;margin:6px 0" });
+    ["👨", "👩", "👦", "👧", "😊", "😍", "❤️", "⭐"].forEach(e => picks.append(h("button", { type: "button", textContent: e, onclick: () => { lblIn.value += e; } })));
+    lblIn.parentElement?.after(picks);
+  });
   function paintMap(r) {
     const l = r && r.loc;
     if (!l) { mapBox.style.display = "none"; return; }
@@ -273,7 +278,7 @@
           h("span", { className: "mu", textContent: ST[r.state] + (r.dev ? " · " + r.dev : "") + (r.granted ? " " + fmt(r.granted) : "") + " · " + (r.until ? "ដល់ " + fmt(r.until) : "24/7 ដល់បងបិទ") + (r.fault && (!l || r.fault.t > l.t) ? " · ⚠ " + (r.fault.code >= 5 ? "" : "គេបើកតំណ តែ GPS មិនបានផ្ញើ៖ ") + (FAULT[r.fault.code] || "កំហុស") : "") + (l && r.state === "granted" && Date.now() - l.t > 120000 && !(r.fault && r.fault.code === 6 && r.fault.t > l.t) ? " · ចាំគេបើកទំព័រវិញ (បានយល់ព្រមរួចហើយ · ចុងក្រោយ " + ago(l.t) + ")" : "") + (l ? " · " + l.lat.toFixed(5) + ", " + l.lon.toFixed(5) + " ±" + Math.round(l.acc) + "ម · ទទួល " + fmt(l.t) + " (" + ago(l.t) + ")" : "") })));
       const nm = row.querySelector("b");
       if (nm) {
-        const go = h("button", { className: "pin-go", onclick: () => { if (!l) return say("មិនទាន់មានទីតាំង"); mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+        const go = h("button", { className: "pin-go", onclick: () => { if (!l) return alert((r.label || r.phone || "link") + " : មិនទាន់មានទីតាំង (គេមិនទាន់យល់ព្រម)"); mapId = r.id; paintMap(r); mapBox.scrollIntoView({ behavior: "smooth", block: "center" }); } });
         go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>';
         go.append(h("span", { textContent: r.label || r.phone || "link" }));
         nm.replaceWith(go);
