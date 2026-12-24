@@ -47,7 +47,7 @@
   const mInfo = h("div", { style: "font-weight:600" }), mLinks = h("div", { className: "row", style: "margin-top:4px;gap:8px;flex-wrap:wrap" }), mPlace = h("div", { className: "mu", style: "margin-top:4px" });
   const mDiv = h("div", { className: "rqmap", style: "width:100%;height:260px;border-radius:12px;margin-top:6px;position:relative;z-index:0" });
   mapBox.append(mInfo, mLinks, mPlace, mDiv);
-  document.head.append(h("style", { textContent: ".card .rqmap img{background:none;border-radius:0}" }));
+  document.head.append(h("style", { textContent: ".card .rqmap img{background:none;border-radius:0}.leaflet-tooltip.pin-tip{background:none;border:0;box-shadow:none;padding:0}.pin-tip:before{display:none}.pin-go{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;color:#fff!important;font-weight:700;text-decoration:none;background:linear-gradient(#4fb3ff,#0a6fe0);box-shadow:0 5px 0 #064a99,0 9px 14px rgba(0,0,0,.3)}.pin-go:active{transform:translateY(4px);box-shadow:0 1px 0 #064a99}" }));
   let lmap = null, lmk = null, lci = null;
   const loadLeaflet = () => new Promise((ok, no) => {
     if (window.L) return ok();
@@ -62,7 +62,13 @@
       lmap.setView(p, 17);
       if (lmk) lmk.setLatLng(p); else lmk = L.marker(p).addTo(lmap);
       lmk.unbindTooltip();
-      if (name && name !== "link") lmk.bindTooltip(h("span", { textContent: name }), { permanent: true, direction: "top", offset: [-16, -14] });
+      if (name && name !== "link") {
+        const go = h("a", { className: "pin-go", target: "_blank", rel: "noopener", href: "https://www.google.com/maps/dir/?api=1&destination=" + l.lat + "," + l.lon });
+        go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2l8 19-8-4-8 4z"/></svg>';
+        go.append(h("span", { textContent: name }));
+        L.DomEvent.disableClickPropagation(go);
+        lmk.bindTooltip(go, { permanent: true, interactive: true, direction: "top", offset: [-16, -14], className: "pin-tip" });
+      }
       if (lci) { lci.setLatLng(p); lci.setRadius(l.acc || 0); } else lci = L.circle(p, { radius: l.acc || 0 }).addTo(lmap);
       setTimeout(() => lmap.invalidateSize(), 200);
     } catch (e) { mPlace.textContent = "ផែនទីមិនទាន់ផ្ទុក · ចុចតំណ Google Maps ខាងលើ"; }
