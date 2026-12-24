@@ -47,7 +47,6 @@
   const mInfo = h("div", { style: "font-weight:600" }), mLinks = h("div", { className: "row", style: "margin-top:4px;gap:8px;flex-wrap:wrap" }), mPlace = h("div", { className: "mu", style: "margin-top:4px" });
   const mDiv = h("div", { className: "rqmap", style: "width:100%;height:260px;border-radius:12px;margin-top:6px;position:relative;z-index:0" });
   mapBox.append(mInfo, mLinks, mPlace, mDiv);
-  mLinks.append(btnCenter, btnNav);
     const ICN_CENTER = '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   const ICN_NAV = '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2L19 21L12 17L5 21Z" fill="currentColor"/></svg>';
   const btnCenter = h("button", { title: "ផ្លាស់ទៅទីតាំង", style: "display:inline-flex;align-items:center;gap:4px" }, h("span", { textContent: "ទីតាំង" }));
@@ -57,6 +56,7 @@
   let curLoc = null;
   btnCenter.onclick = () => { if (curLoc && lmap) { lmap.setView([curLoc.lat, curLoc.lon], 17); if (lmk) lmk.setLatLng([curLoc.lat, curLoc.lon]); } };
   btnNav.onclick = () => { if (curLoc) openApp("https://www.google.com/maps/dir/?api=1&destination=" + curLoc.lat + "," + curLoc.lon + "&travelmode=driving"); };
+  mLinks.append(btnCenter, btnNav);
   let lmap = null, lmk = null, lci = null;
   const loadLeaflet = () => new Promise((ok, no) => {
     if (window.L) return ok();
