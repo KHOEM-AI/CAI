@@ -23,3 +23,9 @@ test("owner map is a Leaflet pin with accuracy circle (not an iframe) and keeps 
   assert.ok(!src.includes("mFrame") && !src.includes('h("iframe"'));
   assert.ok(src.includes("google.com/maps"));
 });
+
+test("phone card: one duration for both ways to make a link, only 1 hour or 24/7", () => {
+  assert.ok(src.includes("bMake") && src.includes("bLink"));
+  assert.ok(src.includes('[["60", "១ ម៉ោង"], ["0", "24/7"]]'));
+  assert.ok(!src.includes("កន្លះម៉ោង"));
+});

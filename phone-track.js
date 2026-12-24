@@ -33,7 +33,7 @@
   inp.style.cssText += ";background:var(--pn2);color:inherit;border:1px solid var(--ln);border-radius:10px;font:inherit";
   const info = h("div", { className: "mu", style: "margin-top:6px" });
   const dur = h("select", { style: "padding:8px" });
-  [["30", "កន្លះម៉ោង"], ["60", "១ ម៉ោង"], ["0", "24/7"]].forEach(o => dur.append(h("option", { value: o[0], textContent: o[1] })));
+  [["60", "១ ម៉ោង"], ["0", "24/7"]].forEach(o => dur.append(h("option", { value: o[0], textContent: o[1] })));
   const bMake = h("button", { textContent: "បង្កើតតំណសុំទីតាំង" });
   const lblIn = h("input", { type: "text", maxLength: 40, placeholder: "ស្លាក (ឧ. ម៉ាក់ ឬមិត្ត) · មិនបាច់ដាក់លេខ", style: "flex:1;min-width:140px;padding:8px" });
   const bLink = h("button", { textContent: "🔗 បង្កើតតំណ (គ្មានលេខ)" });
@@ -68,11 +68,12 @@
   const msg = h("div", { className: "mu", style: "margin-top:6px" });
   const card = h("div", { className: "card", id: "sh-phone" },
     h("h3", { textContent: "📞 តាមដានលេខទូរស័ព្ទ (ដោយការយល់ព្រម)" }),
+    h("div", { className: "row", style: "padding-bottom:8px;border-bottom:1px solid var(--ln)" }, dur),
     sel,
     h("div", { className: "row", style: "margin-top:6px" }, inp, bChk),
     info,
-    h("div", { className: "row", style: "margin-top:8px" }, dur, bMake),
-    h("div", { className: "row", style: "margin-top:8px" }, lblIn, bLink),
+    h("div", { className: "row", style: "margin-top:8px" }, bMake),
+    h("div", { className: "row", style: "margin-top:12px;padding-top:12px;border-top:1px solid var(--ln)" }, lblIn, bLink),
     base, h("div", { className: "row" }, out, bCopy), msg, mapBox, list,
     h("div", { className: "mu", style: "margin-top:6px", textContent: "លេខផ្តល់បានតែប្រទេស ហើយមិនប្រាប់ទីតាំងទេ។ ទីតាំងពិតបានតែពេលម្ចាស់ទូរស័ព្ទបើកតំណ ហើយចុចយល់ព្រមដោយខ្លួនឯង។ ម្ចាស់ចុចយល់ព្រមម្ដង ទីតាំងបន្តស្វ័យប្រវត្តិរហូតដល់ផុតកំណត់ ឬបងបញ្ឈប់ (ត្រូវទុកទំព័រនោះបើក)។ តំណបង្ហាញម្ដងតែមួយ។" }));
   blk.before(card);
