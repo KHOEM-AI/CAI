@@ -237,11 +237,6 @@
       goBtn("មើលផ្លូវទៅគោលដៅ", "M9 14L4 9l5-5M4 9h10a6 6 0 016 6v5", dir),
       goBtn("ជិះទៅភ្លាម", "M12 3l7 18-7-4-7 4z", dir + "&dir_action=navigate"));
   };
-  setTimeout(() => {
-    const picks = h("div", { style: "display:flex;flex-wrap:wrap;gap:6px;margin:6px 0" });
-    ["👨", "👩", "👦", "👧", "😊", "😍", "❤️", "⭐"].forEach(e => picks.append(h("button", { type: "button", textContent: e, onclick: () => { lblIn.value += e; } })));
-    lblIn.parentElement?.after(picks);
-  });
   function paintMap(r) {
     const l = r && r.loc;
     if (!l) { mapBox.style.display = "none"; return; }
