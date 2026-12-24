@@ -62,7 +62,7 @@
       lmap.setView(p, 17);
       if (lmk) lmk.setLatLng(p); else lmk = L.marker(p).addTo(lmap);
       lmk.unbindTooltip();
-      lmk.bindTooltip(h("span", { textContent: ("🧑🏻‍⚕️ " + name).trim() }), { permanent: true, direction: "top", offset: [-16, -14] });
+      if (name && name !== "link") lmk.bindTooltip(h("span", { textContent: name }), { permanent: true, direction: "top", offset: [-16, -14] });
       if (lci) { lci.setLatLng(p); lci.setRadius(l.acc || 0); } else lci = L.circle(p, { radius: l.acc || 0 }).addTo(lmap);
       setTimeout(() => lmap.invalidateSize(), 200);
     } catch (e) { mPlace.textContent = "ផែនទីមិនទាន់ផ្ទុក · ចុចតំណ Google Maps ខាងលើ"; }
@@ -93,8 +93,7 @@
   }
   bChk.onclick = check;
   bLink.onclick = async () => {
-    const label = lblIn.value.trim();
-    if (!label) return say("ដាក់ស្លាកជាមុន (ឧ. ម៉ាក់)");
+    const label = lblIn.value.trim() || "link";
     if (!tk()) return say("ត្រូវចូល Google ជាមុន");
     try {
       const j = await call("/request", { label, minutes: +dur.value });
