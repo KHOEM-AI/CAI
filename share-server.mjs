@@ -55,21 +55,7 @@ button{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--
 var L=/^km/.test(navigator.language)?"km":/^zh/.test(navigator.language)?"zh":"en";
 var T={en:{w:"Shared location",no:"The sender has not sent a location yet.",ago:"updated",s:"s ago",mn:" min ago",acc:"accuracy",my:"Show my location (stays on your device)",d:"Distance to sender",g:"This link has expired or was stopped.",deny:"Location permission was not given.",n:"Your location is never sent to anyone from this page.",open:"Open in OpenStreetMap",left:"Link ends"},
 km:{w:"ទីតាំងដែលបានចែករំលែក",no:"អ្នកផ្ញើមិនទាន់ផ្ញើទីតាំងនៅឡើយ។",ago:"ធ្វើបច្ចុប្បន្នភាព",s:" វិនាទីមុន",mn:" នាទីមុន",acc:"ភាពជាក់លាក់",my:"បង្ហាញទីតាំងខ្ញុំ (នៅលើឧបករណ៍អ្នកតែប៉ុណ្ណោះ)",d:"ចម្ងាយទៅអ្នកផ្ញើ",g:"តំណនេះផុតកំណត់ ឬត្រូវបានបញ្ឈប់។",deny:"មិនបានអនុញ្ញាតទីតាំងទេ។",n:"ទីតាំងរបស់អ្នកមិនត្រូវបានផ្ញើទៅនរណាម្នាក់ពីទំព័រនេះទេ។",open:"បើកក្នុង OpenStreetMap",left:"តំណផុតនៅ"},
-zh:{w:"共享的位置",no:"发送者尚未发送位置。",ago:"更新于",s:" 秒前",mn:" 分钟前",acc:"精度",my:"显示我的位置（仅保留在你的设备上）",d:"与发送者的距离",g:"此链接已过期或已停止。",deny:"未授予位置权限。",n:"此页面不会把你的位置发送给任何人。",open:"在 OpenStreetMap 打开",left:"链接结束于"}};
-var A=T,NL=String.fromCharCode(10);
-A.km.who="{n} សុំមើលទីតាំងរបស់អ្នក។ តើអ្នកយល់ព្រមទេ?";
-A.en.who="{n} is asking to see your location. Do you agree?";
-A.zh.who="{n} 请求查看你的位置。你同意吗？";
-A.km.n="Allow = យល់ព្រមចែករំលែកទីតាំង។ Decline = មិនយល់ព្រម។ គ្មានទីតាំងត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុច Allow។";
-A.en.n="Allow = you agree to share your location. Decline = you do not agree. No location is sent unless you tap Allow.";
-A.zh.n="Allow = 同意分享位置。Decline = 不同意。除非你点击 Allow，否则不会发送任何位置。";
-A.km.next="បន្ទាប់ពីចុច Allow បើទូរស័ព្ទសួរ សូមជ្រើស Allow / While Using។ ទីតាំងរបស់អ្នកនឹងបន្តផ្ញើ រហូតដល់ផុតកំណត់ ឬអ្នកចុច Stop sharing។";
-A.en.next="After you tap Allow, if your phone asks, choose Allow / While Using. Your location keeps updating until the time ends or you tap Stop sharing.";
-A.zh.next="点击 Allow 后，如果手机询问，请选择“允许 / 使用期间”。你的位置会持续更新，直到时间结束或你点击 Stop sharing。";
-T={};Object.keys(A.en).forEach(function(k){T[k]=[A.km[k],A.en[k],A.zh[k]].join(NL+NL)});
-T.t=[A.km.t,A.en.t,A.zh.t].join(" · ");
-T.live="Allow";T.no="Decline";T.stop="Stop sharing";
-["w","s","n","w2"].forEach(function(i){document.getElementById(i).style.whiteSpace="pre-line"});
+zh:{w:"共享的位置",no:"发送者尚未发送位置。",ago:"更新于",s:" 秒前",mn:" 分钟前",acc:"精度",my:"显示我的位置（仅保留在你的设备上）",d:"与发送者的距离",g:"此链接已过期或已停止。",deny:"未授予位置权限。",n:"此页面不会把你的位置发送给任何人。",open:"在 OpenStreetMap 打开",left:"链接结束于"}}[L];
 var $=function(i){return document.getElementById(i)},tok=location.pathname.split("/")[2],last=null;
 $("t").textContent=T.w;$("b").textContent=T.my;$("n").textContent=T.n;
 function km(a,b,c,d){var r=Math.PI/180,x=Math.sin((c-a)*r/2),y=Math.sin((d-b)*r/2),h=x*x+Math.cos(a*r)*Math.cos(c*r)*y*y;return 12742*Math.asin(Math.sqrt(h))}
@@ -102,8 +88,11 @@ var L=/^km/.test(navigator.language)?"km":/^zh/.test(navigator.language)?"zh":"e
 var T={en:{t:"Location request",who:"Do you allow {n} to know your location?",live:"Yes, allow",no:"No",live_on:"Sharing is on. Keep this page open.",declined:"You said no. Nothing was sent.",deny:"Location permission was not given.",n:"Nothing is sent unless you press Yes.",end:"Sharing has ended.",stop:"Stop sharing",dur0:"(until you stop it, 24/7)",dur30:"(for 30 minutes)",dur60:"(for 1 hour)",next:"After you tap Yes, your phone shows its own location question once. Choose Allow / While Using.",wait:"Waiting for your GPS… keep this page open and the screen on.",d1:"Location is blocked for this page. ",d2:"Your phone cannot find its location (Location Services off or no signal). ",d3:"GPS is taking too long. Go outdoors or check that Location is on. ",ios:"iPhone: Settings > Privacy & Security > Location Services > On, then Safari Websites > While Using. Android: turn on Location, then tap the lock icon in the address bar > Permissions > Location > Allow.",inapp:"This browser (in-app or phone-brand browser) may block location. For best results open this link in Safari or Chrome.",nogeo:"This browser cannot share location here. Open the link in Safari or Chrome."},
 km:{t:"សំណើសុំទីតាំង",who:"តើអ្នកយល់ព្រមឲ្យ {n} ដឹងទីតាំងរបស់អ្នកដែរឬទេ?",live:"យល់ព្រម",no:"មិនយល់ព្រម",live_on:"កំពុងចែករំលែកទីតាំង។ សូមទុកទំព័រនេះបើក។",declined:"អ្នកបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ។",deny:"មិនបានអនុញ្ញាតទីតាំងទេ។",n:"គ្មានអ្វីត្រូវបានផ្ញើទេ លុះត្រាតែអ្នកចុចយល់ព្រម។",end:"ការចែករំលែកបានបញ្ចប់។",stop:"ឈប់ចែករំលែក",dur0:"(រហូតដល់អ្នកបញ្ឈប់ 24/7)",dur30:"(រយៈពេល ៣០ នាទី)",dur60:"(រយៈពេល ១ ម៉ោង)",next:"បន្ទាប់ពីចុចយល់ព្រម ទូរសព្ទនឹងបង្ហាញសំណួរទីតាំងរបស់វាម្តង។ សូមជ្រើស Allow / While Using។",wait:"កំពុងរង់ចាំ GPS… សូមទុកទំព័រនេះបើក និងបើកអេក្រង់។",d1:"ទីតាំងត្រូវបានទប់ស្កាត់សម្រាប់ទំព័រនេះ។ ",d2:"ទូរសព្ទរកទីតាំងមិនឃើញ (Location Services បិទ ឬគ្មានសញ្ញា)។ ",d3:"GPS យឺតពេក។ សូមចេញទៅខាងក្រៅ ឬពិនិត្យថា Location បើក។ ",ios:"iPhone៖ Settings > Privacy & Security > Location Services > បើក រួច Safari Websites > While Using។ Android៖ បើក Location រួចចុចរូបសោក្នុងរបារអាសយដ្ឋាន > Permissions > Location > Allow។",inapp:"browser នេះ (ក្នុងកម្មវិធី ឬ browser ម៉ាកទូរសព្ទ) អាចទប់ស្កាត់ទីតាំង។ ដើម្បីឲ្យប្រាកដ សូមបើកតំណនេះក្នុង Safari ឬ Chrome។",nogeo:"browser នេះមិនអាចចែករំលែកទីតាំងបានទេ។ សូមបើកតំណក្នុង Safari ឬ Chrome។"},
 zh:{t:"位置请求",who:"你是否允许 {n} 知道你的位置？",live:"同意",no:"不同意",live_on:"正在分享位置，请保持此页面打开。",declined:"你已拒绝，未发送任何内容。",deny:"未授予位置权限。",n:"除非你点击“同意”，否则不会发送任何内容。",end:"分享已结束。",stop:"停止分享",dur0:"（直到你停止，24/7）",dur30:"（30 分钟）",dur60:"（1 小时）",next:"点击同意后，手机会弹出一次系统定位提示，请选择“允许 / 使用期间”。",wait:"正在等待 GPS… 请保持此页面打开并亮屏。",d1:"此页面的定位被阻止。",d2:"手机无法获取位置（定位服务关闭或无信号）。",d3:"GPS 耗时过长。请到室外或检查定位是否开启。",ios:"iPhone：设置 > 隐私与安全性 > 定位服务 > 开启，然后 Safari 网站 > 使用期间。Android：开启定位，再点地址栏的锁图标 > 权限 > 位置 > 允许。",inapp:"此浏览器（应用内或手机品牌自带）可能阻止定位。建议在 Safari 或 Chrome 中打开此链接。",nogeo:"此浏览器无法在这里共享位置。请用 Safari 或 Chrome 打开链接。"}}[L];
+var A=T,NL=String.fromCharCode(10);
+T={};Object.keys(A.en).forEach(function(k){T[k]=[A.en[k],A.zh[k]].join(NL+NL)});
+T.t=[A.en.t,A.zh.t].join(" · ");
 var $=function(i){return document.getElementById(i)},tok=location.pathname.split("/")[2],watch=null,lastT=0;
-document.title="KHOEM-AI · "+T.t;$("t").textContent=T.t;$("w").textContent=["km","en","zh"].map(function(l){var m=$("min").textContent;return A[l].who.split("{n}").join($("who").textContent)+" "+(m==="30"?A[l].dur30:m==="60"?A[l].dur60:A[l].dur0)}).join(NL+NL);$("n").textContent=T.n+" "+T.next;
+document.title="KHOEM-AI · "+T.t;$("t").textContent=T.t;$("w").textContent=["en","zh"].map(function(l){var m=$("min").textContent;return A[l].who.split("{n}").join($("who").textContent)+" "+(m==="30"?A[l].dur30:m==="60"?A[l].dur60:A[l].dur0)}).join(NL+NL);$("n").textContent=T.n+" "+T.next;
 $("b2").textContent=T.live;$("b3").textContent=T.no;
 function post(b){return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
 var rqUA=navigator.userAgent,rqDV=/iPhone|iPad|iPod/.test(rqUA)||(/Macintosh/.test(rqUA)&&navigator.maxTouchPoints>1)?"iOS":/Android/.test(rqUA)?"Android":"Other";function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,dev:rqDV}}
@@ -123,9 +112,9 @@ function startW(){
  tm=setTimeout(function(){if(!got){hint(3);fault(3)}},25000);
  watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;clearTimeout(tm);$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){stopW();$("s").textContent=T.end})},function(e){var c=e&&e.code||2;hint(c);fault(c);if(c===1){mem(0);stopW()}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
 $("b2").onclick=function(){if(watch!=null){mem(0);try{localStorage.setItem("rqs:"+tok,"1")}catch(e){}stopW();post({fault:6}).catch(function(){});$("s").textContent=""}else{try{localStorage.removeItem("rqs:"+tok)}catch(e){}startW()}};
-var AG={en:"Already allowed. Sharing resumes by itself while this page is open.",km:"អ្នកបានយល់ព្រមរួចហើយ។ ការចែករំលែកបន្តដោយខ្លួនឯង ពេលទំព័រនេះបើក។",zh:"你已同意。此页面打开时将自动继续分享。"},stp=false;try{stp=!!localStorage.getItem("rqs:"+tok)}catch(e){}
+var AG={en:"Already allowed. Sharing resumes by itself while this page is open.",zh:"你已同意。此页面打开时将自动继续分享。"},stp=false;try{stp=!!localStorage.getItem("rqs:"+tok)}catch(e){}
 var own=false;try{own=!!localStorage.getItem(key)}catch(e){}
-if($("gr").textContent==="1"&&own){$("b3").style.display="none";$("w").textContent=[AG.km,AG.en,AG.zh].join(NL)+NL+NL+$("w").textContent;if(!stp)startW()}
+if($("gr").textContent==="1"&&own){$("b3").style.display="none";$("w").textContent=[AG.en,AG.zh].join(NL)+NL+NL+$("w").textContent;if(!stp)startW()}
 try{if(localStorage.getItem(key)&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(function(q){if(q.state==="granted"&&watch==null)startW()}).catch(function(){})}catch(e){}
 $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textContent=T.declined;$("b2").disabled=true;$("b3").disabled=true}).catch(function(){})};
 </script></body></html>`;
