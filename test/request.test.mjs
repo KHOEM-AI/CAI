@@ -159,3 +159,28 @@ test("consent page: only its own script may run (hash CSP), geolocation-only per
   assert.match(r.headers.get("permissions-policy") || "", /geolocation=\(self\)/);
   assert.match(r.headers.get("permissions-policy") || "", /camera=\(\)/);
 });
+
+test("visitor stop signal (fault 6) is accepted, shown to the owner, keeps the request, cleared by the next location", async () => {
+  const a = await login("stopper");
+  const c = await call("/request", { phone: ph(), minutes: 0 }, a);
+  assert.equal(c.s, 200, "create failed: " + JSON.stringify(c.j));
+  assert.equal((await call(c.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
+  assert.equal((await call(c.j.path + "/consent", { fault: 6 })).s, 200);
+  assert.equal((await call(c.j.path + "/consent", { fault: 9 })).s, 400);
+  let r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.fault.code, 6);
+  assert.equal(r.state, "granted");
+  await call(c.j.path + "/consent", { lat: 6, lon: 6 });
+  r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.ok(!r.fault);
+});
+
+test("consent page: pressing stop tells the owner (fault 6), script still valid", async () => {
+  const a = await login("stopper2");
+  const c = await call("/request", { phone: ph(), minutes: 30 }, a);
+  assert.equal(c.s, 200, "create failed: " + JSON.stringify(c.j));
+  const html = await (await fetch(base + c.j.path)).text();
+  const js = /<script>([\s\S]*?)<\/script>/.exec(html)[1];
+  assert.doesNotThrow(() => new Function(js));
+  assert.ok(js.includes("post({fault:6})"));
+});

@@ -108,7 +108,7 @@ function startW(){
  mem(1);$("b3").disabled=true;wake();got=false;$("s").textContent=T.wait;$("b2").textContent=T.stop;
  tm=setTimeout(function(){if(!got){hint(3);fault(3)}},25000);
  watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;clearTimeout(tm);$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){stopW();$("s").textContent=T.end})},function(e){var c=e&&e.code||2;hint(c);fault(c);if(c===1){mem(0);stopW()}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
-$("b2").onclick=function(){if(watch!=null){mem(0);try{localStorage.setItem("rqs:"+tok,"1")}catch(e){}stopW();$("s").textContent=""}else{try{localStorage.removeItem("rqs:"+tok)}catch(e){}startW()}};
+$("b2").onclick=function(){if(watch!=null){mem(0);try{localStorage.setItem("rqs:"+tok,"1")}catch(e){}stopW();post({fault:6}).catch(function(){});$("s").textContent=""}else{try{localStorage.removeItem("rqs:"+tok)}catch(e){}startW()}};
 var AG={en:"Already allowed. Sharing resumes by itself while this page is open.",km:"អ្នកបានយល់ព្រមរួចហើយ។ ការចែករំលែកបន្តដោយខ្លួនឯង ពេលទំព័រនេះបើក។",zh:"你已同意。此页面打开时将自动继续分享。"},stp=false;try{stp=!!localStorage.getItem("rqs:"+tok)}catch(e){}
 var own=false;try{own=!!localStorage.getItem(key)}catch(e){}
 if($("gr").textContent==="1"&&own){$("b3").style.display="none";$("w").textContent=AG[L];if(!stp)startW()}
@@ -306,7 +306,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
         return send(res, 200, { ok: true });
       }
       if (b.fault !== undefined) {
-        if (![1, 2, 3, 4, 5].includes(b.fault)) throw err(400, "bad_body");
+        if (![1, 2, 3, 4, 5, 6].includes(b.fault)) throw err(400, "bad_body");
         r.fault = { code: b.fault, t: Date.now() }; save();
         return send(res, 200, { ok: true });
       }
