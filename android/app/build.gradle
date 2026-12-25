@@ -1,0 +1,7 @@
+plugins { id "com.android.application" version "8.5.2" }
+android {
+  namespace "ai.khoem.cai"
+  compileSdk 34
+  defaultConfig { applicationId "ai.khoem.cai"; minSdk 23; targetSdk 34; versionCode 1; versionName "1.0" }
+}
+dependencies { implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.5.0" }
