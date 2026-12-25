@@ -188,7 +188,7 @@
       const svgWrap = h("div"); svgWrap.innerHTML = '<svg style="width:56px;height:56px;stroke:none" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">' + (ICONS[name] || "") + "</svg>";
       svgWrap.firstChild.style.cssText = "width:68px;height:68px;display:block;fill:initial;stroke:none";
       btn.append(svgWrap, h("span", { style: "font-size:15px" }, name));
-      btn.onclick = async () => { closeShareSheet(); await fn(); consume(); };
+      btn.onclick = async () => { closeShareSheet(); await fn(); };
       grid.append(btn);
     });
     const card = h("div", { className: "card", style: "width:100%;max-width:520px;max-height:90vh;overflow:auto;margin:0 auto;border-radius:22px 22px 0 0;padding:16px 14px calc(24px + env(safe-area-inset-bottom,0px))" },
