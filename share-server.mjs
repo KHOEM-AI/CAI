@@ -144,24 +144,39 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   const save = () => { dirty = true; };
   let lastBak = 0;
   const backup = () => {
+    if (Date.now() - lastBak < 6 * 3600e3) return true;
     try {
-      if (Date.now() - lastBak < 6 * 3600e3) return;
-      lastBak = Date.now();
       const dir = dbFile + ".bak.d";
       fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const f = path.join(dir, new Date().toISOString().replace(/[:.]/g, "-") + ".json");
-      fs.copyFileSync(dbFile, f); fs.chmodSync(f, 0o600);
-      const all = fs.readdirSync(dir).sort();
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      const f = path.join(dir, stamp + ".json");
+      fs.copyFileSync(dbFile, f);
+      fs.chmodSync(f, 0o600);
+      lastBak = Date.now();
+      const all = fs.readdirSync(dir).filter(x => x.endsWith(".json")).sort();
       while (all.length > 20) fs.rmSync(path.join(dir, all.shift()));
-    } catch {}
+      return true;
+    } catch (e) {
+      console.error("[CAI] DB backup failed:", e?.message || e);
+      return false;
+    }
   };
   const flush = () => {
-    if (!dirty) return;
-    dirty = false;
+    if (!dirty) return true;
     const tmp = dbFile + ".tmp";
-    fs.writeFileSync(tmp, JSON.stringify(db), { mode: 0o600 });
-    fs.renameSync(tmp, dbFile);
+    try {
+      fs.writeFileSync(tmp, JSON.stringify(db), { mode: 0o600 });
+      fs.chmodSync(tmp, 0o600);
+      fs.renameSync(tmp, dbFile);
+      dirty = false;
+    } catch (e) {
+      dirty = true;
+      try { fs.rmSync(tmp, { force: true }); } catch {}
+      console.error("[CAI] DB flush failed:", e?.message || e);
+      return false;
+    }
     backup();
+    return true;
   };
 
   const live = (s) => s.state === "active" && (s.until === null || s.until > Date.now());
@@ -673,6 +688,23 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   sweep();
   setInterval(sweep, 10 * 60e3).unref();
   setInterval(flush, 2000).unref();
-  for (const sg of ["SIGINT", "SIGTERM"]) process.on(sg, () => { flush(); process.exit(0); });
+  let stopping = false;
+  for (const sg of ["SIGINT", "SIGTERM"]) process.on(sg, () => {
+    if (stopping) return;
+    if (!flush()) {
+      console.error("[CAI] Shutdown cancelled: DB was not saved. Fix the error and send the signal again.");
+      return;
+    }
+    stopping = true;
+    server.close((e) => {
+      if (e) {
+        stopping = false;
+        console.error("[CAI] Server close failed:", e.message || e);
+        process.exitCode = 1;
+        return;
+      }
+      process.exit(0);
+    });
+  });
   server.listen(port, host, () => console.log(`CAI share on ${host}:${port}`));
 }
