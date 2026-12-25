@@ -65,6 +65,7 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
 #i-pin{fill:currentColor;stroke:none}
 :focus{outline:none}
 :focus-visible{outline:2px solid #0a84ff;outline-offset:2px;border-radius:6px}
+:where(svg:has(>use)){width:1em;height:1em;vertical-align:-.12em;fill:none;stroke:currentColor;stroke-width:2}
 </style><style>.r svg,.mu svg,#sh-dev svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px;flex:none;vertical-align:-3px}#sh-dev .r,#sh-in .r{align-items:center;gap:8px}#sh-dev .r>span:last-child{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}</style>
 <style>.lamp{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;background:radial-gradient(circle at 32% 28%,#fff 0 10%,var(--c1) 40%,var(--c2) 100%);box-shadow:0 0 9px var(--c1),0 3px 4px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.28)}.lamp.on{--c1:#5dff93;--c2:#0b9a3d;animation:lp 2s ease-in-out infinite}.lamp.off{--c1:#ff7a7a;--c2:#b3122b}.lamp.hid{--c1:#ffd95a;--c2:#c28a00}@keyframes lp{50%{box-shadow:0 0 15px var(--c1),0 3px 4px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.28)}}.chip{display:inline-flex;align-items:center;gap:7px;margin-top:5px;margin-right:6px;padding:4px 11px 4px 8px;border-radius:999px;font-size:12px;background:linear-gradient(#fff,#dcebff);box-shadow:0 4px 8px rgba(0,70,160,.28),inset 0 1px 0 #fff,inset 0 -2px 3px rgba(0,70,160,.12);color:#16335c}</style>
 <style>.phn{display:inline-block;position:relative;width:15px;height:25px;border-radius:5px;background:#0d0f14;border:2px solid #3a4150;vertical-align:-7px;margin-right:3px;box-shadow:0 3px 6px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12)}.phn::before{content:'';position:absolute;inset:3px 1px 2px;border-radius:2px;background:linear-gradient(160deg,#a8e4ff,#3a8bff 55%,#0b3fa8);box-shadow:0 0 9px #4aa8ff,inset 0 0 4px rgba(255,255,255,.7);animation:phg 2.4s ease-in-out infinite}.phn::after{content:'';position:absolute;top:.5px;left:50%;width:5px;height:1.5px;margin-left:-2.5px;border-radius:2px;background:#50586a}.phn.dim::before{filter:grayscale(.85) brightness(.45);box-shadow:none;animation:none}@keyframes phg{50%{box-shadow:0 0 15px #6cc0ff,inset 0 0 6px rgba(255,255,255,.9)}}</style>
@@ -168,7 +169,7 @@ button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;s
    <div class="mu" style="margin-top:6px">ឃើញទីតាំងបានតែពេល app បើកលើឧបករណ៍នោះ ហើយមានអ៊ីនធឺណិត។ ឧបករណ៍ដែលមិនអាចបើក app (កាមេរ៉ា ។ល។) ចុច <svg aria-hidden="true"><use href="#i-key"/></svg> ដើម្បីបាន key សម្រាប់ផ្ញើទីតាំងដោយ HTTP។</div></div>
   <div class="card hide" id="sh-blk"><h3>បានទប់ស្កាត់</h3><div id="sh-bl"></div></div>
  </div></section><!--/share-ui--><div id="out"></div>
-<input id="fc" type="file" accept="image/*" capture="environment" hidden><input id="fg" type="file" accept="image/*" hidden><input id="fb" type="file" accept="image/*" multiple hidden><input id="fr" type="file" accept="image/*" capture="environment" hidden>
+<input id="fc" type="file" accept="image/*" capture="environment" hidden><input id="fg" type="file" hidden><input id="fb" type="file" multiple hidden><input id="fr" type="file" accept="image/*" capture="environment" hidden>
 </div>
 <nav class="nav"><button data-n="cam" class="on"><svg aria-hidden="true"><use href="#i-home"/></svg></button><button data-n="hist"><svg aria-hidden="true"><use href="#i-history"/></svg></button><button class="sc" id="sc"><svg aria-hidden="true"><use href="#i-plus"/></svg></button><button data-n="res"><svg aria-hidden="true"><use href="#i-chart"/></svg></button><button data-n="set"><svg aria-hidden="true"><use href="#i-settings"/></svg></button></nav>
 <div id="toast"></div>
@@ -214,7 +215,8 @@ async function runDetect(im){const m=await getModel(),bx=await m.detect(im,100,c
  const conf={};Object.keys(cf).forEach(k=>conf[k]={avg:cf[k].reduce((x,y)=>x+y,0)/cf[k].length,min:Math.min(...cf[k])});
  return{time:Date.now(),counts,conf,dup:dd.dup.length,n:use.length,prev:thumb(im,use,720,.7)}}
 async function one(f){const buf=await f.arrayBuffer(),ex=exifAll(buf),im=new Image();im.src=URL.createObjectURL(new Blob([buf],{type:f.type}));await im.decode();
- const r=await runDetect(im);lastImg=im;
+ if(!ex.gps&&ex.date){try{const a=await fetch('/photo-gps?date='+encodeURIComponent(ex.date));if(a.ok){const g=await a.json();ex.gps={lat:g.lat,lon:g.lon,src:'EXIF'}}}catch(e){}}
+  const r=await runDetect(im);lastImg=im;
  return{name:f.name,size:f.size,w:im.naturalWidth,h:im.naturalHeight,date:f.lastModified,ex,gps:ex.gps||null,q:quality(im),runs:[r],cur:0,th:thumb(im,null,110,.6),im}}
 async function rescan(){const s=ses.shots[ses.shots.length-1];busy(1);say('កំពុងស្កេនឡើងវិញ…');
  try{s.runs.push(await runDetect(s.im));s.cur=s.runs.length-1;busy(0,1);say('ស្កេនឡើងវិញរួច · លទ្ធផលចាស់នៅរក្សា','ok')}catch(e){busy(0,0);say('ស្កេនមិនបាន: '+e.message,'er')}renderOut()}

@@ -1,4 +1,5 @@
 import os
+import subprocess
 import json
 import re
 import time
@@ -118,7 +119,32 @@ class H(h.SimpleHTTPRequestHandler):
         p = db.get(pid)
         return self.reply(200 if p else 404, json.dumps(p or {"error": "not found"}).encode())
 
+    def photo_gps(self):
+        # the browser gets a copy without GPS, so read it from the original in DCIM (this phone only)
+        host = (self.headers.get("Host") or "").split(":")[0]
+        if self.headers.get("Cf-Connecting-Ip") or host not in ("localhost", "127.0.0.1"):
+            return self.reply(403, b'{"error":"local only"}')
+        d = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("date") or [""])[0]
+        if not re.fullmatch(r"\d{4}:\d\d:\d\d \d\d:\d\d:\d\d", d):
+            return self.reply(400, b'{"error":"bad date"}')
+        folder = os.environ.get("CAI_DCIM", "/sdcard/DCIM/Camera")
+        try:
+            t = time.mktime(time.strptime(d, "%Y:%m:%d %H:%M:%S"))
+            files = [(e.stat().st_mtime, e.path) for e in os.scandir(folder) if e.name.lower().endswith((".jpg", ".jpeg"))]
+            files = sorted((f for f in files if f[0] >= t - 86400), key=lambda f: abs(f[0] - t))[:200]
+            if files:
+                out = subprocess.run(["exiftool", "-j", "-n", "-fast", "-DateTimeOriginal", "-GPSLatitude", "-GPSLongitude"] + [f[1] for f in files], capture_output=True, text=True, timeout=30).stdout
+                for x in json.loads(out or "[]"):
+                    lat, lon = x.get("GPSLatitude"), x.get("GPSLongitude")
+                    if x.get("DateTimeOriginal") == d and lat and lon:
+                        return self.reply(200, json.dumps({"lat": round(lat, 6), "lon": round(lon, 6)}).encode())
+        except Exception as e:
+            print("photo-gps:", e)
+        return self.reply(404, b'{"error":"not found"}')
+
     def do_GET(self):
+        if self.path.split("?")[0] == "/photo-gps":
+            return self.photo_gps()
         # requests through a Cloudflare tunnel must not read this phone's photo locations or stored scans
         path = self.path.split("?")[0].rstrip("/")
         if self.headers.get("Cf-Connecting-Ip") and path in PHOTO_PATHS | {"/photo-latest", "/ki/api/scans"}:
