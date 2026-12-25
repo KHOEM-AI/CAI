@@ -18,6 +18,6 @@ test("AI counts replace what the detector counted, repeating is safe, names are 
 });
 test("page asks before sending the photo and no longer double counts", () => {
   assert.ok(html.includes("aiMerge(it)"));
-  assert.ok(html.includes("confirm('ផ្ញើរូបចុងក្រោយទៅ AI"));
+  assert.ok(html.includes("await caiConfirm('ផ្ញើរូបចុងក្រោយទៅ AI"));
   assert.ok(!html.includes("(ses.adj[a.label]||0)+a.count"));
 });

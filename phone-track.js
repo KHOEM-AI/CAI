@@ -216,7 +216,7 @@
     let j; try { j = await call("/requests"); } catch (e) { return say(e.message); }
     const dead = j.requests.filter(r => r.state === "ended" || r.state === "declined");
     if (!dead.length) return say("គ្មានអ្វីត្រូវលុបទេ");
-    if (!confirm("លុប " + dead.length + " ធាតុដែលចប់ ឬត្រូវបានបដិសេធ? (សំណើដែលកំពុងដំណើរការមិនត្រូវលុបទេ)")) return;
+    if (!await caiConfirm("លុប " + dead.length + " ធាតុដែលចប់ ឬត្រូវបានបដិសេធ? (សំណើដែលកំពុងដំណើរការមិនត្រូវលុបទេ)")) return;
     for (const r of dead) { try { await call("/request/remove", { id: r.id }); tokPut(r.id, null); } catch (e) {} }
     say("បានលុប " + dead.length + " ធាតុ"); refresh();
   };
@@ -286,7 +286,7 @@
         btns.append(h("button", { textContent: "📋", title: "ចម្លងតំណ", onclick: async () => { out.value = lk; lastPhone = r.phone; try { await navigator.clipboard.writeText(lk); say("បានចម្លងតំណ"); } catch (e) { say("តំណនៅក្នុងប្រអប់ខាងលើ"); } } }));
       } else if (r.state === "pending") btns.append(h("span", { className: "mu", textContent: "តំណបាត់ (បង្កើតថ្មី)" }));
       if (r.state === "pending" || r.state === "granted") btns.append(h("button", { textContent: "បញ្ឈប់", onclick: async () => { try { await call("/request/stop", { id: r.id }); } catch (e) { say(e.message); } refresh(); } }));
-      btns.append(h("button", { textContent: "🗑", onclick: async () => { if (!confirm("លុបធាតុនេះ?")) return; try { await call("/request/remove", { id: r.id }); tokPut(r.id, null); } catch (e) { say(e.message); } refresh(); } }));
+      btns.append(h("button", { textContent: "🗑", onclick: async () => { if (!await caiConfirm("លុបធាតុនេះ?")) return; try { await call("/request/remove", { id: r.id }); tokPut(r.id, null); } catch (e) { say(e.message); } refresh(); } }));
       row.append(btns); list.append(row);
     });
     if (!j.requests.length) list.append(h("div", { className: "mu", textContent: "មិនទាន់មាន" }));

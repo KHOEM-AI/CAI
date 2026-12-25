@@ -379,7 +379,7 @@ function exp(kind){const t=totals(),g=cfg.sg?sgps():null;
 async function probe(){try{cap.scans=(await fetch(KI+'/scans')).ok}catch(e){cap.scans=false}
  try{cap.scan=(await fetch(KI+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})).status!==404}catch(e){cap.scan=false}renderOut();if(view==='set')rSet()}
 function aiMerge(items){const n=v=>typeof v==='number'?v:0,cur=totals();items.forEach(a=>{const k=a.label;ses.adj[k]=(ses.adj[k]||0)+(a.count-n(cur[k]))});return items.map(a=>(a.km||a.label)+' '+a.count).join(' · ')}
-async function askAI(){if(!lastImg)return;if(!confirm('ផ្ញើរូបចុងក្រោយទៅ AI ខាងក្រៅ ដើម្បីស្គាល់ និងរាប់?'))return;say('AI កំពុងមើលរូបចុងក្រោយ…');const s=Math.min(1,1280/Math.max(lastImg.naturalWidth,lastImg.naturalHeight)),c=document.createElement('canvas');c.width=lastImg.naturalWidth*s;c.height=lastImg.naturalHeight*s;c.getContext('2d').drawImage(lastImg,0,0,c.width,c.height);
+async function askAI(){if(!lastImg)return;if(!await caiConfirm('ផ្ញើរូបចុងក្រោយទៅ AI ខាងក្រៅ ដើម្បីស្គាល់ និងរាប់?'))return;say('AI កំពុងមើលរូបចុងក្រោយ…');const s=Math.min(1,1280/Math.max(lastImg.naturalWidth,lastImg.naturalHeight)),c=document.createElement('canvas');c.width=lastImg.naturalWidth*s;c.height=lastImg.naturalHeight*s;c.getContext('2d').drawImage(lastImg,0,0,c.width,c.height);
  try{const r=await fetch(KI+'/scan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:c.toDataURL('image/jpeg',.8).split(',')[1],media_type:'image/jpeg'})}),j=await r.json();if(!r.ok)throw new Error(j.error||'HTTP '+r.status);
   const it=j.items||[];if(!it.length)return say('AI មិនឃើញអ្វី');const sm=aiMerge(it);say('AI រាប់ (ប្រហែល មិនមែន 100%): '+sm+' · កែបាន');renderOut()}catch(e){say('AI មិនទាន់ដំណើរការ: '+e.message)}}
 function geoHtml(g,r){const NV='មិនទាន់អាចផ្ទៀងផ្ទាត់បាន',ok=r&&r.status==='approx',a=Number.isFinite(g.acc)?'±'+g.acc+' ម៉ែត្រ':'មិនដឹង',SRC={EXIF:'GPS ក្នុងរូប',device:'GPS ទូរសព្ទ',manual:'វាយដោយដៃ'};
@@ -401,7 +401,7 @@ async function rSet(){$('#dd').checked=!!cfg.dd;$('#sg').checked=!!cfg.sg;$('#th
  try{const r=await fetch(KI+'/healthz');$('#kis').textContent=(r.ok?'● KI ភ្ជាប់':'● KI error')+' · /scans '+(cap.scans?'✔':'✘')+' · /scan '+(cap.scan?'✔':'✘')}catch(e){$('#kis').textContent='● KI offline'}}
 const sv=()=>ls.set('cai:cfg',cfg);
 $('#th').oninput=e=>{cfg.th=+e.target.value;$('#thv').textContent=cfg.th+'%';sv()};$('#ag').onchange=e=>{cfg.agg=e.target.value;sv();renderOut()};$('#rs').onchange=e=>{cfg.rs=+e.target.value;sv()};
-$('#clr').onclick=()=>{if(confirm('លុបប្រវត្តិទាំងអស់?')){hist=[];ls.set('cai:hist',[]);rHist()}};$('#kiapisave').onclick=()=>{const v=$('#kiapi').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('URL ត្រូវចាប់ផ្តើមដោយ http:// ឬ https://');ls.set('cai:kiapi',v);KI=v?v.replace(/\/+$/,''):'/ki/api';toast('បានរក្សាទុក · កំពុងផ្ទៀងផ្ទាត់');probe()};
+$('#clr').onclick=async ()=>{if(await caiConfirm('លុបប្រវត្តិទាំងអស់?')){hist=[];ls.set('cai:hist',[]);rHist()}};$('#kiapisave').onclick=()=>{const v=$('#kiapi').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('URL ត្រូវចាប់ផ្តើមដោយ http:// ឬ https://');ls.set('cai:kiapi',v);KI=v?v.replace(/\/+$/,''):'/ki/api';toast('បានរក្សាទុក · កំពុងផ្ទៀងផ្ទាត់');probe()};
 $$('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.v));$$('.nav button[data-n]').forEach(b=>b.onclick=()=>show(b.dataset.n));
 const cam=()=>$('#fc').click(),gal=()=>$('#fg').click();
 $('#open').onclick=cam;$('#sc').onclick=()=>{show('cam');cam()};$('#gal').onclick=gal;$('#bulk').onclick=()=>$('#fb').click();$('#clc').onclick=()=>show('gps');
@@ -420,7 +420,7 @@ $('#gh').onclick=()=>{if(!ses)return toast('ថតរូបជាមុន');con
  if(isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180){ses.gps={lat:a,lon:b,src:'manual'};renderOut()}else toast('ទម្រង់មិនត្រឹមត្រូវ')};
 $('#bset').onclick=()=>show('set');$('#bmore').onclick=()=>toast('KHOEM-AI · CAI v2');
 $('#bmoon').onclick=()=>{cfg.light=cfg.light?0:1;document.body.classList.toggle('light',!!cfg.light);sv()};
-$('#hq').oninput=rHist;$('#hl').onclick=e=>{const b=e.target.closest('[data-del]');if(b&&confirm('លុបធាតុនេះ?')){hist.splice(+b.dataset.del,1);ls.set('cai:hist',hist);rHist()}};
+$('#hq').oninput=rHist;$('#hl').onclick=async e=>{const b=e.target.closest('[data-del]');if(b&&await caiConfirm('លុបធាតុនេះ?')){hist.splice(+b.dataset.del,1);ls.set('cai:hist',hist);rHist()}};
 $('#dd').onchange=e=>{cfg.dd=e.target.checked?1:0;sv()};$('#sg').onchange=e=>{cfg.sg=e.target.checked?1:0;sv()};
 $('#gmap').onclick=()=>{if(!anyg())return toast('មិនទាន់មានទីតាំង');mapOn=1;renderGps()};
 $('#gplace').onclick=async()=>{const g=anyg();if(!g)return toast('មិនទាន់មានទីតាំង');let r=null;try{r=await CaiGeo.lookup(g.lat,g.lon,g.acc,async n=>{const x=await fetch('geo/'+n+'.json');if(!x.ok)throw 0;return x.json()})}catch(e){toast('ផ្ទុកទិន្នន័យព្រំដែនមិនបាន')}if(r&&r.status==='approx')try{const k=(await(await fetch('geo/names-km.json')).json())[r.code]||[];r={...r,commune:k[0]?k[0]+' ('+r.commune+')':r.commune,district:k[1]?k[1]+' ('+r.district+')':r.district,province:k[2]?k[2]+' ('+r.province+')':r.province}}catch(e){}window.__placeAt=g.lat+','+g.lon;place=geoHtml(g,r);renderGps()};
@@ -486,7 +486,7 @@ on('#sh-apisave',()=>{const v=$('#sh-api').value.trim();if(v&&!/^https?:\/\//.te
 on('#sh-logout',async()=>{try{await call('/auth/logout',{})}catch(e){}tok='';me=null;S={out:[],in:[]};ls.set('cai:sharetok','');stopWatch();paint();if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();initLogin()});
 on('#sh-send',async()=>{const to=$('#sh-to').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to))return toast('អ៊ីមែលមិនត្រឹមត្រូវ');
  try{await call('/share',{to,minutes:+$('#sh-min').value,mutual:!!$('#sh-mutual').checked});$('#sh-to').value='';toast('បានផ្ញើសំណើ · រង់ចាំគេយល់ព្រម');refresh()}catch(e){toast(er(e))}});
-on('#sh-stopall',async()=>{if(!confirm('បិទការចែករំលែកទាំងអស់?'))return;try{await call('/share/stop-all',{});toast('បានបិទទាំងអស់');await refresh()}catch(e){toast(er(e))}});
+on('#sh-stopall',async()=>{if(!await caiConfirm('បិទការចែករំលែកទាំងអស់?'))return;try{await call('/share/stop-all',{});toast('បានបិទទាំងអស់');await refresh()}catch(e){toast(er(e))}});
 const awk=$('#sh-awake');if(awk)awk.onchange=()=>{awake=!!awk.checked;ls.set('cai:awake',awake);if(awake&&watch!=null)wake();else unwake()};
 on('#sh-dreg',async()=>{try{
  if(!track){devName=($('#sh-dn').value.trim()||devName).slice(0,40);ls.set('cai:devname',devName);await call('/device',{id:devId,name:devName,kind:mob?'phone':'laptop'});track=true}
