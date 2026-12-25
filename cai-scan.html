@@ -363,7 +363,7 @@ function renderOut(){const o=$('#out');if(!ses||!ses.shots.length){o.innerHTML='
  <div class="row" style="margin-top:8px"><input id="nl" type="text" placeholder="បន្ថែមដោយដៃ (ឧ. ដើមឈើ)" style="flex:1"><button id="na" aria-label="Add"><svg aria-hidden="true"><use href="#i-plus"/></svg></button></div>
  <div class="mu" style="margin-top:8px">${g?`<svg aria-hidden="true"><use href="#i-pin"/></svg> ${g.lat}, ${g.lon} <span class="mu">(GPS ក្នុងរូប${g.acc?' ±'+g.acc+' ម៉ែត្រ':''} · ${g.t?'ម៉ោង GPS '+g.t:'មិនដឹងម៉ោង GPS'})</span> <a href="${mapUrl(g)}" target="_blank" rel="noopener">ផែនទី</a>`:'<svg aria-hidden="true"><use href="#i-pin"/></svg> មិនអាចកំណត់ទីតាំងពី GPS របស់រូបនេះបានទេ'}${ses.gps?`<br><span class="mu">${ses.gps.src==='device-now'?'ទីតាំងទូរសព្ទពេលស្កេន (រូបទើបថត · មិនមែន GPS ក្នុងរូប)'+(ses.gps.acc?' ±'+ses.gps.acc+' ម៉ែត្រ':''):'ទីតាំងដែលអ្នកបញ្ចូល (មិនមែនពី GPS របស់រូប)'}: ${ses.gps.lat}, ${ses.gps.lon}</span>`:''}</div>
  <div class="row" style="margin-top:10px"><button class="big" id="sv" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">Save</b></button><button id="cab"><svg aria-hidden="true"><use href="#i-target"/></svg> រាប់អ្វីក៏បាន</button><button id="rsc"><svg aria-hidden="true"><use href="#i-refresh"/></svg> Rescan</button><button id="ai" ${cap.scan?'':'disabled title="KI មិនទាន់មាន /scan"'}>AI ជួយ${cap.scan?'':' (មិនទាន់មាន)'}</button><button id="e1">CSV</button><button id="e2">JSON</button></div>
- <div class="mu" style="margin-top:6px">Rescan៖ ប្តូរ Confidence ក្នុង Settings រួចស្កេនម្តងទៀត · លទ្ធផលចាស់នៅរក្សា</div></div>`;
+ <div class="mu" style="margin-top:6px">Rescan៖ ស្កេនរូបចុងក្រោយម្តងទៀត · លទ្ធផលចាស់នៅរក្សា</div></div>`;
  $('#tb').onclick=e=>{const b=e.target.closest('button');if(!b)return;ses.adj[b.dataset.k]=(ses.adj[b.dataset.k]||0)+Number(b.dataset.d);renderOut()};
  $$('[data-run]').forEach(b=>b.onclick=()=>{last.cur=+b.dataset.run;renderOut()});
  $('#na').onclick=()=>{const l=$('#nl').value.trim().slice(0,60);if(l){ses.adj[l]=(ses.adj[l]||0)+1;renderOut()}};
@@ -500,6 +500,9 @@ $('#v-share').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)ret
   else if(a==='back'){const s=S.in.find(x=>x.id===id);if(s){await call('/share',{to:s.from,minutes:s.minutes});toast('បានផ្ញើសំណើត្រឡប់')}}
   else if(a==='unb')await call('/unblock',{email:id});
   else if(a==='drm'){await call('/device/remove',{id});if(id===devId){track=false;ls.set('cai:track',false)}}
+  else if(a==='ren'){const d=D.find(x=>x.id===id),n=d&&prompt('ឈ្មោះថ្មី',d.name);
+   if(n&&n.trim()){const name=n.trim().slice(0,40);await call('/device',{id,name,kind:d.kind});
+    if(id===devId){devName=name;ls.set('cai:devname',name);$('#sh-dn').value=name}}}
   else if(a==='key'){const j=await call('/device/key',{id}),k=$('#sh-key');
    k.value='# key បង្ហាញតែម្តង · ចម្លងទុក · ប្រើបានតែផ្ញើទីតាំងរបស់ឧបករណ៍នេះ\ncurl -X POST '+api()+'/device/report -H "Authorization: Bearer '+j.key+'" -H "Content-Type: application/json" -d \'{"lat":11.5564,"lon":104.9282}\'';
    k.classList.remove('hide');toast('បាន key · ចម្លងទុក')}
