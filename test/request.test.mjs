@@ -184,3 +184,27 @@ test("consent page: pressing stop tells the owner (fault 6), script still valid"
   assert.doesNotThrow(() => new Function(js));
   assert.ok(js.includes("post({fault:6})"));
 });
+
+test("timed request: the minutes start when the visitor says yes, not when the owner made the link", async () => {
+  const a = await login("countdown");
+  const c = await call("/request", { phone: ph(), minutes: 30 }, a);
+  assert.equal(c.s, 200, "create failed: " + JSON.stringify(c.j));
+  assert.equal(c.j.until, null, "no end time before the visitor answers");
+  let r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.state, "pending"); assert.equal(r.until, null); assert.equal(r.minutes, 30);
+  const t0 = Date.now();
+  assert.equal((await call(c.j.path + "/consent", { lat: 5, lon: 5 })).s, 200);
+  r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.state, "granted");
+  assert.ok(r.until >= t0 + 29 * 60000 && r.until <= Date.now() + 31 * 60000, "30 minutes counted from the yes");
+  const until1 = r.until;
+  await call(c.j.path + "/consent", { lat: 6, lon: 6 });
+  r = (await call("/requests", null, a)).j.requests.find((x) => x.id === c.j.id);
+  assert.equal(r.until, until1, "later positions do not extend the end time");
+  const html = await (await fetch(base + c.j.path)).text();
+  assert.ok(html.includes('<span id="min" hidden>30</span>'));
+  const z = await call("/request", { phone: ph(), minutes: 0 }, a);
+  await call(z.j.path + "/consent", { lat: 5, lon: 5 });
+  const zr = (await call("/requests", null, a)).j.requests.find((x) => x.id === z.j.id);
+  assert.equal(zr.until, null, "24/7 never gets an end time");
+});

@@ -185,7 +185,12 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   const open = (s) => live(s) || (s.state === "pending" && Date.now() - s.created < DAY);
   const end = (s) => { s.state = "ended"; s.ended = Date.now(); };
   const liveLink = (l) => l.state === "active" && l.until > Date.now();
-  const liveReq = (r) => (r.state === "pending" || r.state === "granted") && (r.until === null || r.until > Date.now());
+  // A timed request counts its minutes from the moment the visitor says yes, not from when the owner
+  // made the link (r.minutes is set on new requests; older ones keep the end time they were made with).
+  const liveReq = (r) => {
+    if (r.state === "pending") return r.minutes === undefined ? (r.until === null || r.until > Date.now()) : Date.now() - r.created < DAY;
+    return r.state === "granted" && (r.until === null || r.until > Date.now());
+  };
   const hasActive = (email) =>
     Object.values(db.shares).some((s) => s.from === email && live(s)) ||
     Object.values(db.links).some((l) => l.from === email && liveLink(l));
@@ -219,6 +224,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
     }
     for (const [k, r] of Object.entries(db.requests)) {
       if ((r.state === "pending" || r.state === "granted") && r.until !== null && r.until <= n) { r.state = "ended"; r.ended = r.until; delete r.loc; }
+      if (r.state === "pending" && r.minutes !== undefined && n - r.created >= DAY) { r.state = "ended"; r.ended = r.created + DAY; }
       if (r.state !== "pending" && r.state !== "granted" && n - (r.ended || r.created) > 7 * DAY) delete db.requests[k];
     }
     for (const [e, L] of Object.entries(db.hist)) {
@@ -327,7 +333,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       const alive = !!r && liveReq(r);
       if (!rqm[2]) {
         res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": RQ_CSP, "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()", "Cross-Origin-Opener-Policy": "same-origin" });
-        return res.end(alive ? REQUEST_PAGE.replace(/__GR__/g, () => (r.state === "granted" ? "1" : "0")).replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
+        return res.end(alive ? REQUEST_PAGE.replace(/__GR__/g, () => (r.state === "granted" ? "1" : "0")).replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.minutes !== undefined ? (r.minutes >= 45 ? "60" : r.minutes > 0 ? "30" : "0") : r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
       }
       if (!r) throw err(404, "not_found");
       if (!alive) throw err(410, "gone");
@@ -347,6 +353,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       delete r.fault;
       r.loc = { lat: la, lon: lo, acc: num(b.acc, 0, 1e6) ?? 0, t: Date.now() };
       if (["iOS", "Android", "Other"].includes(b.dev)) r.dev = b.dev;
+      if (!r.granted && r.minutes) r.until = Date.now() + r.minutes * 60000;
       r.state = "granted"; r.granted ||= Date.now();
       save();
       return send(res, 200, { ok: true });
@@ -598,12 +605,12 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       if (mine.length >= 10) throw err(400, "too_many");
       for (const r of mine) if (phone && r.phone === phone) { r.state = "ended"; r.ended = Date.now(); delete r.loc; }
       const id = crypto.randomBytes(8).toString("hex"), token = crypto.randomBytes(24).toString("base64url");
-      db.requests[id] = { id, from: me.email, fromName: me.name, phone, label, th: sha(token), created: Date.now(), until: b.minutes ? Date.now() + b.minutes * 60000 : null, state: "pending" };
+      db.requests[id] = { id, from: me.email, fromName: me.name, phone, label, th: sha(token), created: Date.now(), minutes: b.minutes || 0, until: null, state: "pending" };
       save();
       return send(res, 200, { id, token, path: "/rq/" + token, until: db.requests[id].until }); // token is shown only once
     }
     if (route === "GET /requests") {
-      const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc, fault, granted }) => ({ id, phone, created, until, granted: granted || null, fault: fault || null, state: liveReq({ state, until }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
+      const out = Object.values(db.requests).filter((r) => r.from === me.email).map(({ id, phone, created, until, state, loc, fault, granted, minutes }) => ({ id, phone, created, until, minutes: minutes || 0, granted: granted || null, fault: fault || null, state: liveReq({ state, until, created, minutes }) ? state : (state === "declined" ? "declined" : "ended"), loc: loc || null }));
       return send(res, 200, { requests: out.map((o) => ({ ...o, dev: (db.requests[o.id] || {}).dev || null, label: (db.requests[o.id] || {}).label || null })) });
     }
     if (route === "POST /request/stop" || route === "POST /request/remove") {
