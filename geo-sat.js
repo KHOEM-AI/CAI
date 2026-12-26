@@ -63,3 +63,15 @@
   new MutationObserver(size).observe(gm,{attributes:true,attributeFilter:['class']});
   new MutationObserver(follow).observe(gl,{childList:true,characterData:true,subtree:true});
 })();
+
+// បើក Google Maps ផ្កាយរណប (មិនត្រូវការ API key)
+(()=>{
+  const anchor=document.getElementById('mapz')||document.getElementById('gm');
+  if(!anchor||!anchor.before)return;
+  const b=document.createElement('button');b.type='button';b.textContent='🛰 Google ផ្កាយរណប';
+  b.onclick=()=>{
+    const g=anyg();if(!g)return toast('មិនទាន់មានទីតាំង');
+    window.open('https://www.google.com/maps/@?api=1&map_action=map&center='+Number(g.lat)+','+Number(g.lon)+'&zoom=19&basemap=satellite','_blank','noopener');
+  };
+  anchor.before(b);
+})();
