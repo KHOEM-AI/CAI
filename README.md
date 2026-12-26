@@ -52,7 +52,7 @@ npm test             # test ទាំងអស់ · npm run check = ពិន�
 | `manifest.webmanifest`, `sw.js`, `pwa.js` | ដំឡើងជា app លើទូរស័ព្ទ |
 | `share-server.mjs`, `serve.py`, `ai.sh` | server ចែករំលែក · server ឯករាជ្យ · ពាក្យបញ្ជា |
 | `CAIHome.tsx`, `cai_registry.mjs` | ទំព័រ Home សម្រាប់ AI UI · តំណភ្ជាប់ `#cam #r360 #gps #share #hist #res #set` |
-| `cai_core.cpp` | NMS + Haversine (សាកល្បងលើ C++) |
+| `extras/cai_core.cpp` | NMS + Haversine (សាកល្បងលើ C++) |
 | `test/` | test ទាំងអស់ |
 | `docs/` | SHARING · CHECKLIST · PRIVACY · TERMS · LINK-PROTECTION · LINK-SAFETY (ព្រាង ត្រូវបំពេញ `[...]` មុនបើកសាធារណៈ) |
 
