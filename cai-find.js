@@ -31,6 +31,11 @@
     s.textContent = (remove ? "បានដក " : "បានបន្ថែម ") + k;
   };
   add.onclick = () => myEdit(false); del.onclick = () => myEdit(true); myShow();
+  const row = b.parentNode; row.style.display = "none";
+  f.addEventListener("change", () => { row.style.display = f.files.length ? "" : "none"; });
+  const h3 = d.querySelector("h3"), help = d.querySelector("div.mu"), T = h3.textContent.replace(" (សាកល្បង)", "").split(" · "), H = help.innerHTML.split("<br>");
+  const oneLang = () => { let l = "km"; try { l = localStorage.getItem("cai:lang") || "km"; } catch (e) {} const i = ["km","en","zh","th","vi","lo","ja","ko","fr"].indexOf(l), n = i < 0 ? 1 : i; h3.textContent = T[n]; help.innerHTML = H[n]; };
+  oneLang(); window.addEventListener("cai:lang", oneLang);
   q.style.display = "none"; f.onchange = () => { if (!b.disabled) b.onclick(); };
   const iou = (a, z) => { const w = Math.max(0, Math.min(a.xmax, z.xmax) - Math.max(a.xmin, z.xmin)), h = Math.max(0, Math.min(a.ymax, z.ymax) - Math.max(a.ymin, z.ymin)), i = w * h, ar = r => (r.xmax - r.xmin) * (r.ymax - r.ymin); return i / (ar(a) + ar(z) - i || 1); };
   b.onclick = async () => {
