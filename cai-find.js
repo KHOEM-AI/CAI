@@ -1,7 +1,7 @@
 (() => {
   const host = document.getElementById("v-cam"); if (!host) return;
   const d = document.createElement("div"); d.className = "card";
-  d.innerHTML = '<h3>រកវត្ថុតាមឈ្មោះ (សាកល្បង)</h3><div class="mu">ថត ឬជ្រើសរូប AI នឹងរកដោយស្វ័យប្រវត្តិ។ លើកដំបូងទាញម៉ូដែលធំ សូមប្រើ Wi-Fi។ លទ្ធផលអាចខុស។</div><input type="file" accept="image/*" style="margin-top:8px"><input type="text" placeholder="cup, chair, brick" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button>រក និងរាប់</button><span class="mu"></span></div><canvas style="width:100%;margin-top:8px"></canvas>';
+  d.innerHTML = '<h3>រកវត្ថុស្វ័យប្រវត្តិ · Auto find · 自动识别 (សាកល្បង)</h3><div class="mu">ថត ឬជ្រើសរូប AI នឹងរកដោយស្វ័យប្រវត្តិ។ លើកដំបូងទាញម៉ូដែលធំ សូមប្រើ Wi-Fi។ លទ្ធផលអាចខុស។<br>Take or pick a photo. The first use downloads a large model; use Wi-Fi. Results can be wrong.<br>拍照或选择照片。首次使用需下载大型模型，请用 Wi-Fi。结果可能有误。</div><input type="file" accept="image/*" style="margin-top:8px"><input type="text" placeholder="cup, chair, brick" style="width:100%;margin-top:8px"><div class="row" style="margin-top:8px"><button>រក និងរាប់</button><span class="mu"></span></div><canvas style="width:100%;margin-top:8px"></canvas>';
   host.append(d);
   const [f, q] = d.querySelectorAll("input"), b = d.querySelector("button"), s = d.querySelector("span"), c = d.querySelector("canvas");
   c.height = 0;
