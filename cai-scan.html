@@ -309,9 +309,9 @@ function caOpen(){if(!ses||!ses.shots.length)return;const im=ses.shots[ses.shots
  <div class="row" style="margin-top:8px"><button id="ca-m1">រូបរាង</button><button id="ca-m2">ពណ៌</button></div>
  <canvas id="ca-c" style="width:100%;touch-action:none;border-radius:12px;margin-top:8px;display:block"></canvas>
  <div class="row" style="margin-top:8px"><span id="ca-thl">ភាពស្រដៀង</span> <input id="ca-th" type="range" min="40" max="95" step="1" value="70" style="flex:1"><b id="ca-thv">70%</b></div>
- <div class="mu" id="ca-rg" style="margin-top:6px"></div><div class="mu" id="ca-thh">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
+ <div class="mu" id="ca-ls" style="margin-top:6px;font-weight:600"></div><div class="mu" id="ca-rg" style="margin-top:6px"></div><div class="mu" id="ca-thh">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
  <div class="row" style="margin-top:8px"><b id="ca-n" style="font-size:30px;min-width:56px;text-align:center">0</b><input id="ca-l" type="text" maxlength="60" placeholder="ឈ្មោះវត្ថុ (ឧ. សរសៃដែក)" style="flex:1;min-width:120px"></div>
- <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs"><svg aria-hidden="true"><use href="#i-trash"/></svg> សម្អាត</button></div>
+ <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs"><svg aria-hidden="true"><use href="#i-trash"/></svg> សម្អាត</button><button id="ca-done">រួចរាល់</button></div>
  <div class="mu" style="margin-top:6px">ស្វែងរកតាមរូបរាង/ពណ៌ ដូច្នេះដំណើរការលើវត្ថុអ្វីក៏បាន ដោយគ្មានម៉ូដែល · វត្ថុដែលវិលខុសគ្នាខ្លាំង ឬមានស្រមោលខ្លាំង អាចខ្វះ → ចុចបន្ថែមដោយដៃ ។ ត្រូវតែពិនិត្យលទ្ធផលជាមួយភ្នែក ។</div></div>`;
  document.body.appendChild(el);const cv=el.querySelector('#ca-c');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
  ca={el,cv,cx,W,H,base:cx.getImageData(0,0,W,H),box:null,cands:null,thr:70,mode:'shape',tol:30,prep:null,blob:null,add:[],rm:[],drag:null,gray:null};
@@ -321,7 +321,7 @@ function caOpen(){if(!ses||!ses.shots.length)return;const im=ses.shots[ses.shots
  cv.onpointerup=e=>{if(!ca||!ca.drag)return;const d=ca.drag;ca.drag=null;const moved=Math.hypot(e.clientX-d.cx,e.clientY-d.cy)>8,x=Math.max(0,Math.min(d.x0,d.x1)),y=Math.max(0,Math.min(d.y0,d.y1)),w=Math.min(W,Math.max(d.x0,d.x1))-x,h=Math.min(H,Math.max(d.y0,d.y1))-y;
   if(moved&&w>=6&&h>=6)caRun({x,y,w,h});else caTap(d.x0,d.y0)};
  cv.onpointercancel=()=>{if(ca)ca.drag=null;caDraw()};
- $('#ca-th').oninput=e=>{if(ca.mode==='color'){ca.tol=+e.target.value;if(ca.prep)ca.blob=caBlobCount(ca.prep,ca.tol/10)}else ca.thr=+e.target.value;caUpd()};$('#ca-m1').onclick=()=>caMode('shape');$('#ca-m2').onclick=()=>caMode('color');$('#ca-x').onclick=caClose;$('#ca-ok').onclick=caApply;
+ $('#ca-th').oninput=e=>{if(ca.mode==='color'){ca.tol=+e.target.value;if(ca.prep)ca.blob=caBlobCount(ca.prep,ca.tol/10)}else ca.thr=+e.target.value;caUpd()};$('#ca-m1').onclick=()=>caMode('shape');$('#ca-m2').onclick=()=>caMode('color');$('#ca-x').onclick=caClose;$('#ca-ok').onclick=caApply;$('#ca-done').onclick=caClose;
  $('#ca-rs').onclick=()=>{ca.box=null;ca.cands=null;ca.prep=null;ca.blob=null;ca.add=[];ca.rm=[];$('#ca-h').textContent='គូសប្រអប់ជុំវិញវត្ថុ ១ ឡើងវិញ ឬចុចរាប់ដោយដៃ';caUpd()};
  caMode('shape')}
 function caClose(){if(ca&&ca.el)ca.el.remove();ca=null}
@@ -359,8 +359,11 @@ function caRange(){if(!ca)return;const el=$('#ca-rg');if(!el)return;clearTimeout
   el.textContent=(ok?'ស្ថិរភាព៖ ':'⚠ មិនស្ថិរភាព៖ ')+'ពេលកែភាពស្រដៀងបន្តិច លេខនៅចន្លោះ '+lo+'–'+hi+(ok?'':' · ពិនិត្យលើរូបឱ្យច្បាស់ ឬថតជិតជាងនេះ')};
  if(ca.mode==='color')ca.rgT=setTimeout(run,250);else run()}
 function caUpd(){if(!ca)return;$('#ca-thv').textContent=ca.mode==='color'?(ca.tol/10).toFixed(1)+'σ':ca.thr+'%';$('#ca-n').textContent=caMarks().length;caRange();caDraw()}
-function caApply(){if(!ca)return;const n=caMarks().length,label=($('#ca-l').value.trim().slice(0,60))||'វត្ថុ';if(!n)return toast('មិនទាន់មានអ្វីត្រូវរាប់');
- ses.cac=ses.cac||{};ses.adj[label]=(ses.adj[label]||0)-(ses.cac[label]||0)+n;ses.cac[label]=n;caClose();renderOut();toast('បន្ថែម '+n+' × '+label)}
+function caApply(){if(!ca)return;const n=caMarks().length;let label=($('#ca-l').value.trim().slice(0,60));if(!n)return toast('មិនទាន់មានអ្វីត្រូវរាប់');
+ ses.cac=ses.cac||{};if(!label){label='វត្ថុ';let k=1;while(ses.cac[label])label='វត្ថុ '+(++k)}
+ ses.adj[label]=(ses.adj[label]||0)-(ses.cac[label]||0)+n;ses.cac[label]=n;renderOut();toast('បន្ថែម '+n+' × '+label);
+ ca.box=null;ca.cands=null;ca.prep=null;ca.blob=null;ca.add=[];ca.rm=[];$('#ca-l').value='';$('#ca-h').textContent='បានបន្ថែម '+label+' · គូសប្រអប់ជុំវិញវត្ថុប្រភេទបន្ទាប់ ឬចុច "រួចរាល់"';caList();caUpd()}
+function caList(){const el=$('#ca-ls');if(!el)return;const c=(ses&&ses.cac)||{},k=Object.keys(c);el.textContent=k.length?'បានរាប់៖ '+k.map(x=>x+' '+c[x]).join(' · ')+' · សរុប '+k.reduce((a,x)=>a+c[x],0):''}
 function renderOut(){const o=$('#out');if(!ses||!ses.shots.length){o.innerHTML='';return}const t=totals(),ks=Object.keys(t),last=ses.shots[ses.shots.length-1],r=last.runs[last.cur],g=sgps();
  $('#cph').style.backgroundImage=`url(${last.th})`;
  const cf=k=>{const c=r.conf[k];return c?`<span class="mu"> ${Math.round(c.avg*100)}%${c.min<.6?' <span class="warn"><svg aria-hidden="true"><use href="#i-warning"/></svg> min '+Math.round(c.min*100)+'%</span>':''}</span>`:''},W=[];
