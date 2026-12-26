@@ -33,10 +33,23 @@ def ki_token():
 
 
 class H(h.SimpleHTTPRequestHandler):
+    def origin(self):
+        hd = getattr(self, "headers", None)
+        return hd.get("Origin") if hd else None
+
+    def origin_ok(self):
+        o = self.origin()
+        if not o:
+            return True
+        return o in ("http://localhost:5180", "http://127.0.0.1:5180", "https://khoem-ai.github.io") or urllib.parse.urlparse(o).netloc == self.headers.get("Host")
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         if self.path.startswith("/ki/"):
-            self.send_header("Access-Control-Allow-Origin", "*")
+            o = self.origin()
+            if o and self.origin_ok():
+                self.send_header("Access-Control-Allow-Origin", o)
+                self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Headers", "Content-Type")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         super().end_headers()
@@ -57,6 +70,8 @@ class H(h.SimpleHTTPRequestHandler):
         self.wfile.write(data)
 
     def ki_proxy(self):
+        if not self.origin_ok():
+            return self.reply(403, b'{"error":"origin not allowed"}')
         sub = self.path.split("?")[0][3:].rstrip("/")
         if (self.command, sub) not in ALLOWED:
             return self.reply(403, b'{"error":"KI route not allowed"}')
