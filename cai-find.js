@@ -15,11 +15,28 @@
   const cat = document.createElement("select"); cat.style.cssText = "padding:8px;margin:4px";
   [["", "ទូទៅ (" + DEF.length + ")"]].concat(Object.keys(CATS).map(k => [k, k + " (" + Object.keys(CATS[k]).length + ")"])).forEach(([v, t]) => { const o = document.createElement("option"); o.value = v; o.textContent = t; cat.append(o); });
   b.before(cat);
+  const myGet = () => { const o = ls.get("cai:myw", {}); return o && typeof o === "object" ? o : {}; };
+  const myOpt = document.createElement("option"); myOpt.value = "@my"; cat.append(myOpt);
+  const myRow = document.createElement("div"), en = document.createElement("input"), km = document.createElement("input"), add = document.createElement("button"), del = document.createElement("button");
+  en.placeholder = "ឈ្មោះអង់គ្លេស ឧ. red bucket"; km.placeholder = "ឈ្មោះខ្មែរ"; add.textContent = "បន្ថែមពាក្យ"; del.textContent = "ដកពាក្យ";
+  en.style.cssText = km.style.cssText = "padding:8px;margin:4px";
+  myRow.append(en, km, add, del); b.before(myRow);
+  const myShow = () => { myOpt.textContent = "ពាក្យខ្ញុំ (" + Object.keys(myGet()).length + ")"; Object.assign(KH, myGet()); };
+  const myEdit = remove => {
+    const k = en.value.trim().toLowerCase(), o = myGet();
+    if (!/^[a-z0-9][a-z0-9 '-]{0,39}$/.test(k)) return void (s.textContent = "សរសេរឈ្មោះជាអក្សរអង់គ្លេស (AI យល់តែអង់គ្លេស)");
+    if (remove) { if (!Object.prototype.hasOwnProperty.call(o, k)) return void (s.textContent = "គ្មានពាក្យនេះក្នុងពាក្យខ្ញុំ"); delete o[k]; }
+    else o[k] = km.value.trim().slice(0, 40) || k;
+    ls.set("cai:myw", o); en.value = km.value = ""; cat.value = "@my"; myShow();
+    s.textContent = (remove ? "បានដក " : "បានបន្ថែម ") + k;
+  };
+  add.onclick = () => myEdit(false); del.onclick = () => myEdit(true); myShow();
   q.style.display = "none"; f.onchange = () => { if (!b.disabled) b.onclick(); };
   const iou = (a, z) => { const w = Math.max(0, Math.min(a.xmax, z.xmax) - Math.max(a.xmin, z.xmin)), h = Math.max(0, Math.min(a.ymax, z.ymax) - Math.max(a.ymin, z.ymin)), i = w * h, ar = r => (r.xmax - r.xmin) * (r.ymax - r.ymin); return i / (ar(a) + ar(z) - i || 1); };
   b.onclick = async () => {
-    const file = f.files[0], names = cat.value ? Object.keys(CATS[cat.value]) : DEF;
+    const file = f.files[0], names = cat.value === "@my" ? Object.keys(myGet()) : cat.value ? Object.keys(CATS[cat.value]) : DEF;
     if (!file) return void (s.textContent = "ជ្រើសរូបជាមុន");
+    if (!names.length) return void (s.textContent = "បន្ថែមពាក្យជាមុន");
     b.disabled = true; keepBtn.hidden = true;
     try {
       const im = await createImageBitmap(file), k = Math.min(1, 960 / Math.max(im.width, im.height)), x = c.getContext("2d");
