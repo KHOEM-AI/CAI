@@ -55,3 +55,20 @@ npm test             # test ទាំងអស់ · npm run check = ពិន�
 | `cai_core.cpp` | NMS + Haversine (សាកល្បងលើ C++) |
 | `test/` | test ទាំងអស់ |
 | `docs/` | SHARING · CHECKLIST · PRIVACY · TERMS · LINK-PROTECTION · LINK-SAFETY (ព្រាង ត្រូវបំពេញ `[...]` មុនបើកសាធារណៈ) |
+
+## Android (APK)
+
+ដោនឡូតពី [Releases](https://github.com/KHOEM-AI/CAI/releases)។ សង់ដោយ `.github/workflows/apk.yml` ពីថត `android/`។
+
+## ថត និង file ផ្សេងទៀត
+
+| ឈ្មោះ | តួនាទី |
+|---|---|
+| `.github/workflows/pages.yml` | ផ្សាយ app ទៅ GitHub Pages |
+| `geo/`, `geo-lookup.js`, `geo-sat.js`, `geo-server.mjs`, `geo.mjs` | ឈ្មោះទីកន្លែង និងទីតាំង |
+| `roads/`, `geo-roads.js` | ទិន្នន័យ និងបញ្ជីផ្លូវជិតខាង |
+| `photo-*.js`, `tess/` | ទីតាំងពីរូបថត និងអានអក្សរក្នុងរូប |
+| `phone-track.js`, `ki-location.js`, `monitor.html` | តាមដានដោយការយល់ព្រម · ផ្ញើទីតាំងទៅ KI · កំណត់ត្រាសកម្មភាព |
+| `cai-find.js`, `coord-link.js` | ស្វែងរក · ចុចកូអរដោនេបើកផែនទី |
+| `vendor/` | library ដែលរក្សាក្នុង repo |
+| `scripts/`, `tools/`, `cai-backup.sh` | script ជំនួយ និងបម្រុងទុក |
