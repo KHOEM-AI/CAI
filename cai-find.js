@@ -66,3 +66,9 @@
     b.disabled = false;
   };
 })();
+
+;(()=>{const fix=()=>document.querySelectorAll('input[type=file]:not([hidden]):not([data-own])').forEach(i=>{
+  if(i.style.display==='none')return;
+  i.dataset.own=1;i.style.display='none';
+  const b=document.createElement('button');b.type='button';b.textContent='Choose from Gallery';b.onclick=()=>i.click();i.after(b)});
+new MutationObserver(fix).observe(document.body,{childList:true,subtree:true});fix()})();
