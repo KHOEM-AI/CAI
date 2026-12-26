@@ -223,7 +223,7 @@
   const tkI = ok => { if (!ok) return document.createElement("span"); const n = "http://www.w3.org/2000/svg", v = document.createElementNS(n, "svg"), q = document.createElementNS(n, "path"); v.setAttribute("viewBox", "0 0 24 24"); v.setAttribute("class", "tkm " + (ok ? "on" : "off")); q.setAttribute("d", ok ? "M4 12.5l5 5L20 6.5" : "M5 5l14 14M19 5L5 19"); v.append(q); return v; };
   const ST = { pending: "រង់ចាំគេយល់ព្រម", granted: "បានយល់ព្រម", declined: "គេបដិសេធ", ended: "ផុតកំណត់/បញ្ឈប់" };
   const gm = l => "https://www.google.com/maps?q=" + l.lat + "," + l.lon;
-  const place = {};
+  const place = {}; let placeWant = "", bPlace = null;
   const goBtn = (title, d, url) => {
     const b = h("button", { title, onclick: () => openApp(url) });
     b.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>';
@@ -244,8 +244,9 @@
     mLinks.textContent = "";
     mLinks.append(h("a", { href: gm(l), target: "_blank", rel: "noopener noreferrer", textContent: "Google Maps" }),
       h("a", { href: "https://www.openstreetmap.org/?mlat=" + l.lat + "&mlon=" + l.lon + "#map=18/" + l.lat + "/" + l.lon, target: "_blank", rel: "noopener noreferrer", textContent: "OpenStreetMap" }),
-      h("button", { textContent: "ឈ្មោះទីកន្លែង", onclick: async () => {
+      bPlace = h("button", { textContent: "ឈ្មោះទីកន្លែង", onclick: async ev => {
         const k = l.lat.toFixed(4) + "," + l.lon.toFixed(4);
+        placeWant = k;
         if (place[k]) { mPlace.textContent = place[k]; return; }
         mPlace.textContent = "កំពុងរក...";
         try {
@@ -257,9 +258,10 @@
               const both = (a, b) => a ? a + " (" + b + ")" : b;
               const road = typeof CaiNearRoad === "function" ? await CaiNearRoad(l.lat, l.lon) : null;
               place[k] = "ប្រហែល៖ " + (road ? "ជិត " + road.name + " ~" + Math.round(road.d) + " ម · " : "") + "ឃុំ/សង្កាត់ " + both(km[0], r.commune) + " · ស្រុក/ខណ្ឌ " + both(km[1], r.district) + " · " + both(km[2], r.province) + (r.nearBorder ? " · ជិតព្រំ អាចខុស" : "");
-              mPlace.textContent = place[k]; return;
+              if (placeWant === k) mPlace.textContent = place[k]; return;
             }
           }
+          if (!ev) { if (placeWant === k) mPlace.textContent = ""; return; }
           const j = await (await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=km,en&lat=" + l.lat + "&lon=" + l.lon)).json();
           place[k] = j.display_name ? "ប្រហែល៖ " + j.display_name + " (ពី OpenStreetMap · ការប៉ាន់ស្មាន មិនមែនការបញ្ជាក់)" : "រកឈ្មោះមិនបាន (មានតែកូអរដោនេ)"; mPlace.textContent = place[k];
         } catch (e) { mPlace.textContent = "រកឈ្មោះមិនបាន"; }
@@ -267,8 +269,10 @@
     const name = r.label || r.phone || "";
     const key = r.id + "|" + name + "|" + l.lat + "|" + l.lon;
     if (key !== mapKey) {
-      mapKey = key; mPlace.textContent = place[l.lat.toFixed(4) + "," + l.lon.toFixed(4)] || "";
+      mapKey = key; placeWant = l.lat.toFixed(4) + "," + l.lon.toFixed(4); mPlace.textContent = place[placeWant] || "";
       drawMap(l, name);
+      // ទីតាំងថ្មី៖ រកឈ្មោះពីទិន្នន័យក្នុងម៉ាស៊ីន
+      if (!mPlace.textContent && typeof CaiGeo !== "undefined") bPlace.onclick();
     }
   }
   async function refresh() {
