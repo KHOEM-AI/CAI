@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { makeServer } from "../share-server.mjs";
+import { makeServer } from "../src/share-server.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const tmpBase = process.env.TMPDIR || path.join(here, "..", ".tmp");
@@ -94,7 +94,7 @@ test("logs never contain tokens or credentials (runtime capture)", async () => {
 });
 
 test("logs never contain tokens or credentials (source check: no console call names them)", () => {
-  const src = fs.readFileSync(path.join(here, "..", "share-server.mjs"), "utf8");
+  const src = fs.readFileSync(path.join(here, "..", "src", "share-server.mjs"), "utf8");
   const calls = [...src.matchAll(/console\.(?:log|error|warn)\((.*?)\);/g)].map((m) => m[1]);
   assert.ok(calls.length >= 5, "console calls found");
   const bad = calls.filter((c) => /\b(tok|token|credential|authorization|bearer|req\.url|req\.headers)\b/i.test(c));

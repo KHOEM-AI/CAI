@@ -1,7 +1,7 @@
 // node --test test/   (no network, no DOM)
 import test from "node:test";
 import assert from "node:assert/strict";
-import "../photo-origin.js";
+import "../src/photo-origin.js";
 const { analyse, nameInfo, screenLike, placeText } = globalThis.PhOrigin;
 const now = Date.now();
 const scr = { w: 1080, h: 2408 };

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const src = fs.readFileSync(new URL("../phone-track.js", import.meta.url), "utf8");
+const src = fs.readFileSync(new URL("../src/phone-track.js", import.meta.url), "utf8");
 
 test("phone card script is valid JavaScript", () => {
   assert.doesNotThrow(() => new vm.Script(src));

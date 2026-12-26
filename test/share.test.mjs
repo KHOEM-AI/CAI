@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { makeServer, verifyGoogle } from "../share-server.mjs";
+import { makeServer, verifyGoogle } from "../src/share-server.mjs";
 
 const tmpBase = process.env.TMPDIR || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".tmp");
 fs.mkdirSync(tmpBase, { recursive: true });

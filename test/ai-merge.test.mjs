@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const html = readFileSync(new URL("../cai-scan.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../src/cai-scan.html", import.meta.url), "utf8");
 test("AI counts replace what the detector counted, repeating is safe, names are shown", () => {
   const code = html.match(/function aiMerge\(items\)\{[\s\S]*?\n(?=async function askAI)/)[0];
   const det = { cup: 1 }, ses = { adj: {} };

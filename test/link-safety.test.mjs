@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { makeServer } from "../share-server.mjs";
+import { makeServer } from "../src/share-server.mjs";
 
 async function boot() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "cai-ls-"));

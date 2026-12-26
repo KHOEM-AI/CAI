@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const html = readFileSync(new URL("../cai-scan.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../src/cai-scan.html", import.meta.url), "utf8");
 const js = html.match(/\/\*remember\*\/([\s\S]*?\n\}\)\(\);)\n/)[1];
 const el = (o) => ({ listeners: {}, addEventListener(e, f) { this.listeners[e] = f; }, ...o });
 function run(store) {

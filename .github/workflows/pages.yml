@@ -21,13 +21,14 @@ jobs:
         run: |
           set -e
           mkdir _site
-          cp cai-scan.html _site/cai-scan.html
-          cp cai-scan.html _site/index.html
-          for f in $(grep -o 'src="[A-Za-z0-9_.-]*\.js"' cai-scan.html | sed 's/src="//; s/"$//'); do cp "$f" _site/; done
-          cp sw.js manifest.webmanifest icon-192.png icon-512.png _site/
-          for d in geo roads vendor tess; do [ -d "$d" ] && cp -r "$d" _site/; done
-          touch _site/.nojekyll
-          du -sh _site
+          out="$PWD/_site"; cd src
+          cp cai-scan.html "$out"/cai-scan.html
+          cp cai-scan.html "$out"/index.html
+          for f in $(grep -o 'src="[A-Za-z0-9_.-]*\.js"' cai-scan.html | sed 's/src="//; s/"$//'); do cp "$f" "$out"/; done
+          cp sw.js manifest.webmanifest icon-192.png icon-512.png "$out"/
+          for d in geo roads vendor tess; do [ -d "$d" ] && cp -r "$d" "$out"/; done
+          touch "$out"/.nojekyll
+          du -sh "$out"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

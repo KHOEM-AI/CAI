@@ -106,5 +106,5 @@ for p in signals: tiles[cell(p[0]),cell(p[1])]["s"].append(p)
 for kd,p in points: tiles[cell(p[0]),cell(p[1])].setdefault("p",[]).append([kd,p])
 for (i,j),t in tiles.items():
     data=json.dumps(t,ensure_ascii=False,separators=(",",":")).encode()
-    open(f"roads/{i}_{j}.json.gz","wb").write(gzip.compress(data,9,mtime=0))
+    open(f"src/roads/{i}_{j}.json.gz","wb").write(gzip.compress(data,9,mtime=0))
 print("signals:",len(signals),"points:",dict(collections.Counter(k for k,_ in points)),"files:",len(tiles))

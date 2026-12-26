@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { makeServer } from "../share-server.mjs";
+import { makeServer } from "../src/share-server.mjs";
 
 const tmpBase = process.env.TMPDIR || path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".tmp");
 fs.mkdirSync(tmpBase, { recursive: true });

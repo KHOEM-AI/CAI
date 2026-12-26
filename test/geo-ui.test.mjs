@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-const h = fs.readFileSync(new URL("../cai-scan.html", import.meta.url), "utf8");
+const h = fs.readFileSync(new URL("../src/cai-scan.html", import.meta.url), "utf8");
 const esc = (s) => String(s).replace(/</g, "&lt;");
 const geoHtml = new Function("esc", h.slice(h.indexOf("function geoHtml("), h.indexOf("function renderGps(")) + ";return geoHtml")(esc);
 test("boundary result is shown as approximate, village not invented", () => {

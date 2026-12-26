@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "cai-scan.html"), "utf8");
+const html = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "src", "cai-scan.html"), "utf8");
 const src = html.slice(html.indexOf("/*CA-START*/"), html.indexOf("/*CA-END*/"));
 assert.ok(src.length > 500, "matcher block found in cai-scan.html");
 const { caScan, caPick } = new Function(src + "; return { caScan, caPick };")();

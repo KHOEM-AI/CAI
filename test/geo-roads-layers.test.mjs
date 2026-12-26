@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import vm from "node:vm";
 
-const code = readFileSync(new URL("../geo-roads.js", import.meta.url), "utf8");
+const code = readFileSync(new URL("../src/geo-roads.js", import.meta.url), "utf8");
 
 async function listFor(tile) {
   const made = [];

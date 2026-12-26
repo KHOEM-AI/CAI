@@ -6,7 +6,7 @@ import path from "node:path";
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../src/", import.meta.url));
 const get = (headers) => new Promise((ok, bad) => {
   http.get({ host: "127.0.0.1", port: 5395, path: "/cai-scan.html", headers }, (s) => { s.resume(); ok(s.statusCode); }).on("error", bad);
 });

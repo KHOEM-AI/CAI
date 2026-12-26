@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../src/", import.meta.url));
 const req = (method, origin) => new Promise((ok, bad) => {
   const r = http.request({ host: "127.0.0.1", port: 5398, path: "/ki/api/healthz", method, headers: origin ? { Origin: origin } : {} }, (s) => { s.resume(); ok(s); });
   r.on("error", bad); r.end();

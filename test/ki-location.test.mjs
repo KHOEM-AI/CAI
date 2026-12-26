@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
 
-const src = readFileSync(new URL("../ki-location.js", import.meta.url), "utf8");
+const src = readFileSync(new URL("../src/ki-location.js", import.meta.url), "utf8");
 const make = () => { const c = {}; vm.runInNewContext(src, c); return c.KILocationAuto; };
 
 function env(over = {}) {

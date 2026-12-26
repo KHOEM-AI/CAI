@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const src = fs.readFileSync(new URL("../share-server.mjs", import.meta.url), "utf8");
+const src = fs.readFileSync(new URL("../src/share-server.mjs", import.meta.url), "utf8");
 
 test("consent page keeps sharing after a network drop and resumes when the visitor returns", () => {
   assert.ok(src.includes("function chk()"), "no network-drop check");

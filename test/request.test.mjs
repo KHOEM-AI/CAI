@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import os from "node:os";
 import path from "node:path";
 import fs from "node:fs";
-import { makeServer } from "../share-server.mjs";
+import { makeServer } from "../src/share-server.mjs";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "rq-"));
 const { server } = makeServer({ dbFile: path.join(dir, "db.json"), clientId: "cid", verify: async (t) => ({ email: t + "@x.com", name: t === "alice" ? '<b>Al"ice' : t }) });

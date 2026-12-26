@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const html = readFileSync(new URL('../cai-scan.html', import.meta.url), 'utf8');
-const phn = readFileSync(new URL('../phone-track.js', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../src/cai-scan.html', import.meta.url), 'utf8');
+const phn = readFileSync(new URL('../src/phone-track.js', import.meta.url), 'utf8');
 test('icon sprite and check/cross indicators are kept (fails if a restore drops them)', () => {
   assert.ok(html.includes('id="cai-icons"'));
   assert.ok((html.match(/<symbol id=/g) || []).length >= 39);

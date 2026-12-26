@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const html = readFileSync(new URL("../cai-scan.html", import.meta.url), "utf8");
+const html = readFileSync(new URL("../src/cai-scan.html", import.meta.url), "utf8");
 const seen = new Function("hm", html.match(/const seen=l=>[^;]*;/)[0] + "return seen;")(() => "HH:MM");
 test("minutes ago, meters, and how long the app has been open", () => {
   const n = Date.now();

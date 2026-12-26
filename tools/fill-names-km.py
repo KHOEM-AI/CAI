@@ -3,8 +3,8 @@ src = open("tools/build-roads.py", encoding="utf-8").read()
 reader = {}
 exec(src[:src.index("KEEP=")], reader)
 blocks, fields, packed, deltas = (reader[k] for k in ("blocks", "fields", "packed", "deltas"))
-names = json.load(open("geo/names-km.json", encoding="utf-8"))
-feats = [f for p in sorted(glob.glob("geo/KH*.json")) for f in json.load(open(p, encoding="utf-8"))["f"]]
+names = json.load(open("src/geo/names-km.json", encoding="utf-8"))
+feats = [f for p in sorted(glob.glob("src/geo/KH*.json")) for f in json.load(open(p, encoding="utf-8"))["f"]]
 ok = lambda c, i: len(names.get(c, [])) > i and bool(names[c][i])
 missing = [f for f in feats if not all(ok(f["c"], i) for i in range(3))]
 def tags_of(st, d):
@@ -71,5 +71,5 @@ for f in missing:
     names[c] = cur
     left += not all(cur)
     print(c, f["n3"], "|", f["n2"], "|", f["n1"], "=>", " · ".join(v or "???" for v in cur))
-json.dump(names, open("geo/names-km.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump(names, open("src/geo/names-km.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 print("ខ្វះមុន:", len(missing), "នៅខ្វះ:", left)

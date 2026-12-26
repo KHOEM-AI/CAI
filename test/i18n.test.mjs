@@ -1,7 +1,7 @@
 // node --test test/   (no DOM: tests the translation core only)
 import test from "node:test";
 import assert from "node:assert/strict";
-import "../i18n.js";
+import "../src/i18n.js";
 const { tr, E, P, EK, missing, missingEn } = globalThis.__i18n;
 const KM = /[\u1780-\u17FF]/;
 

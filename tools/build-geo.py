@@ -27,6 +27,6 @@ for f in json.loads(z.read("khm_admin3.geojson"))["features"]:
         for x, y in pl[0]:
             b[:] = [min(b[0],x), min(b[1],y), max(b[2],x), max(b[3],y)]
 for k, v in out.items():
-    json.dump({"f":v}, open(f"geo/{k}.json","w"), separators=(",",":"))
-json.dump({"source":"HDX cod-ab-khm","license":"CC BY-IGO","p":box}, open("geo/index.json","w"))
+    json.dump({"f":v}, open(f"src/geo/{k}.json","w"), separators=(",",":"))
+json.dump({"source":"HDX cod-ab-khm","license":"CC BY-IGO","p":box}, open("src/geo/index.json","w"))
 print("provinces:", len(out), "communes:", sum(map(len, out.values())))

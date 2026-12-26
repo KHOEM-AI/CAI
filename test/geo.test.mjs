@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseCoords, resolveShort, ipCity, cached, allow } from "../geo.mjs";
+import { parseCoords, resolveShort, ipCity, cached, allow } from "../src/geo.mjs";
 
 test("parseCoords: @lat,lon", () => {
   assert.deepEqual(parseCoords("https://www.google.com/maps/@11.5564,104.9282,15z"), { lat: 11.5564, lon: 104.9282 });

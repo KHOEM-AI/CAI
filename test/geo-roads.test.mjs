@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-await import("../geo-roads.js");
+await import("../src/geo-roads.js");
 test("nearest road, junction and signal are counted", () => {
   const way = (nodes, pts, tags) => ({ type: "way", nodes, geometry: pts.map(([lat, lon]) => ({ lat, lon })), tags });
   const s = globalThis.CaiRoads.summarize([

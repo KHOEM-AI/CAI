@@ -9,7 +9,7 @@ start_cai() {
   if curl -fs -m 2 "$URL" >/dev/null 2>&1; then echo "  ✔ CAI scan       :$PORT (already running)"; return 0; fi
   stop_cai
   command -v python >/dev/null || { echo "  x CAI: python not found"; return 1; }
-  ( cd "$ROOT" && exec python "$ROOT/serve.py" "$PORT" >"$HOME/cai.log" 2>&1 ) &
+  ( cd "$ROOT/src" && exec python "$ROOT/src/serve.py" "$PORT" >"$HOME/cai.log" 2>&1 ) &
   echo $! > "$PIDF"
   for _ in $(seq 1 15); do
     curl -fs -m 2 "$URL" >/dev/null 2>&1 && { echo "  ✔ CAI scan       :$PORT  (/cai-scan.html)"; return 0; }
@@ -23,7 +23,7 @@ start_share() {
   command -v node >/dev/null || { echo "  x CAI share: node not found"; return 1; }
   if curl -fs -m 2 "http://127.0.0.1:$SPORT/health" >/dev/null 2>&1; then echo "  ✔ CAI share      :$SPORT (already running)"; return 0; fi
   stop_share
-  ( cd "$ROOT" && exec node "$ROOT/share-server.mjs" "$SPORT" >"$HOME/cai-share.log" 2>&1 ) &
+  ( cd "$ROOT/src" && exec node "$ROOT/src/share-server.mjs" "$SPORT" >"$HOME/cai-share.log" 2>&1 ) &
   echo $! > "$SPIDF"
   for _ in $(seq 1 10); do
     curl -fs -m 2 "http://127.0.0.1:$SPORT/health" >/dev/null 2>&1 && { echo "  ✔ CAI share      :$SPORT"; return 0; }
@@ -37,7 +37,7 @@ start_geo() {
   command -v node >/dev/null || { echo "  x CAI geo: node not found"; return 1; }
   if curl -fs -m 2 "http://127.0.0.1:$GPORT/health" >/dev/null 2>&1; then echo "  ✔ CAI geo        :$GPORT (already running)"; return 0; fi
   stop_geo
-  ( cd "$ROOT" && exec node "$ROOT/geo-server.mjs" "$GPORT" >"$HOME/cai-geo.log" 2>&1 ) &
+  ( cd "$ROOT/src" && exec node "$ROOT/src/geo-server.mjs" "$GPORT" >"$HOME/cai-geo.log" 2>&1 ) &
   echo $! > "$GPIDF"
   for _ in $(seq 1 10); do
     curl -fs -m 2 "http://127.0.0.1:$GPORT/health" >/dev/null 2>&1 && { echo "  ✔ CAI geo        :$GPORT"; return 0; }
@@ -78,7 +78,7 @@ case "${1:-run}" in
   stop)    stop_cai; stop_share; stop_geo; stop_lang; stop_ki; echo "CAI stopped" ;;
   restart) stop_cai; stop_share; stop_geo; stop_lang; stop_ki; start_cai; start_share; start_geo; start_lang; start_ki ;;
   run)     start_cai && { start_share; start_geo; start_lang; start_ki; trap 'stop_cai; stop_share; stop_geo; stop_lang; stop_ki; exit' INT TERM; wait "$(cat "$PIDF")"; } ;;
-  sync)    D="${CAI_UI_DIR:-$HOME/ai-project/AI/public/cai}"; mkdir -p "$D" && rm -f "$D/index.html" && cp "$ROOT/cai-scan.html" "$D/" && echo "  ✔ synced → $D" ;;
+  sync)    D="${CAI_UI_DIR:-$HOME/ai-project/AI/public/cai}"; mkdir -p "$D" && rm -f "$D/index.html" && cp "$ROOT/src/cai-scan.html" "$D/" && echo "  ✔ synced → $D" ;;
   tunnel)  command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_share; echo "  → add the https://….trycloudflare.com address to Google Authorized origins, then open it on the other phone"; TF="$HOME/.cai-tunnel-url"; rm -f "$TF"; trap 'rm -f "$TF"' EXIT INT TERM
            { pkill -f go-sync.sh 2>/dev/null; nohup bash "$ROOT/scripts/go-sync.sh" >"$HOME/go-sync.log" 2>&1 & }; cloudflared tunnel --url "http://127.0.0.1:$SPORT" 2>&1 | while IFS= read -r l; do printf '%s\n' "$l"; u=$(printf '%s' "$l" | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | head -1); [ -n "$u" ] && [ "$u" != "https://api.trycloudflare.com" ] && printf '%s\n' "$u" > "$TF"; done ;;
   tunnel-ki) command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_cai; start_ki; echo "  → once a URL appears, open the app, go to Settings, paste <URL>/ki/api into \"KI server URL\", tap OK"; TF="$HOME/.cai-tunnel-ki-url"; rm -f "$TF"; trap 'rm -f "$TF"' EXIT INT TERM

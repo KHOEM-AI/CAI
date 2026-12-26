@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-const rd = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
+const rd = (f) => readFileSync(new URL("../src/" + f, import.meta.url), "utf8");
 
 test("serve.py allows only POST /v1/location (no GET/DELETE/history)", () => {
   const s = rd("serve.py");
