@@ -1,3 +1,5 @@
+import base64
+import hmac
 import os
 import subprocess
 import json
@@ -43,12 +45,28 @@ class H(h.SimpleHTTPRequestHandler):
             return True
         return o in ("http://localhost:5180", "http://127.0.0.1:5180", "https://khoem-ai.github.io") or urllib.parse.urlparse(o).netloc == self.headers.get("Host")
 
+    def password_ok(self):
+        try:
+            with open(os.environ.get("CAI_PASS_FILE") or os.path.expanduser("~/.cai-tunnel-pass"), encoding="utf-8") as f:
+                pw = f.read().strip()
+        except OSError:
+            return False
+        want = "Basic " + base64.b64encode(("cai:" + pw).encode()).decode()
+        return bool(pw) and hmac.compare_digest((self.headers.get("Authorization") or "").encode(), want.encode())
+
     def parse_request(self):
         if not super().parse_request():
             return False
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0].lower()
         if host in ("localhost", "127.0.0.1") or host.endswith(".trycloudflare.com"):
-            return True
+            remote = self.headers.get("Cf-Connecting-Ip") or host.endswith(".trycloudflare.com")
+            if not remote or self.command == "OPTIONS" or self.path.split("?")[0] == "/photo-gps" or self.password_ok():
+                return True
+            self.send_response(401)
+            self.send_header("WWW-Authenticate", 'Basic realm="CAI"')
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return False
         self.reply(403, b'{"error":"host not allowed"}')
         return False
 

@@ -34,6 +34,6 @@ test("an unknown Host is refused on every path, even when Origin matches it", as
       assert.equal(await get(p, { Host: "evil.example" }), 403, p);
     }
     assert.equal(await get("/cai-scan.html", { Host: "localhost:5397" }), 200);
-    assert.equal(await get("/cai-scan.html", { Host: "abc-def.trycloudflare.com" }), 200);
+    assert.equal(await get("/cai-scan.html", { Host: "abc-def.trycloudflare.com" }), 401);
   } finally { srv.kill(); }
 });
