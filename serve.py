@@ -117,7 +117,7 @@ class H(h.SimpleHTTPRequestHandler):
         if t:
             req.add_header("x-ki-token", t)
         try:
-            with urllib.request.urlopen(req, timeout=10) as r:
+            with urllib.request.urlopen(req, timeout=70 if sub == "/api/scan" else 10) as r:
                 code, data = r.status, r.read()
         except urllib.error.HTTPError as e:
             code, data = e.code, e.read()
