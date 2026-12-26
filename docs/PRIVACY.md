@@ -31,6 +31,7 @@
 | Google Sign-In | ចូលផ្ទាំង Share | ការចូលគណនីរបស់អ្នកតាម Google |
 | cdn.jsdelivr.net | ស្កេនរូបលើកដំបូង | ការទាញ TensorFlow.js / coco-ssd (IP របស់អ្នកអាចត្រូវបានឃើញ) |
 | OpenStreetMap | បើកផែនទី | កូអរដោនេដែលបង្ហាញ |
+| Esri (ArcGIS) | **តែពេលអ្នកបើកផ្ទាំងផ្កាយរណប** | តំបន់ផែនទីដែលបង្ហាញ, API key, IP |
 | Nominatim (OSM) | **តែពេលអ្នកចុចប៊ូតុង** រកឈ្មោះទីកន្លែង | កូអរដោនេ |
 | Cloudflare Tunnel | តែបើអ្នកដំណើរការប្រើ `ai.sh tunnel` | ចរាចរណ៍ទៅ server |
 
