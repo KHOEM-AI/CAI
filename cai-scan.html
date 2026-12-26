@@ -309,7 +309,7 @@ function caOpen(){if(!ses||!ses.shots.length)return;const im=ses.shots[ses.shots
  <div class="row" style="margin-top:8px"><button id="ca-m1">រូបរាង</button><button id="ca-m2">ពណ៌</button></div>
  <canvas id="ca-c" style="width:100%;touch-action:none;border-radius:12px;margin-top:8px;display:block"></canvas>
  <div class="row" style="margin-top:8px"><span id="ca-thl">ភាពស្រដៀង</span> <input id="ca-th" type="range" min="40" max="95" step="1" value="70" style="flex:1"><b id="ca-thv">70%</b></div>
- <div class="mu" id="ca-thh">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
+ <div class="mu" id="ca-rg" style="margin-top:6px"></div><div class="mu" id="ca-thh">ចុះទាប = រកបានច្រើន (អាចលើស) · ឡើងខ្ពស់ = តឹង (អាចខ្វះ)</div>
  <div class="row" style="margin-top:8px"><b id="ca-n" style="font-size:30px;min-width:56px;text-align:center">0</b><input id="ca-l" type="text" maxlength="60" placeholder="ឈ្មោះវត្ថុ (ឧ. សរសៃដែក)" style="flex:1;min-width:120px"></div>
  <div class="row" style="margin-top:8px"><button class="big" id="ca-ok" style="width:auto;padding:10px 18px;margin:0"><b style="font-size:15px">បន្ថែមទៅលទ្ធផល</b></button><button id="ca-rs"><svg aria-hidden="true"><use href="#i-trash"/></svg> សម្អាត</button></div>
  <div class="mu" style="margin-top:6px">ស្វែងរកតាមរូបរាង/ពណ៌ ដូច្នេះដំណើរការលើវត្ថុអ្វីក៏បាន ដោយគ្មានម៉ូដែល · វត្ថុដែលវិលខុសគ្នាខ្លាំង ឬមានស្រមោលខ្លាំង អាចខ្វះ → ចុចបន្ថែមដោយដៃ ។ ត្រូវតែពិនិត្យលទ្ធផលជាមួយភ្នែក ។</div></div>`;
@@ -333,7 +333,7 @@ function caTap(x,y){const m=caMarks();let hit=-1,bd=1e9;m.forEach((p,i)=>{const 
 function caRun(box){ca.box=box;ca.add=[];ca.rm=[];ca.cands=null;ca.prep=null;ca.blob=null;$('#ca-h').textContent='កំពុងរាប់…';caDraw();
  setTimeout(()=>{if(!ca)return;try{let err=null;
   if(ca.mode==='color'){const P=caBlobPrep(ca.base.data,ca.W,ca.H,box);if(P.error)err=P.error;else{ca.prep=P;ca.blob=caBlobCount(P,ca.tol/10)}}
-  else{if(!ca.gray)ca.gray=caGray(ca.base.data,ca.W,ca.H);const r=caScan(ca.gray,ca.W,ca.H,box);if(r.error)err=r.error;else ca.cands=r.cands}
+  else{if(!ca.gray)ca.gray=caGray(ca.base.data,ca.W,ca.H);const r=caScan(ca.gray,ca.W,ca.H,box);if(r.error)err=r.error;else{ca.cands=r.cands;caAuto()}}
   if(err){ca.box=null;$('#ca-h').textContent=err==='flat'?'ប្រអប់ដែលគូសរាបស្មើពេក (គ្មានលម្អិត) · គូសជុំវិញវត្ថុឱ្យឃើញគែម ឬសាកល្បងរបៀប 🎨 ពណ៌':'ប្រអប់តូចពេក · គូសធំជាងនេះ ឬថតរូបឱ្យជិតជាងនេះ'}
   else $('#ca-h').textContent='រួច · ចុចលើវង់ = លុប · ចុចកន្លែងទទេ = បន្ថែម · រំកិលរបារខាងក្រោមដើម្បីកែ'}catch(e){ca.box=null;$('#ca-h').textContent='រាប់មិនបាន: '+e.message}caUpd()},30)}
 function caMode(m){ca.mode=m;const c=m==='color',on='background:var(--g);color:#fff;border-color:var(--g)';
@@ -344,9 +344,21 @@ function caMode(m){ca.mode=m;const c=m==='color',on='background:var(--g);color:#
  if(ca.box)caRun(ca.box);else caUpd()}
 function caDraw(){if(!ca)return;const{cx,W,H}=ca,lw=Math.max(2,W/300);cx.putImageData(ca.base,0,0);cx.lineWidth=lw;
  caMarks().forEach(p=>{cx.strokeStyle=p.src==='add'?'#ff9800':'#00e676';cx.beginPath();cx.ellipse(p.x,p.y,Math.max(3,p.w/2),Math.max(3,p.h/2),0,0,6.2832);cx.stroke()});
+ caMarks().forEach((p,i)=>{const m=Math.min(p.w,p.h);if(m<16)return;const f=Math.max(9,Math.min(24,m*.42));cx.save();cx.font='bold '+f+'px sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.lineWidth=Math.max(2,f/5);cx.strokeStyle='#000';cx.strokeText(i+1,p.x,p.y);cx.fillStyle='#fff';cx.fillText(i+1,p.x,p.y);cx.restore()});
  cx.setLineDash([8,5]);cx.strokeStyle='#ffeb3b';if(ca.box)cx.strokeRect(ca.box.x,ca.box.y,ca.box.w,ca.box.h);
  if(ca.drag){const d=ca.drag;cx.strokeStyle='#fff';cx.strokeRect(Math.min(d.x0,d.x1),Math.min(d.y0,d.y1),Math.abs(d.x1-d.x0),Math.abs(d.y1-d.y0))}cx.setLineDash([])}
-function caUpd(){if(!ca)return;$('#ca-thv').textContent=ca.mode==='color'?(ca.tol/10).toFixed(1)+'σ':ca.thr+'%';$('#ca-n').textContent=caMarks().length;caDraw()}
+function caAuto(){try{if(!ca||ca.mode!=='shape'||!ca.cands)return;const p=caPick(ca.cands,.3);if(p.length<5)return;const q=p.map(x=>x.s).sort((a,b)=>b-a);let bi=-1,bg=.06;for(let i=0;i<q.length-1;i++){if(q[i]<.5||q[i]>.9)continue;const g=q[i]-q[i+1];if(g>bg){bg=g;bi=i}}if(bi<0)return;ca.thr=Math.round(Math.max(45,Math.min(90,((q[bi]+q[bi+1])/2)*100)));const r=$('#ca-th');if(r)r.value=ca.thr}catch(e){}}
+function caRange(){if(!ca)return;const el=$('#ca-rg');if(!el)return;clearTimeout(ca.rgT);
+ const run=()=>{if(!ca)return;let lo=null,hi=null;
+  if(ca.mode==='color'){if(ca.prep){lo=caBlobCount(ca.prep,Math.max(1.5,ca.tol/10-.4)).marks.length;hi=caBlobCount(ca.prep,ca.tol/10+.4).marks.length}}
+  else if(ca.cands){lo=caPick(ca.cands,(ca.thr+8)/100).length;hi=caPick(ca.cands,(ca.thr-8)/100).length}
+  if(lo==null){el.textContent='';return}
+  if(lo>hi){const t=lo;lo=hi;hi=t}
+  const ok=hi-lo<=Math.max(1,Math.round(.06*hi));
+  el.className='mu'+(ok?'':' warn');
+  el.textContent=(ok?'ស្ថិរភាព៖ ':'⚠ មិនស្ថិរភាព៖ ')+'ពេលកែភាពស្រដៀងបន្តិច លេខនៅចន្លោះ '+lo+'–'+hi+(ok?'':' · ពិនិត្យលើរូបឱ្យច្បាស់ ឬថតជិតជាងនេះ')};
+ if(ca.mode==='color')ca.rgT=setTimeout(run,250);else run()}
+function caUpd(){if(!ca)return;$('#ca-thv').textContent=ca.mode==='color'?(ca.tol/10).toFixed(1)+'σ':ca.thr+'%';$('#ca-n').textContent=caMarks().length;caRange();caDraw()}
 function caApply(){if(!ca)return;const n=caMarks().length,label=($('#ca-l').value.trim().slice(0,60))||'វត្ថុ';if(!n)return toast('មិនទាន់មានអ្វីត្រូវរាប់');
  ses.cac=ses.cac||{};ses.adj[label]=(ses.adj[label]||0)-(ses.cac[label]||0)+n;ses.cac[label]=n;caClose();renderOut();toast('បន្ថែម '+n+' × '+label)}
 function renderOut(){const o=$('#out');if(!ses||!ses.shots.length){o.innerHTML='';return}const t=totals(),ks=Object.keys(t),last=ses.shots[ses.shots.length-1],r=last.runs[last.cur],g=sgps();
