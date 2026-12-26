@@ -98,19 +98,21 @@ function post(b){return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Con
 var rqUA=navigator.userAgent,rqDV=/iPhone|iPad|iPod/.test(rqUA)||(/Macintosh/.test(rqUA)&&navigator.maxTouchPoints>1)?"iOS":/Android/.test(rqUA)?"Android":"Other";function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,dev:rqDV}}
 var wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
 function beat(){if(watch==null||!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){})},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
-document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&watch!=null){wake();beat()}});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState!=="visible")return;if(watch!=null){wake();beat()}else{var ag=false,st=false;try{ag=!!localStorage.getItem("rq:"+tok);st=!!localStorage.getItem("rqs:"+tok)}catch(e){}if((ag||$("gr").textContent==="1")&&!st)startW()}});
 var inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\\/|MicroMessenger|Snapchat|TikTok|KAKAOTALK|UCBrowser|QQBrowser|Quark|VivoBrowser|MiuiBrowser|HeyTapBrowser|HuaweiBrowser/i.test(navigator.userAgent),lastFault=0,got=false,tm=null;
 if(inapp)$("w2").textContent=T.inapp;
 function fault(c){if(lastFault===c)return;lastFault=c;post({fault:c}).catch(function(){})}
 addEventListener("pagehide",function(){if(watch!=null){try{fetch("/rq/"+tok+"/consent",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({fault:5})})}catch(e){}}});
 function hint(c){$("s").textContent=(c===1?T.d1:c===2?T.d2:T.d3)+NL+NL+T.ios}
 var key="rq:"+tok;function mem(on){try{if(on)localStorage.setItem(key,"1");else localStorage.removeItem(key)}catch(e){}}
+var wt=null;function chk(){clearTimeout(wt);fetch("/rq/"+tok,{cache:"no-store"}).then(function(r){if(r.status===410||r.status===404){stopW();$("s").textContent=T.end}else{$("s").textContent=T.wait;wt=setTimeout(beat,10000)}}).catch(function(){$("s").textContent=T.wait;wt=setTimeout(chk,10000)})}
+addEventListener("online",function(){if(watch!=null)beat()});
 function stopW(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(tm);try{wl&&wl.release()}catch(e){}$("b2").textContent=T.live;$("b3").disabled=false}
 function startW(){
  if(!navigator.geolocation||!window.isSecureContext){$("s").textContent=T.nogeo;fault(4);return}
  mem(1);$("b3").disabled=true;wake();got=false;$("s").textContent=T.wait;$("b2").textContent=T.stop;
  tm=setTimeout(function(){if(!got){hint(3);fault(3)}},25000);
- watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;clearTimeout(tm);$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){stopW();$("s").textContent=T.end})},function(e){var c=e&&e.code||2;hint(c);fault(c);if(c===1){mem(0);stopW()}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
+ watch=navigator.geolocation.watchPosition(function(p){if(Date.now()-lastT<10000)return;lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;clearTimeout(tm);$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){chk()})},function(e){var c=e&&e.code||2;hint(c);fault(c);if(c===1){mem(0);stopW()}},{enableHighAccuracy:true,maximumAge:10000,timeout:20000})}
 $("b2").onclick=function(){if(watch!=null){mem(0);try{localStorage.setItem("rqs:"+tok,"1")}catch(e){}stopW();post({fault:6}).catch(function(){});$("s").textContent=""}else{try{localStorage.removeItem("rqs:"+tok)}catch(e){}startW()}};
 var AG={en:"Already allowed. Sharing resumes by itself while this page is open.",zh:"你已同意。此页面打开时将自动继续分享。"},stp=false;try{stp=!!localStorage.getItem("rqs:"+tok)}catch(e){}
 var own=false;try{own=!!localStorage.getItem(key)}catch(e){}
