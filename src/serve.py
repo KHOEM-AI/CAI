@@ -175,11 +175,14 @@ class H(h.SimpleHTTPRequestHandler):
             files = [(e.stat().st_mtime, e.path) for e in os.scandir(folder) if e.name.lower().endswith((".jpg", ".jpeg"))]
             files = sorted((f for f in files if f[0] >= t - 86400), key=lambda f: abs(f[0] - t))[:200]
             if files:
-                out = subprocess.run(["exiftool", "-j", "-n", "-fast", "-DateTimeOriginal", "-GPSLatitude", "-GPSLongitude"] + [f[1] for f in files], capture_output=True, text=True, timeout=30).stdout
+                out = subprocess.run(["exiftool", "-j", "-n", "-fast", "-DateTimeOriginal", "-GPSLatitude", "-GPSLongitude", "-GPSTimeStamp", "-GPSDateStamp"] + [f[1] for f in files], capture_output=True, text=True, timeout=30).stdout
                 for x in json.loads(out or "[]"):
                     lat, lon = x.get("GPSLatitude"), x.get("GPSLongitude")
                     if x.get("DateTimeOriginal") == d and lat and lon:
-                        return self.reply(200, json.dumps({"lat": round(lat, 6), "lon": round(lon, 6)}).encode())
+                        gt = None
+                        if x.get("GPSDateStamp") and x.get("GPSTimeStamp"):
+                            gt = str(x["GPSDateStamp"]).replace(":", "-") + " " + str(x["GPSTimeStamp"])[:8] + " UTC"
+                        return self.reply(200, json.dumps({"lat": round(lat, 6), "lon": round(lon, 6), "t": gt}).encode())
         except Exception as e:
             print("photo-gps:", e)
         return self.reply(404, b'{"error":"not found"}')

@@ -191,10 +191,10 @@ function busy(on,done){document.body.classList.toggle('busy',!!on);const b=$('#s
 function exifAll(buf){try{const v=new DataView(buf);if(v.getUint16(0)!==0xFFD8)return{};let o=2;
  while(o<v.byteLength-4){const m=v.getUint16(o),len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966)return tiff(v,o+10);if((m&0xFF00)!==0xFF00)break;o+=2+len}}catch(e){}return{}}
 function tiff(v,t){const le=v.getUint16(t)===0x4949,g16=o=>v.getUint16(o,le),g32=o=>v.getUint32(o,le),out={};
- const val=(ty,n,vo)=>{const sz={1:1,2:1,3:2,4:4,5:8}[ty]||1,p=n*sz>4?t+g32(vo):vo;
+ const val=(ty,n,vo)=>{const sz={1:1,2:1,3:2,4:4,5:8,9:4,10:8}[ty]||1,p=n*sz>4?t+g32(vo):vo;
   if(ty===2){let r='';for(let i=0;i<n-1;i++)r+=String.fromCharCode(v.getUint8(p+i));return r.trim()}
-  if(ty===3)return g16(p);if(ty===4)return g32(p);
-  if(ty===5){const a=[];for(let i=0;i<n;i++){const d=g32(p+i*8+4);a.push(d?g32(p+i*8)/d:0)}return a}return null};
+  if(ty===3)return g16(p);if(ty===4)return g32(p);if(ty===9)return v.getInt32(p,le);
+  if(ty===5||ty===10){const gi=ty===10?o=>v.getInt32(o,le):g32;const a=[];for(let i=0;i<n;i++){const d=gi(p+i*8+4);a.push(d?gi(p+i*8)/d:0)}return a}return null};
  const ifd=(o,cb)=>{const n=g16(o);for(let i=0;i<n;i++){const e=o+2+i*12;cb(g16(e),g16(e+2),g32(e+4),e+8)}};
  let gp=0,ex=0;ifd(t+g32(t+4),(tag,ty,n,vo)=>{if(tag===0x8825)gp=g32(vo);else if(tag===0x8769)ex=g32(vo);else if(tag===0x10F)out.make=val(ty,n,vo);else if(tag===0x110)out.model=val(ty,n,vo)});
  if(ex)ifd(t+ex,(tag,ty,n,vo)=>{const x=()=>val(ty,n,vo);if(tag===0x9003)out.date=x();else if(tag===0x8827)out.iso=x();else if(tag===0x829D)out.f=(x()||[])[0];else if(tag===0x829A)out.exp=(x()||[])[0];else if(tag===0x920A)out.focal=(x()||[])[0]});
@@ -215,7 +215,7 @@ async function runDetect(im){const m=await getModel(),bx=await m.detect(im,100,c
  const conf={};Object.keys(cf).forEach(k=>conf[k]={avg:cf[k].reduce((x,y)=>x+y,0)/cf[k].length,min:Math.min(...cf[k])});
  return{time:Date.now(),counts,conf,dup:dd.dup.length,n:use.length,prev:thumb(im,use,720,.7)}}
 async function one(f){const buf=await f.arrayBuffer(),ex=exifAll(buf),im=new Image();im.src=URL.createObjectURL(new Blob([buf],{type:f.type}));await im.decode();
- if(!ex.gps&&ex.date){try{const a=await fetch('/photo-gps?date='+encodeURIComponent(ex.date));if(a.ok){const g=await a.json();ex.gps={lat:g.lat,lon:g.lon,src:'EXIF'}}}catch(e){}}
+ if(!ex.gps&&ex.date){try{const a=await fetch('/photo-gps?date='+encodeURIComponent(ex.date));if(a.ok){const g=await a.json();ex.gps={lat:g.lat,lon:g.lon,src:'EXIF',t:g.t}}}catch(e){}}
   const r=await runDetect(im);lastImg=im;
  return{name:f.name,size:f.size,w:im.naturalWidth,h:im.naturalHeight,date:f.lastModified,ex,gps:ex.gps||null,q:quality(im),runs:[r],cur:0,th:thumb(im,null,110,.6),im}}
 async function rescan(){const s=ses.shots[ses.shots.length-1];busy(1);say('កំពុងស្កេនឡើងវិញ…');
