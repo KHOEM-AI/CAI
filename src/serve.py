@@ -181,7 +181,8 @@ class H(h.SimpleHTTPRequestHandler):
                     if x.get("DateTimeOriginal") == d and lat and lon:
                         gt = None
                         if x.get("GPSDateStamp") and x.get("GPSTimeStamp"):
-                            gt = str(x["GPSDateStamp"]).replace(":", "-") + " " + str(x["GPSTimeStamp"])[:8] + " UTC"
+                            _dt = datetime.strptime(str(x["GPSDateStamp"]) + " " + str(x["GPSTimeStamp"])[:8], "%Y:%m:%d %H:%M:%S") + timedelta(hours=round(lon / 15))
+                            gt = _dt.strftime("%Y-%m-%d %H:%M:%S") + " (UTC%+d)" % round(lon / 15)
                         return self.reply(200, json.dumps({"lat": round(lat, 6), "lon": round(lon, 6), "t": gt}).encode())
         except Exception as e:
             print("photo-gps:", e)
