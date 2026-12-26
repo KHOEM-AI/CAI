@@ -31,7 +31,7 @@
       keep.forEach((o, i) => { const r = o.box; x.strokeRect(r.xmin, r.ymin, r.xmax - r.xmin, r.ymax - r.ymin); x.fillText((i + 1) + " " + o.label + " " + Math.round(o.score * 100) + "%", r.xmin + 3, r.ymin + 16); });
       if (keep.length) {
         const th = document.createElement("canvas"); th.width = 110; th.height = Math.round(110 * c.height / c.width); th.getContext("2d").drawImage(c, 0, 0, th.width, th.height);
-        last = { counts: keep.reduce((m, o) => { const key = KM[o.label] ? o.label : KH[o.label] || o.label; m[key] = (m[key] || 0) + 1; return m; }, {}), th: th.toDataURL("image/jpeg", 0.6) };
+        last = { counts: keep.reduce((m, o) => { const key = KH[o.label] || o.label; m[key] = (m[key] || 0) + 1; return m; }, {}), th: th.toDataURL("image/jpeg", 0.6) };
         keepBtn.hidden = false;
       }
       s.textContent = Object.entries(keep.reduce((m, o) => (m[o.label] = (m[o.label] || 0) + 1, m), {})).map(([n, v]) => (KH[n] || n) + " " + v).join(", ") + " · រកឃើញ " + keep.length + " · " + Math.round((Date.now() - t) / 1000) + " វិនាទី";
