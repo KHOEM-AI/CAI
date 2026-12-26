@@ -20,7 +20,7 @@ GEO_PATHS = {"/geocode", "/resolve", "/photo-latest"}
 PHOTOS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "photos.json")
 PHOTO_PATHS = {"/photo", "/photo/add"}
 TESS = {"tesseract.min.js", "worker.min.js", "tesseract-core.wasm.js", "tesseract-core-simd.wasm.js", "tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js", "khm.traineddata.gz", "eng.traineddata.gz", "chi_sim.traineddata.gz", "chi_tra.traineddata.gz"}
-PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js", "/photo-latest.js", "/photo-origin.js", "/photo-ocr.js", "/photo-dock.js", "/phone-track.js", "/i18n.js", "/ki-location.js", "/coord-link.js", "/manifest.webmanifest", "/sw.js", "/pwa.js", "/icon-192.png", "/icon-512.png"}  # only the app page is served, never source files
+PUBLIC = {"/", "/index.html", "/cai-scan.html", "/photo-locate.js", "/photo-latest.js", "/photo-origin.js", "/photo-ocr.js", "/photo-dock.js", "/phone-track.js", "/i18n.js", "/ki-location.js", "/cai-find.js", "/coord-link.js", "/manifest.webmanifest", "/sw.js", "/pwa.js", "/icon-192.png", "/icon-512.png"}  # only the app page is served, never source files
 
 
 def ki_token():
