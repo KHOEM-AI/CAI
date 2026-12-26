@@ -70,7 +70,7 @@
     box.appendChild(row); box.appendChild(st);
     // sit where the built-in auto-send row is, and hide that row (its code stays, it is just not shown)
     {
-      const nb = typeof card.querySelectorAll === "function" ? [...card.querySelectorAll("button")].find((b) => b !== go && /ចាប់ផ្តើមផ្ញើស្វ័យប្រវត្តិ/.test(b.textContent)) : null;
+      const nb = (typeof card.querySelector === "function" && card.querySelector("#ga")) || (typeof card.querySelectorAll === "function" ? [...card.querySelectorAll("button")].find((b) => b !== go && /ចាប់ផ្តើមផ្ញើស្វ័យប្រវត្តិ/.test(b.textContent)) : null);
       const nr = nb && (nb.closest(".row") || nb.parentElement);
       if (nr && nr !== card && nr.parentNode) {
         const hint = nr.nextElementSibling;
