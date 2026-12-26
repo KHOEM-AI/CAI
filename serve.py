@@ -43,6 +43,15 @@ class H(h.SimpleHTTPRequestHandler):
             return True
         return o in ("http://localhost:5180", "http://127.0.0.1:5180", "https://khoem-ai.github.io") or urllib.parse.urlparse(o).netloc == self.headers.get("Host")
 
+    def parse_request(self):
+        if not super().parse_request():
+            return False
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].lower()
+        if host in ("localhost", "127.0.0.1") or host.endswith(".trycloudflare.com"):
+            return True
+        self.reply(403, b'{"error":"host not allowed"}')
+        return False
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
         if self.path.startswith("/ki/"):

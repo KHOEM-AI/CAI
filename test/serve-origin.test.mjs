@@ -21,3 +21,19 @@ test("/ki refuses strangers and only grants CORS to CAI pages", async () => {
     assert.notEqual((await req("GET")).statusCode, 403);
   } finally { srv.kill(); }
 });
+
+test("an unknown Host is refused on every path, even when Origin matches it", async () => {
+  const srv = spawn("python3", ["serve.py", "5397"], { cwd: root, stdio: "ignore" });
+  const get = (path, headers) => new Promise((ok, bad) => {
+    http.get({ host: "127.0.0.1", port: 5397, path, headers }, (s) => { s.resume(); ok(s.statusCode); }).on("error", bad);
+  });
+  try {
+    for (let i = 0; i < 50; i++) { try { await get("/"); break; } catch { await new Promise((r) => setTimeout(r, 200)); } }
+    for (const p of ["/ki/api/healthz", "/photo?id=x", "/cai-scan.html"]) {
+      assert.equal(await get(p, { Host: "evil.example", Origin: "http://evil.example" }), 403, p);
+      assert.equal(await get(p, { Host: "evil.example" }), 403, p);
+    }
+    assert.equal(await get("/cai-scan.html", { Host: "localhost:5397" }), 200);
+    assert.equal(await get("/cai-scan.html", { Host: "abc-def.trycloudflare.com" }), 200);
+  } finally { srv.kill(); }
+});
