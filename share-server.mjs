@@ -179,7 +179,8 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   let diskOk = !restored, lastPrev = 0;
   let dirty = restored;
   const save = () => { dirty = true; };
-  let lastBak = 0;
+  let lastBak = 0, dbBytes = 0;
+  const MAX_DB = (Number(process.env.CAI_MAX_DB_MB) || 25) * 1048576;
   const backup = () => {
     if (Date.now() - lastBak < 6 * 3600e3) return true;
     try {
@@ -204,7 +205,9 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
     if (!dirty) return true;
     const tmp = dbFile + ".tmp";
     try {
-      fs.writeFileSync(tmp, JSON.stringify(db), { mode: 0o600 });
+      const txt = JSON.stringify(db);
+      dbBytes = txt.length;
+      fs.writeFileSync(tmp, txt, { mode: 0o600 });
       fs.chmodSync(tmp, 0o600);
       if (diskOk && Date.now() - lastPrev > 600000) { try { fs.copyFileSync(dbFile, dbFile + ".prev"); fs.chmodSync(dbFile + ".prev", 0o600); lastPrev = Date.now(); } catch {} }
       fs.renameSync(tmp, dbFile);
@@ -278,6 +281,11 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       if (!db.hist[e].length) delete db.hist[e];
     }
     for (const e of Object.keys(db.loc)) dropLoc(e);
+    for (const [k, L] of Object.entries(db.activity || {})) {
+      if (!Array.isArray(L)) continue;
+      while (L.length && L[0].t < n - 30 * DAY) L.shift();
+      if (!L.length) delete db.activity[k];
+    }
     hits.clear();
     save();
   }
@@ -285,6 +293,8 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   function newSession(u) {
     const mine = Object.entries(db.sessions).filter(([, v]) => v.email === u.email).sort((a, b) => a[1].exp - b[1].exp);
     while (mine.length >= 10) delete db.sessions[mine.shift()[0]];
+    const all = Object.entries(db.sessions);
+    if (all.length >= 5000) { all.sort((a, b) => a[1].exp - b[1].exp); for (const [k] of all.slice(0, all.length - 4999)) delete db.sessions[k]; }
     const tok = crypto.randomBytes(32).toString("base64url");
     db.sessions[sha(tok)] = { email: u.email, name: u.name, exp: Date.now() + 30 * DAY };
     save();
@@ -300,7 +310,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   }
 
   const send = (res, code, obj) => {
-    res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+    res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'" });
     res.end(JSON.stringify(obj));
   };
   async function body(req) {
@@ -355,7 +365,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       try { h = fs.readFileSync(pageFile, "utf8"); } catch { throw err(404, "not_found"); }
       const tag = "<script>window.CAI_SHARE_API=location.origin</script>";
       h = h.includes("<head>") ? h.replace("<head>", () => "<head>" + tag) : tag + h;
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "Content-Security-Policy": "base-uri 'none'; object-src 'none'" });
       return res.end(h);
     }
     const lm = /^\/s\/([\w-]{32})(\/data)?$/.exec(new URL(req.url, "http://x").pathname);
@@ -415,6 +425,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
     const me = authed(req);
     if (!me) throw err(401, "unauthorized");
     if (limited("u" + me.key, 240)) throw err(429, "rate");
+    if (dbBytes > MAX_DB && /^POST \/(share|link|request|device|scan|activity)$/.test(route)) throw err(507, "db_full");
     if (me.deviceId && route !== "POST /device/report") throw err(403, "forbidden");
     if (AUDIT[route]) { const e0 = me.email; res.on("finish", () => { if (res.statusCode === 200) audit(e0, AUDIT[route]); }); }
 
