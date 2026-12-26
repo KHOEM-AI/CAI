@@ -127,6 +127,21 @@ const RQ_CSP = `default-src 'none'; script-src ${cspHash(/<script>([\s\S]*?)<\/s
 const LINK_CSP = `default-src 'none'; script-src ${cspHash(/<script>([\s\S]*?)<\/script>/.exec(LINK_PAGE)[1])}; style-src ${cspHash(/<style>([\s\S]*?)<\/style>/.exec(LINK_PAGE)[1])}; style-src-attr 'unsafe-inline'; connect-src 'self'; frame-src https://www.openstreetmap.org; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`;
 const LINK_HDR = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": LINK_CSP, "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()", "Cross-Origin-Opener-Policy": "same-origin" };
 
+const IPLIKE = /^[0-9a-fA-F:.]{3,45}$/;
+const isLoop = (a) => a === "127.0.0.1" || a === "::1" || a === "::ffff:127.0.0.1";
+// The tunnel (cloudflared) connects from this phone, so only then do its headers say who the visitor is.
+// From any other connection the headers are ignored: a faked address cannot dodge the rate limit.
+export function clientIp(headers, remote) {
+  const r = String(remote || "");
+  if (isLoop(r)) {
+    const cf = String((headers && headers["cf-connecting-ip"]) || "").trim();
+    if (IPLIKE.test(cf)) return cf;
+    const xs = String((headers && headers["x-forwarded-for"]) || "").split(",").map((x) => x.trim()).filter(Boolean);
+    const last = xs[xs.length - 1];
+    if (last && IPLIKE.test(last)) return last;
+  }
+  return r || "unknown";
+}
 export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = {}) {
   const home = os.homedir();
   dbFile ||= path.join(home, ".cai-share.json");
@@ -141,8 +156,28 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
     ...String(process.env.CAI_CORS_ORIGINS || (fs.existsSync(corsFile) ? fs.readFileSync(corsFile, "utf8") : "")).split(/[\s,]+/).filter(Boolean).map((x) => x.replace(/\/+$/, ""))]);
 
   let db = { sessions: {}, shares: {}, devices: {}, loc: {}, blocks: {}, devkeys: {}, links: {}, scans: {}, hist: {}, hset: {}, requests: {} };
-  try { Object.assign(db, JSON.parse(fs.readFileSync(dbFile, "utf8"))); } catch {}
-  let dirty = false;
+  let restored = false;
+  {
+    const readJson = (f) => { const j = JSON.parse(fs.readFileSync(f, "utf8")); if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error("wrong shape"); return j; };
+    let loaded = null;
+    try { loaded = readJson(dbFile); } catch (e) {
+      if (!(e && e.code === "ENOENT")) {
+        // damaged: keep a copy of the bad file, try the newest good backup, never carry on with an empty database
+        let kept = "";
+        try { kept = dbFile + ".corrupt-" + new Date().toISOString().replace(/[:.]/g, "-"); fs.copyFileSync(dbFile, kept); fs.chmodSync(kept, 0o600); } catch { kept = ""; }
+        const dirB = dbFile + ".bak.d";
+        let names = [];
+        try { names = fs.readdirSync(dirB).filter((x) => x.endsWith(".json")).sort().reverse(); } catch {}
+        for (const c of [dbFile + ".prev", ...names.map((x) => path.join(dirB, x))]) {
+          try { loaded = readJson(c); restored = true; console.error("[CAI] DB was damaged; restored from " + c + (kept ? " (bad file kept as " + kept + ")" : "")); break; } catch {}
+        }
+        if (!loaded) throw new Error("[CAI] DB file is damaged and no valid backup was found: " + dbFile + (kept ? " (copy kept as " + kept + ")" : "") + ". The server did not start, so nothing was overwritten.");
+      }
+    }
+    if (loaded) Object.assign(db, loaded);
+  }
+  let diskOk = !restored, lastPrev = 0;
+  let dirty = restored;
   const save = () => { dirty = true; };
   let lastBak = 0;
   const backup = () => {
@@ -153,12 +188,14 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       const stamp = new Date().toISOString().replace(/[:.]/g, "-");
       const f = path.join(dir, stamp + ".json");
       fs.copyFileSync(dbFile, f);
+      try { JSON.parse(fs.readFileSync(f, "utf8")); } catch (e2) { fs.rmSync(f, { force: true }); throw e2; }
       fs.chmodSync(f, 0o600);
       lastBak = Date.now();
       const all = fs.readdirSync(dir).filter(x => x.endsWith(".json")).sort();
       while (all.length > 20) fs.rmSync(path.join(dir, all.shift()));
       return true;
     } catch (e) {
+      lastBak = Date.now() - 6 * 3600e3 + 60000;
       console.error("[CAI] DB backup failed:", e?.message || e);
       return false;
     }
@@ -169,7 +206,9 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
     try {
       fs.writeFileSync(tmp, JSON.stringify(db), { mode: 0o600 });
       fs.chmodSync(tmp, 0o600);
+      if (diskOk && Date.now() - lastPrev > 600000) { try { fs.copyFileSync(dbFile, dbFile + ".prev"); fs.chmodSync(dbFile + ".prev", 0o600); lastPrev = Date.now(); } catch {} }
       fs.renameSync(tmp, dbFile);
+      diskOk = true;
       dirty = false;
     } catch (e) {
       dirty = true;
@@ -206,6 +245,11 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
 
   const hits = new Map();
   const limited = (key, max) => {
+    if (hits.size > 5000) {
+      const t0 = Date.now();
+      for (const [k, v] of hits) if (t0 - v.t > 60000) hits.delete(k);
+      while (hits.size > 5000) hits.delete(hits.keys().next().value);
+    }
     const n = Date.now(), h = hits.get(key);
     if (!h || n - h.t > 60000) { hits.set(key, { t: n, c: 1 }); return false; }
     return ++h.c > max;
@@ -214,6 +258,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   function sweep() {
     const n = Date.now();
     for (const [k, s] of Object.entries(db.sessions)) if (s.exp < n) delete db.sessions[k];
+    for (const [k, v] of hits) if (n - v.t > 60000) hits.delete(k);
     for (const [k, s] of Object.entries(db.shares)) {
       if (s.state !== "ended" && !open(s)) end(s);
       if (s.state === "ended" && n - (s.ended || s.created) > 7 * DAY) delete db.shares[k];
@@ -255,7 +300,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   }
 
   const send = (res, code, obj) => {
-    res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
     res.end(JSON.stringify(obj));
   };
   async function body(req) {
@@ -301,7 +346,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
     }
     if (req.method === "OPTIONS") { res.writeHead(204); return res.end(); }
     const route = req.method + " " + new URL(req.url, "http://x").pathname;
-    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+    const ip = clientIp(req.headers, req.socket.remoteAddress);
 
     if (route === "GET /health") return send(res, 200, { ok: true });
     if (route === "GET /config") return send(res, 200, { clientId: clientId || null });
@@ -310,7 +355,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       try { h = fs.readFileSync(pageFile, "utf8"); } catch { throw err(404, "not_found"); }
       const tag = "<script>window.CAI_SHARE_API=location.origin</script>";
       h = h.includes("<head>") ? h.replace("<head>", () => "<head>" + tag) : tag + h;
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
       return res.end(h);
     }
     const lm = /^\/s\/([\w-]{32})(\/data)?$/.exec(new URL(req.url, "http://x").pathname);
@@ -385,7 +430,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
         if (!geo.allow(me.email || "anon")) return send(res, 429, { error: "too many requests" });
         if (route === "GET /geocode") { const k = String(q.get("q") || "").trim().toLowerCase(); return send(res, 200, await geo.cached("g:" + k, () => geo.forward(q.get("q")))); }
         if (route === "GET /resolve") { const k = String(q.get("u") || ""); return send(res, 200, await geo.cached("r:" + k, () => geo.resolveShort(k))); }
-        const own = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+        const own = ip;
         return send(res, 200, await geo.ipCity(own));
       } catch (e) {
         return send(res, 502, { error: "lookup failed" });
@@ -686,6 +731,9 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       else res.end();
     });
   });
+  server.headersTimeout = 15000;
+  server.requestTimeout = 20000;
+  server.maxConnections = 300;
   return { server, flush, sweep, clientId };
 }
 
