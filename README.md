@@ -54,4 +54,4 @@ npm test             # test ទាំងអស់ · npm run check = ពិន�
 | `CAIHome.tsx`, `cai_registry.mjs` | ទំព័រ Home សម្រាប់ AI UI · តំណភ្ជាប់ `#cam #r360 #gps #share #hist #res #set` |
 | `cai_core.cpp` | NMS + Haversine (សាកល្បងលើ C++) |
 | `test/` | test ទាំងអស់ |
-| `docs/` | SHARING · CHECKLIST · PRIVACY · TERMS (ព្រាង ត្រូវបំពេញ `[...]` មុនបើកសាធារណៈ) |
+| `docs/` | SHARING · CHECKLIST · PRIVACY · TERMS · LINK-PROTECTION · LINK-SAFETY (ព្រាង ត្រូវបំពេញ `[...]` មុនបើកសាធារណៈ) |
