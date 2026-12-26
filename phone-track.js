@@ -249,6 +249,17 @@
         if (place[k]) { mPlace.textContent = place[k]; return; }
         mPlace.textContent = "កំពុងរក...";
         try {
+          if (typeof CaiGeo !== "undefined") {
+            const get = async n => (await fetch("geo/" + n + ".json")).json();
+            const r = await CaiGeo.lookup(l.lat, l.lon, l.acc, get);
+            if (r.status === "approx") {
+              const km = (await get("names-km").catch(() => ({})))[r.code] || [];
+              const both = (a, b) => a ? a + " (" + b + ")" : b;
+              const road = typeof CaiNearRoad === "function" ? await CaiNearRoad(l.lat, l.lon) : null;
+              place[k] = "ប្រហែល៖ " + (road ? "ជិត " + road.name + " ~" + Math.round(road.d) + " ម · " : "") + "ឃុំ/សង្កាត់ " + both(km[0], r.commune) + " · ស្រុក/ខណ្ឌ " + both(km[1], r.district) + " · " + both(km[2], r.province) + (r.nearBorder ? " · ជិតព្រំ អាចខុស" : "");
+              mPlace.textContent = place[k]; return;
+            }
+          }
           const j = await (await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=km,en&lat=" + l.lat + "&lon=" + l.lon)).json();
           place[k] = j.display_name ? "ប្រហែល៖ " + j.display_name + " (ពី OpenStreetMap · ការប៉ាន់ស្មាន មិនមែនការបញ្ជាក់)" : "រកឈ្មោះមិនបាន (មានតែកូអរដោនេ)"; mPlace.textContent = place[k];
         } catch (e) { mPlace.textContent = "រកឈ្មោះមិនបាន"; }
