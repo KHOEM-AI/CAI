@@ -443,3 +443,18 @@ test("a map that cannot get its tile layer is removed", async () => {
   p.search("8.8.8.8"); await p.reply(here); await loaded();
   assert.equal(m.removed, 1);
 });
+
+test("GPS accuracy is labelled as an estimate", async () => {
+  const p = phone(); await p.look();
+  p.button(GET).onclick(); p.fix();
+  assert.ok(shows(p, "មិនធានា)៖ ±25 m"));
+});
+
+test("an old GPS answer does not come back after reopening the panel", async () => {
+  const p = phone(); p.box.hidden = true; p.press();
+  await p.reply(here);
+  p.button(GET).onclick();
+  p.press(); p.press(); await p.reply(here);
+  p.fix();
+  assert.ok(!shows(p, "±25 m"));
+});
