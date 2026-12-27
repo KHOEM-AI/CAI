@@ -10,7 +10,7 @@ public class MainActivity extends Activity {
   final HashMap<String, Runnable> timers = new HashMap<>(); final HashMap<String, Integer> tries = new HashMap<>();
   final Handler h = new Handler(Looper.getMainLooper());
   final List<BluetoothDevice> shown = new ArrayList<>(); final HashMap<Integer, BluetoothProfile> proxies = new HashMap<>();
-  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing;
+  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing, wasOff;
   final ScanCallback le = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); ble.add(a); rssi.put(a, r.getRssi()); add(r.getDevice()); } };
   final ScanCallback watcher = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
@@ -19,6 +19,7 @@ public class MainActivity extends Activity {
     if (lost.remove(a)) report("រកឃើញវិញ៖ " + label(r.getDevice())); redraw(); } };
   final Runnable check = new Runnable() { public void run() {
     long now = SystemClock.elapsedRealtime();
+    boolean off = bt == null || !bt.isEnabled(); if (wasOff && !off) watch(); wasOff = off;
     for (String a : watched.keySet()) {
       if (up.contains(a) || bt == null || !bt.isEnabled()) watched.put(a, now);
       else if (now - watched.get(a) > 20000 && lost.add(a)) alarm("បាត់សញ្ញា៖ " + label(bt.getRemoteDevice(a)));
@@ -81,12 +82,16 @@ public class MainActivity extends Activity {
     if (watched.remove(a) == null) watched.put(a, SystemClock.elapsedRealtime());
     lost.remove(a); h.removeCallbacks(check); unwatch();
     if (watched.isEmpty()) { getWindow().clearFlags(128); status.setText("បានឈប់តាមដាន"); return; }
+    watch();
+    getWindow().addFlags(128); h.postDelayed(check, 3000); status.setText("កំពុងតាមដាន " + watched.size() + " · ទុក app បើក");
+  }
+  void watch() {
+    if (watched.isEmpty() || !allowed()) return;
     BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s == null) return;
     List<ScanFilter> f = new ArrayList<>(); for (String x : watched.keySet()) f.add(new ScanFilter.Builder().setDeviceAddress(x).build());
     s.startScan(f, new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), watcher);
-    getWindow().addFlags(128); h.postDelayed(check, 3000); status.setText("កំពុងតាមដាន " + watched.size() + " · ទុក app បើក");
   }
-  void unwatch() { if (bt == null || !bt.isEnabled()) return; BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.stopScan(watcher); }
+  void unwatch() { if (bt == null || !bt.isEnabled() || !allowed()) return; BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.stopScan(watcher); }
   void remember(BluetoothDevice d) {
     Integer r = rssi.get(d.getAddress());
     getSharedPreferences("history", 0).edit().putString(d.getAddress(), System.currentTimeMillis() + "\t" + label(d) + "\t" + (r == null ? "" : r + " dBm")).apply();
@@ -116,7 +121,8 @@ public class MainActivity extends Activity {
     status.setText("កំពុងស្វែងរក… (ចុចលើឧបករណ៍)"); status.removeCallbacks(end); status.postDelayed(end, 12000);
   }
   final Runnable end = () -> { stop(); status.setText("រកចប់ " + found.size()); };
-  void stop() { if (bt == null || !bt.isEnabled()) return; bt.cancelDiscovery(); BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.stopScan(le); }
+  boolean allowed() { for (String p : perms()) if (checkSelfPermission(p) != 0) return false; return true; }
+  void stop() { if (bt == null || !bt.isEnabled() || !allowed()) return; bt.cancelDiscovery(); BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.stopScan(le); }
   void add(BluetoothDevice d) { found.put(d.getAddress(), d); remember(d); redraw(); }
   void redraw() { if (drawing) return; drawing = true; h.postDelayed(() -> { drawing = false; draw(); }, 700); }
   int level(BluetoothDevice d) { Integer r = rssi.get(d.getAddress()); return r == null ? -999 : r; }
@@ -142,13 +148,15 @@ public class MainActivity extends Activity {
     if (canBle(d)) m.add(watched.containsKey(a) ? "ឈប់តាមដាន" : "តាមដានសញ្ញា");
     m.add("ភ្ជាប់/ផ្តាច់ក្នុងការកំណត់");
     new AlertDialog.Builder(this).setItems(m.toArray(new String[0]), (x, n) -> {
-      String c = m.get(n); stop();
+      String c = m.get(n);
+      if (!allowed()) { requestPermissions(perms(), 1); return; }
+      stop();
       if (c.startsWith("ផ្គូផ្គង")) d.createBond();
       else if (c.startsWith("មើល")) show(a);
       else if (c.endsWith("តាមដាន") || c.equals("តាមដានសញ្ញា")) monitor(d);
       else if (c.startsWith("អាន /")) chars(a);
       else if (c.equals("ផ្តាច់ BLE")) close(a);
-      else if (c.equals("ភ្ជាប់ BLE")) { tries.remove(a); connect(d); }
+      else if (c.equals("ភ្ជាប់ BLE")) { tries.remove(a); if (allowed()) connect(d); else requestPermissions(perms(), 1); }
       else startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
     }).show();
   }
@@ -158,14 +166,18 @@ public class MainActivity extends Activity {
       public void onConnectionStateChange(BluetoothGatt g, int s, int state) {
         runOnUiThread(() -> {
           if (gatts.get(a) != g) return;
-          if (s == 0 && state == BluetoothProfile.STATE_CONNECTED) { cancel(a); tries.remove(a); up.add(a); status.setText("បានភ្ជាប់ · កំពុងអាន Service…"); g.discoverServices(); draw(); }
+          if (s == 0 && state == BluetoothProfile.STATE_CONNECTED) { cancel(a); up.add(a); status.setText("បានភ្ជាប់ · កំពុងអាន Service…"); draw();
+            Runnable slow = () -> retry(d, "រក Service យូរពេក"); timers.put(a, slow); h.postDelayed(slow, 10000);
+            if (!g.discoverServices()) retry(d, "រក Service មិនបាន"); }
           else if (state == BluetoothProfile.STATE_DISCONNECTED) retry(d, "ដាច់ការភ្ជាប់ " + s);
         });
       }
       public void onServicesDiscovered(BluetoothGatt g, int s) {
         runOnUiThread(() -> {
           if (gatts.get(a) != g) return;
-          if (s != 0) { status.setText("អាន Service មិនបាន " + s); return; }
+          cancel(a);
+          if (s != 0) { retry(d, "អាន Service មិនបាន " + s); return; }
+          tries.remove(a);
           info.put(a, describe(g)); status.setText("រកឃើញ " + g.getServices().size() + " Service"); show(a);
         });
       }
