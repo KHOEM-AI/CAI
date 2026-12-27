@@ -265,3 +265,29 @@ test("wrong-typed fields are not shown as objects", async () => {
   await p.reply(answer({ success: true, ip: "1.1.1.1", country: { a: 1 }, connection: "x" }));
   assert.ok(!shows(p, "[object"));
 });
+
+function fakeMap() {
+  const seen = { views: [], pins: [] };
+  const map = { setView(p) { seen.views.push([...p]); return map; }, remove() {} };
+  seen.L = { map: () => map, tileLayer: () => ({ addTo() {} }), marker: (p) => ({ addTo() { seen.pins.push([...p]); } }) };
+  return seen;
+}
+
+test("the map pins the IP coordinates and can reset the view", async () => {
+  const m = fakeMap(), p = load({ window: { L: m.L } });
+  p.search("8.8.8.8");
+  await p.reply(answer({ success: true, ip: "8.8.8.8", latitude: 11.5, longitude: 104.9 }));
+  assert.deepEqual(m.pins, [[11.5, 104.9]]);
+  p.made.find((e) => e.textContent === "ត្រឡប់ទៅ Pin").onclick();
+  assert.equal(m.views.length, 2);
+});
+
+for (const [latitude, longitude] of [[undefined, undefined], ["11.5", "104.9"], [91, 0], [0, 181], [NaN, 0]]) {
+  test("no fake pin for coordinates " + latitude + "," + longitude, async () => {
+    const m = fakeMap(), p = load({ window: { L: m.L } });
+    p.search("8.8.8.8");
+    await p.reply(answer({ success: true, ip: "8.8.8.8", latitude, longitude }));
+    assert.equal(m.pins.length, 0);
+    assert.ok(p.made.some((e) => e.textContent.startsWith("គ្មានកូអរដោនេ")));
+  });
+}
