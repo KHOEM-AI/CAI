@@ -106,3 +106,22 @@ window.CaiNearRoad=async(lat,lon)=>{
   new MutationObserver(follow).observe(gl,{childList:true,characterData:true,subtree:true});
 })();
 
+
+// ប៊ូតុងផ្កាយរណបសម្រាប់ផែនទីចែករំលែក (ប្រើ API key ដដែល)
+window.CaiSatControl=map=>{
+  let layer=null;
+  const ctl=L.control({position:'topright'});
+  ctl.onAdd=()=>{
+    const b=document.createElement('button');b.type='button';b.textContent='🛰 ផ្កាយរណប';
+    L.DomEvent.disableClickPropagation(b);
+    b.onclick=()=>{
+      if(layer){layer.remove();layer=null;b.textContent='🛰 ផ្កាយរណប';return}
+      let key=localStorage.getItem('cai_esri_key');
+      if(!key){key=(prompt('បិទភ្ជាប់ Esri API key (រក្សាទុកក្នុងទូរសព្ទនេះប៉ុណ្ណោះ)')||'').trim();if(!key)return;localStorage.setItem('cai_esri_key',key)}
+      layer=L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+encodeURIComponent(key),{maxNativeZoom:18,maxZoom:20,attribution:'Powered by Esri | Esri, Maxar, Earthstar Geographics, and the GIS User Community'}).addTo(map);
+      b.textContent='🗺 ផែនទី';
+    };
+    return b;
+  };
+  ctl.addTo(map);
+};

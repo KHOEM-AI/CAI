@@ -57,7 +57,7 @@
     try {
       await loadLeaflet();
       const p = [l.lat, l.lon];
-      if (!lmap) { lmap = L.map(mDiv).setView(p, 17); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(lmap); }
+      if (!lmap) { lmap = L.map(mDiv).setView(p, 17); L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(lmap); window.CaiSatControl && window.CaiSatControl(lmap); }
       lmap.setView(p, 17);
       if (lmk) lmk.setLatLng(p); else lmk = L.marker(p).addTo(lmap);
       lmk.unbindTooltip();
