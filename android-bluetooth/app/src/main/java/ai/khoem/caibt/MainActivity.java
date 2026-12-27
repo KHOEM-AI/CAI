@@ -10,15 +10,21 @@ public class MainActivity extends Activity {
   final HashMap<String, Runnable> timers = new HashMap<>(); final HashMap<String, Integer> tries = new HashMap<>();
   final Handler h = new Handler(Looper.getMainLooper());
   final List<BluetoothDevice> shown = new ArrayList<>(); final HashMap<Integer, BluetoothProfile> proxies = new HashMap<>();
-  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing, wasOff; BluetoothSocket serial; boolean failed; String pending;
+  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing, wasOff; BluetoothSocket serial; boolean failed; String pending; int scanTries;
   final HashMap<BluetoothGatt, ArrayDeque<java.util.function.BooleanSupplier>> ops = new HashMap<>(); final HashMap<BluetoothGatt, Runnable> opTimers = new HashMap<>();
   final ScanCallback le = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); ble.add(a); rssi.put(a, r.getRssi()); add(r.getDevice()); } };
   final ScanCallback watcher = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); if (!watched.containsKey(a)) return;
+    scanTries = 0;
     watched.put(a, SystemClock.elapsedRealtime()); rssi.put(a, r.getRssi());
     if (lost.remove(a)) report("រកឃើញវិញ៖ " + label(r.getDevice())); redraw(); }
-    public void onScanFailed(int e) { failed = true; lost.clear(); h.removeCallbacks(check); getWindow().clearFlags(128); report("តាមដានមិនបាន " + e); redraw(); } };
+    public void onScanFailed(int e) {
+      failed = true; lost.clear(); h.removeCallbacks(check); h.removeCallbacks(rescan); unwatch(); getWindow().clearFlags(128);
+      if (scanTries >= 3) report("តាមដានមិនបាន " + e + " · ចុច «ស្វែងរកឧបករណ៍» ដើម្បីសាកម្តងទៀត");
+      else { long wait = 10000L << scanTries++; report("Scan បរាជ័យ " + e + " · សាកម្តងទៀត " + scanTries + "/3 ក្នុង " + wait / 1000 + " វិនាទី"); h.postDelayed(rescan, wait); }
+      redraw(); } };
+  final Runnable rescan = () -> restart();
   final Runnable check = new Runnable() { public void run() {
     long now = SystemClock.elapsedRealtime();
     boolean off = bt == null || !bt.isEnabled(); if (wasOff && !off) { unwatch(); watch(); } wasOff = off;
@@ -56,15 +62,21 @@ public class MainActivity extends Activity {
     for (String a : watched.keySet()) { found.put(a, bt.getRemoteDevice(a)); ble.add(a); }
     redraw();
   }
+  void restart() {
+    h.removeCallbacks(check); h.removeCallbacks(rescan); unwatch();
+    if (watched.isEmpty() || bt == null || !allowed()) return;
+    long now = SystemClock.elapsedRealtime(); for (String a : watched.keySet()) watched.put(a, now);
+    lost.clear(); failed = false; wasOff = !bt.isEnabled(); if (!wasOff) watch();
+    getWindow().addFlags(128); h.postDelayed(check, 3000); redraw();
+  }
   void resume() {
     if (bt == null || !allowed()) return;
     long now = SystemClock.elapsedRealtime(); for (String a : saved()) watched.put(a, now);
     if (watched.isEmpty()) return;
-    lost.clear(); wasOff = !bt.isEnabled(); h.removeCallbacks(check); unwatch(); if (!wasOff) watch();
-    getWindow().addFlags(128); h.postDelayed(check, 3000); showWatched(); status.setText("កំពុងតាមដាន " + watched.size());
+    scanTries = 0; restart(); showWatched(); status.setText("កំពុងតាមដាន " + watched.size());
   }
   protected void onStart() { super.onStart(); trim(); resume(); }
-  protected void onStop() { h.removeCallbacks(check); status.removeCallbacks(end); stop(); unwatch(); getWindow().clearFlags(128); super.onStop(); }
+  protected void onStop() { h.removeCallbacks(check); h.removeCallbacks(rescan); status.removeCallbacks(end); stop(); unwatch(); getWindow().clearFlags(128); super.onStop(); }
   void profiles() {
     if (bt == null || (Build.VERSION.SDK_INT >= 31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != 0)) return;
     for (int id : new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET}) {
@@ -97,10 +109,9 @@ public class MainActivity extends Activity {
     String a = d.getAddress();
     if (watched.remove(a) == null) watched.put(a, SystemClock.elapsedRealtime());
     getSharedPreferences("watch", 0).edit().putStringSet("a", new HashSet<>(watched.keySet())).apply();
-    lost.remove(a); h.removeCallbacks(check); unwatch();
+    lost.remove(a); scanTries = 0; restart();
     if (watched.isEmpty()) { getWindow().clearFlags(128); status.setText("បានឈប់តាមដាន"); return; }
-    watch();
-    getWindow().addFlags(128); h.postDelayed(check, 3000); status.setText("កំពុងតាមដាន " + watched.size() + " · ទុក app បើក");
+    status.setText("កំពុងតាមដាន " + watched.size() + " · ទុក app បើក");
   }
   void watch() {
     if (watched.isEmpty() || !allowed()) return;
