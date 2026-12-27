@@ -95,3 +95,8 @@ The GPS view has a button "Send device location to KI". Only when you press it, 
 
 ### Optional repeat (every 1/5/10/15 min)
 If you press "Start automatic sending", the page sends your device location to your KI server on that interval, only while this page stays open and the screen is on (the screen is kept awake). You must press Start every time; it never starts by itself and stops after 3 failures in a row at the time limit, or when you press Stop.
+
+
+## IP lookup (ការរក IP)
+ចុចប៊ូតុង IP ហើយយល់ព្រម ទើប IP របស់អ្នក (និង IP ដែលអ្នកស្វែងរក) ផ្ញើទៅ ipwho.is។ ប្រវត្តិ IP រក្សាតែក្នុងឧបករណ៍ បើអ្នកបើកវា។
+Only after you agree, your IP (and any IP you search) is sent to ipwho.is. IP history stays on your device and only if you enable it.
