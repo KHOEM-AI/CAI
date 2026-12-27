@@ -38,7 +38,7 @@ function caiAsk(msg) {
     if (!card || !t || !o || !gh) return false;
     if (document.getElementById("phDock")) return true;
     const lk = document.createElement("button");
-    lk.id = "glink2"; lk.textContent = "🔗 link";
+    lk.id = "glink2"; lk.textContent = "🔗 Link";
     lk.onclick = async () => {
       const v = await caiAsk("បិទភ្ជាប់ link ផែនទី ឬវាយឈ្មោះទីកន្លែង"); if (!v) return;
       const g = await resolve(v.trim());

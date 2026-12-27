@@ -36,3 +36,8 @@ test("unknown Khmer is listed, never invented", () => {
   tr("Brand new label", "km");
   assert.ok(missingEn().includes("Brand new label"));
 });
+
+test("link lookup failure is fully translated, not mixed", () => {
+  assert.equal(tr("រកមិនឃើញទីតាំងពី link/ឈ្មោះនេះ", "en"), "No location found for this link or name");
+  assert.equal(tr("🔗 Link", "km"), "🔗 តំណ");
+});
