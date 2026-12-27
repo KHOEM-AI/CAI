@@ -11,10 +11,10 @@ const good = answer({ success: true, ip: "1.1.1.1" });
 // fake page and fake network: nothing leaves this machine
 function load(env = {}) {
   const made = [], calls = [], timers = [], head = [];
-  const node = (tag) => ({ tag, style: {}, value: "", textContent: "", className: "", disabled: false, append() {}, after() {} });
+  const node = (tag) => ({ remove() {}, tag, style: {}, value: "", textContent: "", className: "", disabled: false, append() {}, after() {} });
   const gmap = { parentNode: node("div") };
   vm.runInNewContext(code, {
-    URL, AbortController, navigator: { onLine: true }, addEventListener() {},
+    window: {}, URL, AbortController, navigator: { onLine: true }, addEventListener() {},
     setTimeout: (f) => timers.push(f), clearTimeout() {},
     localStorage: { getItem: (k) => (k === "cai:ipok" ? "1" : null), setItem() {}, removeItem() {} },
     document: { head: { appendChild: (e) => head.push(e) }, getElementById: (id) => (id === "gmap" ? gmap : null), createElement: (t) => { const e = node(t); made.push(e); return e; } },
@@ -343,4 +343,103 @@ test("the IP panel stays usable when map tiles cannot be drawn", async () => {
   assert.ok(shows(p, "ចម្លង IP"));
   p.search("1.1.1.1");
   assert.equal(p.calls.length, 2);
+});
+
+function phone(env = {}) {
+  const asked = [], saved = [];
+  const p = load({
+    navigator: { onLine: true, geolocation: { getCurrentPosition: (ok, no) => asked.push({ ok, no }) } },
+    localStorage: { getItem: (k) => (k === "cai:ipok" ? "1" : null), setItem: (k, v) => saved.push(v), removeItem() {} },
+    ...env,
+  });
+  const button = (text) => p.made.filter((e) => e.textContent === text).at(-1);
+  const look = async () => { p.search(""); await p.reply(here); await loaded(); };
+  const fix = (latitude = 11.6, longitude = 104.9, accuracy = 25) => asked.at(-1).ok({ coords: { latitude, longitude, accuracy } });
+  return { ...p, asked, saved, button, look, fix };
+}
+const GET = "📍 រក GPS", UPDATE = "🔄 Update GPS";
+
+test("GPS is read only after the button is pressed", async () => {
+  const p = phone(); await p.look();
+  assert.equal(p.asked.length, 0);
+  p.button(GET).onclick();
+  assert.equal(p.asked.length, 1);
+});
+
+test("GPS shows accuracy and the distance from the IP pin", async () => {
+  const p = phone(); await p.look();
+  p.button(GET).onclick(); p.fix();
+  assert.ok(shows(p, "±25 m"));
+  assert.ok(shows(p, "11.1 km"));
+});
+
+test("Update GPS asks again and shows the new accuracy", async () => {
+  const p = phone(); await p.look();
+  p.button(GET).onclick(); p.fix();
+  p.button(UPDATE).onclick(); p.fix(11.5001, 104.9, 8);
+  assert.equal(p.asked.length, 2);
+  assert.ok(shows(p, "±8 m"));
+  assert.ok(shows(p, "11 m"));
+});
+
+for (const [name, code, message] of [["denied", 1, "មិនបានអនុញ្ញាត"], ["unavailable", 2, "មិនមានទិន្នន័យ GPS"], ["timed out", 3, "យូរពេក"]]) {
+  test("GPS " + name + " shows a message and allows a retry", async () => {
+    const p = phone(); await p.look();
+    p.button(GET).onclick(); p.asked[0].no({ code });
+    assert.ok(shows(p, message));
+    p.button(GET).onclick();
+    assert.equal(p.asked.length, 2);
+  });
+}
+
+test("GPS without usable coordinates shows no position", async () => {
+  const p = phone(); await p.look();
+  p.button(GET).onclick(); p.fix(undefined, 200);
+  assert.ok(shows(p, "មិនមានទិន្នន័យ GPS"));
+  assert.ok(!shows(p, "±"));
+});
+
+test("GPS on an insecure page is refused with a message", async () => {
+  const p = phone({ window: { isSecureContext: false } }); await p.look();
+  p.button(GET).onclick();
+  assert.equal(p.asked.length, 0);
+  assert.ok(shows(p, "HTTPS"));
+});
+
+test("a GPS answer after the panel is closed is ignored", async () => {
+  const p = phone(); p.box.hidden = true; p.press();
+  await p.reply(here);
+  p.button(GET).onclick();
+  p.press(); p.fix();
+  assert.ok(!shows(p, "±25 m"));
+});
+
+test("a GPS answer for an earlier lookup is ignored", async () => {
+  const p = phone(); await p.look();
+  p.button(GET).onclick();
+  p.search("8.8.8.8"); await p.reply(here);
+  p.fix();
+  assert.ok(!shows(p, "±25 m"));
+});
+
+test("GPS is never sent over the network or saved", async () => {
+  const p = phone(); await p.look();
+  p.button(GET).onclick(); p.fix(11.612345, 104.987654);
+  assert.equal(p.calls.length, 1);
+  assert.ok(!p.saved.some((v) => v.includes("11.61") || v.includes("104.98")));
+});
+
+test("two lookups load the map library only once", async () => {
+  const p = load({ window: {} });
+  p.search("8.8.8.8"); await p.reply(here);
+  p.search("8.8.8.8"); await p.reply(here);
+  assert.equal(p.head.filter((e) => e.tag === "script").length, 1);
+});
+
+test("a map that cannot get its tile layer is removed", async () => {
+  const m = counting();
+  m.L.tileLayer = () => { throw new Error("no tiles"); };
+  const p = load({ window: { L: m.L } });
+  p.search("8.8.8.8"); await p.reply(here); await loaded();
+  assert.equal(m.removed, 1);
 });
