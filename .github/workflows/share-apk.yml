@@ -1,0 +1,25 @@
+name: Share APK
+on:
+  push:
+    branches: [main]
+    paths: ["android-tracker/**", ".github/workflows/share-apk.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: gradle -p android-tracker assembleDebug
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android-tracker/app/build/outputs/apk/debug/app-debug.apk khoem-share.apk
+          gh release view share-apk-latest || gh release create share-apk-latest --title "KHOEM-AI Share APK" --notes "Test build"
+          gh release upload share-apk-latest khoem-share.apk --clobber

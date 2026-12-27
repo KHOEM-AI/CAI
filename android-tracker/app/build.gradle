@@ -1,0 +1,7 @@
+plugins { id "com.android.application" version "8.5.2" }
+android {
+  namespace "ai.khoem.share"
+  compileSdk 34
+  defaultConfig { applicationId "ai.khoem.share"; minSdk 26; targetSdk 34; versionCode 1; versionName "1.0" }
+}
+// No third-party libraries on purpose: only the Android framework, so nothing else can see the location.

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">KHOEM-AI Share</string>
+  <string name="paste_hint">粘贴你收到的链接</string>
+  <string name="next">继续</string>
+  <string name="bad_link">链接无效。</string>
+  <string name="ended">此请求已结束。</string>
+  <string name="no_net">无网络，请重试。</string>
+  <string name="asks">%1$s 想知道你的位置。%2$s</string>
+  <string name="dur30">同意后分享 30 分钟。</string>
+  <string name="dur60">同意后分享 1 小时。</string>
+  <string name="dur0">持续分享，直到你停止。</string>
+  <string name="auto_note">手机重启或网络恢复后会自动继续。你可以随时停止。</string>
+  <string name="yes">同意</string>
+  <string name="no">不同意</string>
+  <string name="declined">你已拒绝，未发送任何内容。</string>
+  <string name="perm_bg">在下一屏选择始终允许，这样分享才能自动继续。</string>
+  <string name="perm_denied">需要位置权限才能分享。</string>
+  <string name="sharing_with">正在与 %1$s 共享位置</string>
+  <string name="stop">停止分享</string>
+  <string name="stopped">已停止分享。</string>
+  <string name="battery">允许不受限制使用电池</string>
+</resources>

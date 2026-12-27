@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">KHOEM-AI Share</string>
+  <string name="paste_hint">Paste the link you received</string>
+  <string name="next">Continue</string>
+  <string name="bad_link">This link is not valid.</string>
+  <string name="ended">This request has ended.</string>
+  <string name="no_net">No internet. Try again.</string>
+  <string name="asks">%1$s asks to know your location. %2$s</string>
+  <string name="dur30">Sharing lasts 30 minutes after you agree.</string>
+  <string name="dur60">Sharing lasts 1 hour after you agree.</string>
+  <string name="dur0">Sharing continues until you stop it.</string>
+  <string name="auto_note">It continues by itself after the phone restarts or the internet comes back. You can stop at any time.</string>
+  <string name="yes">Yes, allow</string>
+  <string name="no">No</string>
+  <string name="declined">You said no. Nothing was sent.</string>
+  <string name="perm_bg">On the next screen choose Allow all the time, so sharing can continue by itself.</string>
+  <string name="perm_denied">Location permission is needed to share.</string>
+  <string name="sharing_with">Sharing your location with %1$s</string>
+  <string name="stop">Stop sharing</string>
+  <string name="stopped">Sharing stopped.</string>
+  <string name="battery">Allow unrestricted battery use</string>
+</resources>

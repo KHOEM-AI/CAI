@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">KHOEM-AI Share</string>
+  <string name="paste_hint">បិទភ្ជាប់តំណដែលអ្នកបានទទួល</string>
+  <string name="next">បន្ត</string>
+  <string name="bad_link">តំណនេះមិនត្រឹមត្រូវទេ។</string>
+  <string name="ended">សំណើនេះបានបញ្ចប់។</string>
+  <string name="no_net">គ្មានអ៊ីនធឺណិត សូមសាកម្តងទៀត។</string>
+  <string name="asks">%1$s ចង់ដឹងទីតាំងរបស់អ្នក។ %2$s</string>
+  <string name="dur30">ការចែករំលែកមានរយៈពេល ៣០ នាទី បន្ទាប់ពីអ្នកព្រម។</string>
+  <string name="dur60">ការចែករំលែកមានរយៈពេល ១ ម៉ោង បន្ទាប់ពីអ្នកព្រម។</string>
+  <string name="dur0">ការចែករំលែកបន្តរហូតដល់អ្នកបិទ។</string>
+  <string name="auto_note">វានឹងបន្តដោយខ្លួនឯង ក្រោយទូរសព្ទបើកឡើងវិញ ឬអ៊ីនធឺណិតមកវិញ។ អ្នកអាចបិទបានគ្រប់ពេល។</string>
+  <string name="yes">បាទ/ចាស អនុញ្ញាត</string>
+  <string name="no">ទេ</string>
+  <string name="declined">អ្នកបានបដិសេធ។ គ្មានអ្វីត្រូវបានផ្ញើទេ។</string>
+  <string name="perm_bg">នៅអេក្រង់បន្ទាប់ សូមជ្រើស អនុញ្ញាតគ្រប់ពេល ដើម្បីឱ្យការចែករំលែកបន្តដោយខ្លួនឯង។</string>
+  <string name="perm_denied">ត្រូវការការអនុញ្ញាតទីតាំងដើម្បីចែករំលែក។</string>
+  <string name="sharing_with">កំពុងចែករំលែកទីតាំងជាមួយ %1$s</string>
+  <string name="stop">ឈប់ចែករំលែក</string>
+  <string name="stopped">បានឈប់ចែករំលែក។</string>
+  <string name="battery">អនុញ្ញាតប្រើថ្មគ្មានដែនកំណត់</string>
+</resources>
