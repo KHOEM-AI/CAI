@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<body style="font-family:sans-serif;padding:24px;font-size:18px">កំពុងសម្អាត cache…
+<script>
+(async()=>{
+  try{const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();}catch(e){}
+  try{const ks=await caches.keys();for(const k of ks)await caches.delete(k);}catch(e){}
+  document.body.textContent="សម្អាតរួច! កំពុងបើក CAI...";
+  location.replace('/cai-scan.html?r='+Date.now());
+})();
+</script>
