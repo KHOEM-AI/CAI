@@ -468,7 +468,13 @@
     const m = document.getElementById("bmoon");
     if (m && !document.getElementById("blang")) {
       const b = document.createElement("button"); b.id = "blang"; b.style.cssText = "width:auto;padding:0 8px;font-size:12px";
-      b.onclick = () => set(L[(L.indexOf(cur) + 1) % L.length]);
+      b.onclick = () => {
+        const bg = document.createElement("div"); bg.style.cssText = "position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px";
+        const box = document.createElement("div"); box.style.cssText = "background:var(--pn,#fff);border-radius:16px;padding:12px;width:100%;max-width:340px;max-height:80vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px";
+        L.forEach(l => { const o = document.createElement("button"); o.textContent = NAME[l]; o.style.cssText = "padding:14px 8px;font-size:16px" + (l === cur ? ";border:3px solid #0a84ff;font-weight:700" : ""); o.onclick = () => { bg.remove(); set(l); }; box.appendChild(o); });
+        bg.onclick = e => { if (e.target === bg) bg.remove(); };
+        bg.appendChild(box); document.body.appendChild(bg);
+      };
       m.parentNode.insertBefore(b, m);
     }
     apply();
