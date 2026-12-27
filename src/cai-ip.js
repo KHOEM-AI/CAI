@@ -12,23 +12,26 @@
   at.parentNode.append(b);
   const box = el("div", "", "card"); box.hidden = true; at.parentNode.after(box);
   let data = null;
+  const inp = el("input"); inp.type = "text"; inp.placeholder = "IP (ឧ. 8.8.8.8)"; inp.style.cssText = "flex:1;min-width:140px";
+  const go = el("button", "🔍"); const form = el("div", "", "row"); form.style.marginTop = "8px"; form.append(inp, go);
   const draw = () => {
     if (!data) return;
     const L = t(); box.textContent = "";
     [[L.ip, data.ip], [L.type, data.type], [L.cc, data.country], [L.area, data.region], [L.tz, data.timezone && data.timezone.id], [L.city, data.city], [L.isp, data.connection && data.connection.isp]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", v || "—")); box.append(r); });
     const c = el("button", L.copy);
     c.onclick = async () => { try { await navigator.clipboard.writeText(data.ip); c.textContent = L.done; } catch (e) {} };
-    box.append(c, el("div", L.note, "mu"));
+    box.append(c, el("div", L.note, "mu"), form);
   };
-  b.onclick = async () => {
-    if (!box.hidden) { box.hidden = true; return; }
-    box.hidden = false; box.textContent = t().wait; b.disabled = true;
+  const look = async q => {
+    box.textContent = t().wait; b.disabled = true;
     try {
-      const r = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(10000) }), j = await r.json();
+      const r = await fetch("https://ipwho.is/" + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) }), j = await r.json();
       if (!r.ok || !j.success) throw new Error("lookup");
       data = j; draw();
-    } catch (e) { data = null; box.textContent = t().fail; }
+    } catch (e) { data = null; box.textContent = t().fail; box.append(form); }
     b.disabled = false;
   };
+  b.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { inp.value = ""; look(""); } };
+  go.onclick = () => { const q = inp.value.trim(); if (/^[0-9a-fA-F.:]{0,45}$/.test(q)) look(q); else inp.value = ""; };
   addEventListener("cai:lang", draw);
 })();
