@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src '__H__'; connect-src 'self'; style-src-attr 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>KHOEM-AI</title></head>
+<body style="font:16px/1.5 system-ui,'Noto Sans Khmer','Noto Sans SC',sans-serif;max-width:480px;margin:auto;padding:28px;text-align:center"><p id="m">KHOEM-AI …</p>
+<script>
+(function(){
+var PK=__PK__,m=document.getElementById("m"),t=(location.hash||"").slice(1);
+function say(x){m.textContent=x}
+if(!/^[\w-]{32}$/.test(t)){say("Invalid link · តំណមិនត្រឹមត្រូវ · 链接无效");return}
+function b64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function go(u){location.replace(u+"/rq/"+t)}
+fetch("current.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
+  var u=String(j.url||"");
+  if(!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(u)){say("Server is offline · server មិនទាន់ដំណើរការ · 服务器未运行");return}
+  return crypto.subtle.importKey("jwk",PK,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]).then(function(k){
+    return crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},k,b64(String(j.sig||"")),new TextEncoder().encode(u+"|"+j.t))
+  }).then(function(ok){
+    if(!ok){say("Address not verified · អាសយដ្ឋានមិនបានផ្ទៀងផ្ទាត់ · 地址未验证");return}
+    var w=60000-(Date.now()-(+j.t||0));
+    if(w>0&&w<=60000){say("Connecting… · កំពុងភ្ជាប់… · 正在连接…");setTimeout(function(){go(u)},w)}else go(u)
+  })
+}).catch(function(){say("Could not connect, please reload · មិនអាចភ្ជាប់ សូម reload · 无法连接，请刷新")});
+})();
+</script></body></html>
