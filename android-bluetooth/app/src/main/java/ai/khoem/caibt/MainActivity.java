@@ -16,10 +16,11 @@ public class MainActivity extends Activity {
   final ScanCallback watcher = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); if (!watched.containsKey(a)) return;
     watched.put(a, SystemClock.elapsedRealtime()); rssi.put(a, r.getRssi());
-    if (lost.remove(a)) report("រកឃើញវិញ៖ " + label(r.getDevice())); redraw(); } };
+    if (lost.remove(a)) report("រកឃើញវិញ៖ " + label(r.getDevice())); redraw(); }
+    public void onScanFailed(int e) { watched.clear(); lost.clear(); h.removeCallbacks(check); getWindow().clearFlags(128); report("តាមដានមិនបាន " + e); redraw(); } };
   final Runnable check = new Runnable() { public void run() {
     long now = SystemClock.elapsedRealtime();
-    boolean off = bt == null || !bt.isEnabled(); if (wasOff && !off) watch(); wasOff = off;
+    boolean off = bt == null || !bt.isEnabled(); if (wasOff && !off) { unwatch(); watch(); } wasOff = off;
     for (String a : watched.keySet()) {
       if (up.contains(a) || bt == null || !bt.isEnabled()) watched.put(a, now);
       else if (now - watched.get(a) > 20000 && lost.add(a)) alarm("បាត់សញ្ញា៖ " + label(bt.getRemoteDevice(a)));
@@ -156,7 +157,7 @@ public class MainActivity extends Activity {
       else if (c.endsWith("តាមដាន") || c.equals("តាមដានសញ្ញា")) monitor(d);
       else if (c.startsWith("អាន /")) chars(a);
       else if (c.equals("ផ្តាច់ BLE")) close(a);
-      else if (c.equals("ភ្ជាប់ BLE")) { tries.remove(a); if (allowed()) connect(d); else requestPermissions(perms(), 1); }
+      else if (c.equals("ភ្ជាប់ BLE")) { tries.remove(a); cancel(a); if (allowed()) connect(d); else requestPermissions(perms(), 1); }
       else startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
     }).show();
   }
@@ -262,5 +263,5 @@ public class MainActivity extends Activity {
   }
   void show(String a) { if (!isFinishing()) new AlertDialog.Builder(this).setTitle("Service / UUID").setMessage(info.get(a)).setPositiveButton("OK", null).show(); }
   void close(String a) { cancel(a); BluetoothGatt g = gatts.remove(a); if (g != null) { g.disconnect(); g.close(); } up.remove(a); draw(); }
-  protected void onDestroy() { stop(); unwatch(); for (Map.Entry<Integer, BluetoothProfile> e : proxies.entrySet()) bt.closeProfileProxy(e.getKey(), e.getValue()); status.removeCallbacks(end); h.removeCallbacksAndMessages(null); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); super.onDestroy(); }
+  protected void onDestroy() { stop(); unwatch(); for (Map.Entry<Integer, BluetoothProfile> e : proxies.entrySet()) bt.closeProfileProxy(e.getKey(), e.getValue()); status.removeCallbacks(end); h.removeCallbacksAndMessages(null); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); gatts.clear(); watched.clear(); super.onDestroy(); }
 }
