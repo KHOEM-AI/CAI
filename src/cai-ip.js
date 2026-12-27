@@ -1,9 +1,9 @@
 (() => {
   const at = document.getElementById("gmap"); if (!at || document.getElementById("gip")) return;
   const T = {
-    km: { ip: "IP", bad: "IP មិនត្រឹមត្រូវ", on: "browser ថាបានភ្ជាប់", off: "browser ថាផ្ដាច់", local: "ប្រវត្តិទុកតែក្នុងឧបករណ៍នេះ មិនផ្ញើទៅណាទេ។", org: "អង្គភាព", net: "បណ្ដាញ", keep: "ចាំប្រវត្តិ IP ខ្ញុំ ក្នុងឧបករណ៍នេះ", changed: "IP បានប្ដូរ ពីមុន៖ ", type: "ប្រភេទ", area: "តំបន់", tz: "ម៉ោងតំបន់", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
-    en: { ip: "IP", bad: "Not a valid IP address", on: "browser says connected", off: "browser says offline", local: "History stays on this device and is not sent anywhere.", org: "Organization", net: "Network", keep: "Keep my IP history on this device", changed: "Your IP changed, before: ", type: "Type", area: "Region", tz: "Time zone", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
-    zh: { ip: "IP", bad: "IP 地址无效", on: "浏览器显示已连接", off: "浏览器显示离线", local: "历史记录仅保存在本机，不会发送到任何地方。", org: "组织", net: "网络", keep: "在本机保存我的 IP 历史", changed: "IP 已变化，之前：", type: "类型", area: "地区", tz: "时区", cc: "国家", city: "城市（大约）", isp: "网络运营商", copy: "复制 IP", done: "已复制", wait: "查询中…", fail: "查询失败，请检查网络", note: "根据 IP 判断的城市可能有误，并非真实位置。点击后你的 IP 会发送给 ipwho.is。" }
+    km: { ip: "IP", manual: "នេះជា IP ដែលស្វែងរកដោយដៃ មិនរក្សាក្នុងប្រវត្តិទេ។ ចង់ឃើញប្រវត្តិ សូមទុកប្រអប់ទទេ ហើយចុច 🔍", bad: "IP មិនត្រឹមត្រូវ", on: "browser ថាបានភ្ជាប់", off: "browser ថាផ្ដាច់", local: "ប្រវត្តិទុកតែក្នុងឧបករណ៍នេះ មិនផ្ញើទៅណាទេ។", org: "អង្គភាព", net: "បណ្ដាញ", keep: "ចាំប្រវត្តិ IP ខ្ញុំ ក្នុងឧបករណ៍នេះ", changed: "IP បានប្ដូរ ពីមុន៖ ", type: "ប្រភេទ", area: "តំបន់", tz: "ម៉ោងតំបន់", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
+    en: { ip: "IP", manual: "This is an address you searched; it is not saved. Leave the box empty and tap 🔍 to see your history.", bad: "Not a valid IP address", on: "browser says connected", off: "browser says offline", local: "History stays on this device and is not sent anywhere.", org: "Organization", net: "Network", keep: "Keep my IP history on this device", changed: "Your IP changed, before: ", type: "Type", area: "Region", tz: "Time zone", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
+    zh: { ip: "IP", manual: "这是手动查询的地址，不会保存。清空输入框并点击 🔍 查看历史。", bad: "IP 地址无效", on: "浏览器显示已连接", off: "浏览器显示离线", local: "历史记录仅保存在本机，不会发送到任何地方。", org: "组织", net: "网络", keep: "在本机保存我的 IP 历史", changed: "IP 已变化，之前：", type: "类型", area: "地区", tz: "时区", cc: "国家", city: "城市（大约）", isp: "网络运营商", copy: "复制 IP", done: "已复制", wait: "查询中…", fail: "查询失败，请检查网络", note: "根据 IP 判断的城市可能有误，并非真实位置。点击后你的 IP 会发送给 ipwho.is。" }
   };
   const t = () => { let l = "km"; try { l = localStorage.getItem("cai:lang") || "km"; } catch (e) {} return T[l] || T.en; };
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -35,18 +35,25 @@
     [[L.ip, data.ip], [L.type, data.type], [L.cc, data.country], [L.area, data.region], [L.tz, data.timezone && data.timezone.id], [L.city, data.city], [L.isp, data.connection && data.connection.isp], ["ASN", data.connection && data.connection.asn], [L.org, data.connection && data.connection.org], [L.net, (navigator.onLine ? L.on : L.off) + (navigator.connection && navigator.connection.effectiveType ? " · " + navigator.connection.effectiveType : "")]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", v || "—")); box.append(r); });
     const c = el("button", L.copy);
     c.onclick = async () => { try { await navigator.clipboard.writeText(data.ip); c.textContent = L.done; } catch (e) {} };
-    box.append(c); history(L); box.append(el("div", L.note, "mu"), form);
+    box.append(c); if (mine) history(L); else box.append(el("div", L.manual, "warn")); box.append(el("div", L.note, "mu"), form);
   };
+  let ctl = null;
   const look = async q => {
-    msg.textContent = ""; box.textContent = t().wait; b.disabled = go.disabled = true;
+    const own = ctl = new AbortController(), timer = setTimeout(() => own.abort(), 10000);
+    msg.textContent = ""; box.textContent = t().wait; go.disabled = true;
     try {
-      const r = await fetch("https://ipwho.is/" + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) }), j = await r.json();
+      const r = await fetch("https://ipwho.is/" + encodeURIComponent(q), { signal: own.signal }), j = await r.json();
+      if (ctl !== own) return;
       if (!r.ok || !j.success) throw new Error("lookup");
       data = j; mine = !q; draw();
-    } catch (e) { data = null; box.textContent = t().fail; box.append(form); }
-    b.disabled = go.disabled = false;
+    } catch (e) { if (ctl !== own) return; data = null; box.textContent = t().fail; box.append(form); }
+    finally { clearTimeout(timer); }
+    go.disabled = false;
   };
-  b.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { inp.value = ""; look(""); } };
+  b.onclick = () => {
+    box.hidden = !box.hidden;
+    if (box.hidden) { if (ctl) ctl.abort(); ctl = null; go.disabled = false; } else { inp.value = ""; look(""); }
+  };
   go.onclick = () => { const q = inp.value.trim(); if (!q || valid(q)) look(q); else msg.textContent = t().bad; };
   addEventListener("cai:lang", draw);
 })();
