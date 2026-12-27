@@ -7,6 +7,8 @@ public class MainActivity extends Activity {
   final LinkedHashMap<String, BluetoothDevice> found = new LinkedHashMap<>();
   final HashMap<String, BluetoothGatt> gatts = new HashMap<>(); final HashMap<String, String> info = new HashMap<>();
   final HashMap<String, Integer> rssi = new HashMap<>(); final HashSet<String> up = new HashSet<>(), ble = new HashSet<>();
+  final HashMap<String, Runnable> timers = new HashMap<>(); final HashMap<String, Integer> tries = new HashMap<>();
+  final Handler h = new Handler(Looper.getMainLooper());
   final ScanCallback le = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); ble.add(a); rssi.put(a, r.getRssi()); add(r.getDevice()); } };
   final BroadcastReceiver rx = new BroadcastReceiver() { public void onReceive(Context c, Intent i) {
@@ -60,25 +62,27 @@ public class MainActivity extends Activity {
     String a = d.getAddress(); List<String> m = new ArrayList<>();
     if (canBle(d)) m.add(gatts.containsKey(a) ? "ផ្តាច់ BLE" : "ភ្ជាប់ BLE");
     if (info.containsKey(a)) m.add("មើល Service / UUID");
+    if (up.contains(a) && info.containsKey(a)) m.add("អាន / សរសេរ / ជូនដំណឹង");
     if (d.getBondState() != BluetoothDevice.BOND_BONDED) m.add("ផ្គូផ្គង (Pair)");
     m.add("ភ្ជាប់/ផ្តាច់ក្នុងការកំណត់");
     new AlertDialog.Builder(this).setItems(m.toArray(new String[0]), (x, n) -> {
       String c = m.get(n); stop();
       if (c.startsWith("ផ្គូផ្គង")) d.createBond();
       else if (c.startsWith("មើល")) show(a);
+      else if (c.startsWith("អាន /")) chars(a);
       else if (c.equals("ផ្តាច់ BLE")) close(a);
-      else if (c.equals("ភ្ជាប់ BLE")) connect(d);
+      else if (c.equals("ភ្ជាប់ BLE")) { tries.remove(a); connect(d); }
       else startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS));
     }).show();
   }
   void connect(BluetoothDevice d) {
     String a = d.getAddress(); status.setText("កំពុងភ្ជាប់…");
-    gatts.put(a, d.connectGatt(this, false, new BluetoothGattCallback() {
+    BluetoothGatt gatt = d.connectGatt(this, false, new BluetoothGattCallback() {
       public void onConnectionStateChange(BluetoothGatt g, int s, int state) {
         runOnUiThread(() -> {
           if (gatts.get(a) != g) return;
-          if (s == 0 && state == BluetoothProfile.STATE_CONNECTED) { up.add(a); status.setText("បានភ្ជាប់ · កំពុងអាន Service…"); g.discoverServices(); draw(); }
-          else if (state == BluetoothProfile.STATE_DISCONNECTED) { close(a); status.setText(s == 0 ? "បានផ្តាច់" : "ភ្ជាប់ BLE មិនបាន " + s); }
+          if (s == 0 && state == BluetoothProfile.STATE_CONNECTED) { cancel(a); tries.remove(a); up.add(a); status.setText("បានភ្ជាប់ · កំពុងអាន Service…"); g.discoverServices(); draw(); }
+          else if (state == BluetoothProfile.STATE_DISCONNECTED) retry(d, "ដាច់ការភ្ជាប់ " + s);
         });
       }
       public void onServicesDiscovered(BluetoothGatt g, int s) {
@@ -88,7 +92,68 @@ public class MainActivity extends Activity {
           info.put(a, describe(g)); status.setText("រកឃើញ " + g.getServices().size() + " Service"); show(a);
         });
       }
-    }, BluetoothDevice.TRANSPORT_LE));
+      public void onCharacteristicRead(BluetoothGatt g, BluetoothGattCharacteristic c, int s) {
+        report(s == 0 ? "អានបាន៖ " + hex(c.getValue()) : "អានមិនបាន " + s); }
+      public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int s) {
+        report(s == 0 ? "សរសេរបានជោគជ័យ" : "សរសេរមិនបាន " + s); }
+      public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
+        report("ជូនដំណឹង៖ " + hex(c.getValue())); }
+      public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor x, int s) {
+        report(s == 0 ? "បានកំណត់ការជូនដំណឹង" : "កំណត់ការជូនដំណឹងមិនបាន " + s); }
+    }, BluetoothDevice.TRANSPORT_LE);
+    if (gatt == null) { status.setText("ភ្ជាប់ BLE មិនបាន"); return; }
+    gatts.put(a, gatt);
+    Runnable timeout = () -> retry(d, "ភ្ជាប់យូរពេក"); timers.put(a, timeout); h.postDelayed(timeout, 10000);
+  }
+  void cancel(String a) { Runnable r = timers.remove(a); if (r != null) h.removeCallbacks(r); }
+  void retry(BluetoothDevice d, String why) {
+    String a = d.getAddress(); close(a);
+    int n = tries.containsKey(a) ? tries.get(a) + 1 : 1;
+    if (n > 3) { tries.remove(a); status.setText(why + " · បានឈប់ព្យាយាម"); return; }
+    tries.put(a, n); status.setText(why + " · ភ្ជាប់ម្តងទៀត " + n + "/3");
+    Runnable again = () -> connect(d); timers.put(a, again); h.postDelayed(again, 2000L * n);
+  }
+  void report(String t) { runOnUiThread(() -> { status.setText(t); Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); }); }
+  String hex(byte[] b) {
+    if (b == null || b.length == 0) return "(ទទេ)";
+    StringBuilder x = new StringBuilder(); for (byte v : b) x.append(String.format("%02X ", v));
+    return x + "\n\"" + new String(b, java.nio.charset.StandardCharsets.UTF_8) + "\"";
+  }
+  void chars(String a) {
+    BluetoothGatt g = gatts.get(a); if (g == null) return;
+    List<BluetoothGattCharacteristic> list = new ArrayList<>(); List<String> names = new ArrayList<>();
+    for (BluetoothGattService s : g.getServices()) for (BluetoothGattCharacteristic c : s.getCharacteristics()) {
+      list.add(c); names.add(s.getUuid().toString().substring(4, 8) + " / " + c.getUuid().toString().substring(4, 8)); }
+    new AlertDialog.Builder(this).setTitle("Service / Characteristic").setItems(names.toArray(new String[0]), (x, n) -> actions(g, list.get(n))).show();
+  }
+  void actions(BluetoothGatt g, BluetoothGattCharacteristic c) {
+    int p = c.getProperties(); List<String> m = new ArrayList<>();
+    if ((p & 2) != 0) m.add("អាន");
+    if ((p & 12) != 0) m.add("សរសេរ (HEX)");
+    if ((p & 48) != 0) { m.add("បើកជូនដំណឹង"); m.add("បិទជូនដំណឹង"); }
+    if (m.isEmpty()) { report("គ្មានសកម្មភាព"); return; }
+    new AlertDialog.Builder(this).setItems(m.toArray(new String[0]), (x, n) -> {
+      String k = m.get(n);
+      if (k.equals("អាន")) { if (!g.readCharacteristic(c)) report("ឧបករណ៍រវល់"); }
+      else if (k.startsWith("សរសេរ")) write(g, c);
+      else notify(g, c, k.startsWith("បើក"));
+    }).show();
+  }
+  void write(BluetoothGatt g, BluetoothGattCharacteristic c) {
+    EditText e = new EditText(this); e.setHint("ឧ. 01 A0 FF");
+    new AlertDialog.Builder(this).setTitle("សរសេរ (HEX)").setView(e).setNegativeButton("បោះបង់", null).setPositiveButton("ផ្ញើ", (x, n) -> {
+      String t = e.getText().toString().replaceAll("\\s", "");
+      if (!t.matches("([0-9a-fA-F]{2})+")) { report("HEX មិនត្រឹមត្រូវ"); return; }
+      byte[] b = new byte[t.length() / 2]; for (int i = 0; i < b.length; i++) b[i] = (byte) Integer.parseInt(t.substring(2 * i, 2 * i + 2), 16);
+      c.setWriteType((c.getProperties() & 8) != 0 ? BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT : BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE);
+      c.setValue(b); if (!g.writeCharacteristic(c)) report("ឧបករណ៍រវល់");
+    }).show();
+  }
+  void notify(BluetoothGatt g, BluetoothGattCharacteristic c, boolean on) {
+    BluetoothGattDescriptor x = c.getDescriptor(UUID.fromString("00002902-0000-1000-8000-00805f9b34fb"));
+    if (!g.setCharacteristicNotification(c, on) || x == null) { report("កំណត់ការជូនដំណឹងមិនបាន"); return; }
+    x.setValue(!on ? BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE : (c.getProperties() & 16) != 0 ? BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE : BluetoothGattDescriptor.ENABLE_INDICATION_VALUE);
+    if (!g.writeDescriptor(x)) report("ឧបករណ៍រវល់");
   }
   String describe(BluetoothGatt g) {
     Map<String, String> names = new HashMap<>();
@@ -107,6 +172,6 @@ public class MainActivity extends Activity {
     return t.toString();
   }
   void show(String a) { if (!isFinishing()) new AlertDialog.Builder(this).setTitle("Service / UUID").setMessage(info.get(a)).setPositiveButton("OK", null).show(); }
-  void close(String a) { BluetoothGatt g = gatts.remove(a); if (g != null) { g.disconnect(); g.close(); } up.remove(a); draw(); }
-  protected void onDestroy() { stop(); status.removeCallbacks(end); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); super.onDestroy(); }
+  void close(String a) { cancel(a); BluetoothGatt g = gatts.remove(a); if (g != null) { g.disconnect(); g.close(); } up.remove(a); draw(); }
+  protected void onDestroy() { stop(); status.removeCallbacks(end); h.removeCallbacksAndMessages(null); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); super.onDestroy(); }
 }
