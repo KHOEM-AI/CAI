@@ -146,3 +146,58 @@ test("a failed save is reported", async () => {
   ck.onchange();
   assert.ok(shows(p, "រក្សាទុកមិនបាន"));
 });
+
+function withLang(extra = {}) {
+  const store = { "cai:lang": "km", ...extra }, on = {};
+  const p = load({
+    addEventListener: (n, f) => { on[n] = f; },
+    localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
+  });
+  const to = (l) => { store["cai:lang"] = l; on["cai:lang"](); };
+  return { ...p, store, to };
+}
+
+test("damaged history entries are ignored and cleaned on the next save", async () => {
+  const bad = [null, 5, {}, { ip: "<b>", t: 1 }, { ip: "8.8.8.8", t: "x" }, { ip: "8.8.8.8", t: 1e20 }, { ip: "9.9.9.9", t: 1000 }];
+  const p = withLang({ "cai:iphist": JSON.stringify(bad) });
+  p.search("");
+  await p.reply(good);
+  assert.deepEqual(JSON.parse(p.store["cai:iphist"]).map((x) => x.ip), ["9.9.9.9", "1.1.1.1"]);
+});
+
+for (const raw of ["{oops", "{}", "\"text\""]) {
+  test("unreadable history does not break the lookup: " + raw, async () => {
+    const p = withLang({ "cai:iphist": raw });
+    p.search("");
+    await p.reply(good);
+    assert.equal(p.checkboxes(), 1);
+  });
+}
+
+test("language change while searching keeps the waiting message, not old results", async () => {
+  const p = withLang();
+  p.search("");
+  await p.reply(good);
+  p.search("8.8.8.8");
+  p.to("zh");
+  assert.equal(p.box.textContent, "查询中…");
+});
+
+test("language change updates the failure and invalid-address messages", async () => {
+  const p = withLang();
+  p.search("8.8.8.8");
+  await p.reply(answer({ success: false }));
+  p.search("999.999.999.999");
+  p.to("zh");
+  assert.equal(p.box.textContent, "查询失败，请检查网络");
+  assert.equal(p.msg.textContent, "IP 地址无效");
+});
+
+test("the IP-changed notice survives a language change", async () => {
+  const p = withLang({ "cai:iphist": JSON.stringify([{ ip: "9.9.9.9", t: 1000 }]) });
+  p.search("");
+  await p.reply(good);
+  p.made.length = 0;
+  p.to("en");
+  assert.ok(p.made.some((e) => e.textContent === "Your IP changed, before: 9.9.9.9"));
+});
