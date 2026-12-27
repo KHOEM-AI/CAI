@@ -458,3 +458,39 @@ test("an old GPS answer does not come back after reopening the panel", async () 
   p.fix();
   assert.ok(!shows(p, "±25 m"));
 });
+
+const added = (p, from) => p.made.slice(from).map((e) => e.textContent);
+
+test("reopening the panel starts with no old GPS position", async () => {
+  const p = phone(); p.box.hidden = true; p.press();
+  await p.reply(here);
+  p.button(GET).onclick(); p.fix();
+  p.press();
+  const from = p.made.length;
+  p.press(); await p.reply(here); await loaded();
+  assert.ok(added(p, from).includes(GET));
+  assert.ok(!added(p, from).some((t) => t === UPDATE || t.includes("±")));
+});
+
+test("repeated GPS updates keep only one marker and one accuracy circle", async () => {
+  const m = counting(), live = new Set();
+  const layer = (kind) => () => { const l = { kind, addTo() { live.add(l); return l; }, remove() { live.delete(l); } }; return l; };
+  m.L.circle = layer("circle"); m.L.circleMarker = layer("dot");
+  const p = phone({ window: { L: m.L } }); await p.look();
+  p.button(GET).onclick(); p.fix();
+  for (let i = 0; i < 5; i++) { p.button(UPDATE).onclick(); p.fix(11.6 + i / 1000); }
+  assert.deepEqual([...live].map((l) => l.kind).sort(), ["circle", "dot"]);
+});
+
+for (const [name, setup] of [
+  ["the map library fails to load", () => ({ window: {}, then: (p) => script(p).onerror(new Error("offline")) })],
+  ["map tiles cannot be drawn", () => { const m = counting(); m.L.tileLayer = () => { throw new Error("no tiles"); }; return { window: { L: m.L }, then() {} }; }],
+]) {
+  test("IP details and GPS still work when " + name, async () => {
+    const s = setup(), p = phone({ window: s.window });
+    await p.look(); s.then(p); await loaded();
+    p.button(GET).onclick(); p.fix();
+    assert.ok(shows(p, "ចម្លង IP"));
+    assert.ok(shows(p, "±25 m"));
+  });
+}
