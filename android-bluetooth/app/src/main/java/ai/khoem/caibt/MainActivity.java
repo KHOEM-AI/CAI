@@ -9,10 +9,27 @@ public class MainActivity extends Activity {
   final HashMap<String, Integer> rssi = new HashMap<>(); final HashSet<String> up = new HashSet<>(), ble = new HashSet<>();
   final HashMap<String, Runnable> timers = new HashMap<>(); final HashMap<String, Integer> tries = new HashMap<>();
   final Handler h = new Handler(Looper.getMainLooper());
+  final List<BluetoothDevice> shown = new ArrayList<>(); final HashMap<Integer, BluetoothProfile> proxies = new HashMap<>();
+  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing;
   final ScanCallback le = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); ble.add(a); rssi.put(a, r.getRssi()); add(r.getDevice()); } };
+  final ScanCallback watcher = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
+    String a = r.getDevice().getAddress(); if (!watched.containsKey(a)) return;
+    watched.put(a, SystemClock.elapsedRealtime()); rssi.put(a, r.getRssi());
+    if (lost.remove(a)) report("រកឃើញវិញ៖ " + label(r.getDevice())); redraw(); } };
+  final Runnable check = new Runnable() { public void run() {
+    long now = SystemClock.elapsedRealtime();
+    for (String a : watched.keySet()) {
+      if (up.contains(a) || bt == null || !bt.isEnabled()) watched.put(a, now);
+      else if (now - watched.get(a) > 20000 && lost.add(a)) alarm("បាត់សញ្ញា៖ " + label(bt.getRemoteDevice(a)));
+    }
+    h.postDelayed(this, 3000); } };
   final BroadcastReceiver rx = new BroadcastReceiver() { public void onReceive(Context c, Intent i) {
     BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE); if (d == null) return;
+    if (BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(i.getAction())) {
+      if (d.getBondState() == BluetoothDevice.BOND_BONDED && d.getType() == BluetoothDevice.DEVICE_TYPE_CLASSIC) alarm("បានដាច់៖ " + label(d));
+      redraw(); return; }
+    if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(i.getAction())) { h.postDelayed(MainActivity.this::redraw, 1500); return; }
     short v = i.getShortExtra(BluetoothDevice.EXTRA_RSSI, Short.MIN_VALUE); if (v != Short.MIN_VALUE) rssi.put(d.getAddress(), (int) v); add(d); } };
 
   public void onCreate(Bundle b) {
@@ -21,13 +38,68 @@ public class MainActivity extends Activity {
     LinearLayout v = new LinearLayout(this); v.setOrientation(1); v.setPadding(24, 24, 24, 24); v.setFitsSystemWindows(true);
     button(v, "ស្វែងរកឧបករណ៍", () -> scan());
     button(v, "ការកំណត់ Bluetooth (កាស Speaker Mouse Keyboard)", () -> startActivity(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)));
+    button(v, "ប្រវត្តិឧបករណ៍", () -> history());
     button(v, "បើក CAI", () -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://khoem-ai.github.io/CAI/cai-scan.html#gps"))));
     status = new TextView(this); v.addView(status);
     ListView list = new ListView(this); rows = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1); list.setAdapter(rows); v.addView(list);
-    list.setOnItemClickListener((p, x, n, id) -> menu(new ArrayList<>(found.values()).get(n)));
+    list.setOnItemClickListener((p, x, n, id) -> menu(shown.get(n)));
     setContentView(v);
     IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_FOUND); f.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+    f.addAction(BluetoothDevice.ACTION_ACL_CONNECTED); f.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
     if (Build.VERSION.SDK_INT >= 33) registerReceiver(rx, f, Context.RECEIVER_EXPORTED); else registerReceiver(rx, f);
+  }
+  void profiles() {
+    if (bt == null || (Build.VERSION.SDK_INT >= 31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != 0)) return;
+    for (int id : new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET}) {
+      if (proxies.containsKey(id)) continue;
+      bt.getProfileProxy(this, new BluetoothProfile.ServiceListener() {
+        public void onServiceConnected(int i, BluetoothProfile x) { proxies.put(i, x); redraw(); }
+        public void onServiceDisconnected(int i) { proxies.remove(i); }
+      }, id);
+    }
+  }
+  String audio(BluetoothDevice d) {
+    String t = "";
+    for (Map.Entry<Integer, BluetoothProfile> e : proxies.entrySet())
+      if (e.getValue().getConnectionState(d) == BluetoothProfile.STATE_CONNECTED) t += e.getKey() == BluetoothProfile.A2DP ? " · សំឡេង (A2DP)" : " · ហៅទូរសព្ទ (HFP)";
+    return t;
+  }
+  String kind(BluetoothDevice d) {
+    BluetoothClass c = d.getBluetoothClass(); if (c == null) return "";
+    int m = c.getMajorDeviceClass();
+    return m == BluetoothClass.Device.Major.AUDIO_VIDEO ? " · កាស/Speaker" : m == BluetoothClass.Device.Major.PERIPHERAL ? " · Mouse/Keyboard"
+      : m == BluetoothClass.Device.Major.PHONE ? " · ទូរសព្ទ" : m == BluetoothClass.Device.Major.COMPUTER ? " · កុំព្យូទ័រ" : m == BluetoothClass.Device.Major.WEARABLE ? " · ឧបករណ៍ពាក់" : "";
+  }
+  String label(BluetoothDevice d) { return d.getName() == null ? d.getAddress() : d.getName(); }
+  void alarm(String t) {
+    report(t);
+    android.media.ToneGenerator g = new android.media.ToneGenerator(android.media.AudioManager.STREAM_ALARM, 100);
+    g.startTone(android.media.ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 1500); h.postDelayed(g::release, 2000);
+  }
+  void monitor(BluetoothDevice d) {
+    String a = d.getAddress();
+    if (watched.remove(a) == null) watched.put(a, SystemClock.elapsedRealtime());
+    lost.remove(a); h.removeCallbacks(check); unwatch();
+    if (watched.isEmpty()) { getWindow().clearFlags(128); status.setText("បានឈប់តាមដាន"); return; }
+    BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s == null) return;
+    List<ScanFilter> f = new ArrayList<>(); for (String x : watched.keySet()) f.add(new ScanFilter.Builder().setDeviceAddress(x).build());
+    s.startScan(f, new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), watcher);
+    getWindow().addFlags(128); h.postDelayed(check, 3000); status.setText("កំពុងតាមដាន " + watched.size() + " · ទុក app បើក");
+  }
+  void unwatch() { if (bt == null || !bt.isEnabled()) return; BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.stopScan(watcher); }
+  void remember(BluetoothDevice d) {
+    Integer r = rssi.get(d.getAddress());
+    getSharedPreferences("history", 0).edit().putString(d.getAddress(), System.currentTimeMillis() + "\t" + label(d) + "\t" + (r == null ? "" : r + " dBm")).apply();
+  }
+  void history() {
+    List<String[]> all = new ArrayList<>();
+    for (Map.Entry<String, ?> e : getSharedPreferences("history", 0).getAll().entrySet()) {
+      String[] x = String.valueOf(e.getValue()).split("\t", -1); all.add(new String[]{x[0], x[1] + "\n" + e.getKey() + " " + x[2]}); }
+    all.sort((x, y) -> Long.compare(Long.parseLong(y[0]), Long.parseLong(x[0])));
+    String[] m = new String[all.size()];
+    for (int i = 0; i < m.length; i++) m[i] = all.get(i)[1] + "\n" + android.text.format.DateFormat.format("dd/MM HH:mm", Long.parseLong(all.get(i)[0]));
+    new AlertDialog.Builder(this).setTitle("ប្រវត្តិ (" + m.length + ")").setItems(m, null).setPositiveButton("OK", null)
+      .setNeutralButton("លុបប្រវត្តិ", (x, n) -> getSharedPreferences("history", 0).edit().clear().apply()).show();
   }
   void button(LinearLayout v, String t, Runnable r) { Button x = new Button(this); x.setText(t); x.setAllCaps(false); x.setOnClickListener(y -> r.run()); v.addView(x); }
   String[] perms() { return Build.VERSION.SDK_INT >= 31 ? new String[]{"android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"} : new String[]{"android.permission.ACCESS_FINE_LOCATION"}; }
@@ -38,21 +110,24 @@ public class MainActivity extends Activity {
     if (!bt.isEnabled()) { startActivity(new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)); return; }
     if (Build.VERSION.SDK_INT >= 28 && Build.VERSION.SDK_INT < 31 && !((LocationManager) getSystemService(LOCATION_SERVICE)).isLocationEnabled()) {
       status.setText("សូមបើក Location ដើម្បីស្វែងរក"); startActivity(new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS)); return; }
-    stop(); found.clear(); rssi.clear(); ble.clear(); rows.clear();
+    profiles(); stop(); found.clear(); rssi.clear(); ble.clear(); shown.clear(); rows.clear();
     for (BluetoothDevice d : bt.getBondedDevices()) add(d);
     bt.startDiscovery(); BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.startScan(le);
     status.setText("កំពុងស្វែងរក… (ចុចលើឧបករណ៍)"); status.removeCallbacks(end); status.postDelayed(end, 12000);
   }
   final Runnable end = () -> { stop(); status.setText("រកចប់ " + found.size()); };
   void stop() { if (bt == null || !bt.isEnabled()) return; bt.cancelDiscovery(); BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.stopScan(le); }
-  void add(BluetoothDevice d) { found.put(d.getAddress(), d); draw(); }
+  void add(BluetoothDevice d) { found.put(d.getAddress(), d); remember(d); redraw(); }
+  void redraw() { if (drawing) return; drawing = true; h.postDelayed(() -> { drawing = false; draw(); }, 700); }
+  int level(BluetoothDevice d) { Integer r = rssi.get(d.getAddress()); return r == null ? -999 : r; }
   boolean canBle(BluetoothDevice d) { return ble.contains(d.getAddress()) || d.getType() == BluetoothDevice.DEVICE_TYPE_LE || d.getType() == BluetoothDevice.DEVICE_TYPE_DUAL; }
   void draw() {
     rows.setNotifyOnChange(false); rows.clear();
     String[] type = {"?", "Classic", "BLE", "Classic+BLE"};
-    for (BluetoothDevice d : found.values()) {
+    shown.clear(); shown.addAll(found.values()); shown.sort((x, y) -> level(y) - level(x));
+    for (BluetoothDevice d : shown) {
       String a = d.getAddress(); Integer r = rssi.get(a);
-      rows.add((d.getName() == null ? a : d.getName()) + "\n" + type[d.getType()]
+      rows.add((d.getName() == null ? a : d.getName()) + "\n" + type[d.getType()] + kind(d) + audio(d) + (watched.containsKey(a) ? lost.contains(a) ? " · បាត់សញ្ញា" : " · កំពុងតាមដាន" : "")
         + (r == null ? "" : " · " + r + " dBm " + (r >= -60 ? "ខ្លាំង" : r >= -80 ? "មធ្យម" : "ខ្សោយ"))
         + (d.getBondState() == BluetoothDevice.BOND_BONDED ? " · បានផ្គូផ្គង" : "") + (up.contains(a) ? " · BLE បានភ្ជាប់" : ""));
     }
@@ -64,11 +139,13 @@ public class MainActivity extends Activity {
     if (info.containsKey(a)) m.add("មើល Service / UUID");
     if (up.contains(a) && info.containsKey(a)) m.add("អាន / សរសេរ / ជូនដំណឹង");
     if (d.getBondState() != BluetoothDevice.BOND_BONDED) m.add("ផ្គូផ្គង (Pair)");
+    if (canBle(d)) m.add(watched.containsKey(a) ? "ឈប់តាមដាន" : "តាមដានសញ្ញា");
     m.add("ភ្ជាប់/ផ្តាច់ក្នុងការកំណត់");
     new AlertDialog.Builder(this).setItems(m.toArray(new String[0]), (x, n) -> {
       String c = m.get(n); stop();
       if (c.startsWith("ផ្គូផ្គង")) d.createBond();
       else if (c.startsWith("មើល")) show(a);
+      else if (c.endsWith("តាមដាន") || c.equals("តាមដានសញ្ញា")) monitor(d);
       else if (c.startsWith("អាន /")) chars(a);
       else if (c.equals("ផ្តាច់ BLE")) close(a);
       else if (c.equals("ភ្ជាប់ BLE")) { tries.remove(a); connect(d); }
@@ -173,5 +250,5 @@ public class MainActivity extends Activity {
   }
   void show(String a) { if (!isFinishing()) new AlertDialog.Builder(this).setTitle("Service / UUID").setMessage(info.get(a)).setPositiveButton("OK", null).show(); }
   void close(String a) { cancel(a); BluetoothGatt g = gatts.remove(a); if (g != null) { g.disconnect(); g.close(); } up.remove(a); draw(); }
-  protected void onDestroy() { stop(); status.removeCallbacks(end); h.removeCallbacksAndMessages(null); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); super.onDestroy(); }
+  protected void onDestroy() { stop(); unwatch(); for (Map.Entry<Integer, BluetoothProfile> e : proxies.entrySet()) bt.closeProfileProxy(e.getKey(), e.getValue()); status.removeCallbacks(end); h.removeCallbacksAndMessages(null); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); super.onDestroy(); }
 }
