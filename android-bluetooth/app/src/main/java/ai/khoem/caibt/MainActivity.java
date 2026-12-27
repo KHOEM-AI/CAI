@@ -10,7 +10,7 @@ public class MainActivity extends Activity {
   final HashMap<String, Runnable> timers = new HashMap<>(); final HashMap<String, Integer> tries = new HashMap<>();
   final Handler h = new Handler(Looper.getMainLooper());
   final List<BluetoothDevice> shown = new ArrayList<>(); final HashMap<Integer, BluetoothProfile> proxies = new HashMap<>();
-  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing, wasOff;
+  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing, wasOff; BluetoothSocket serial;
   final HashMap<BluetoothGatt, ArrayDeque<java.util.function.BooleanSupplier>> ops = new HashMap<>(); final HashMap<BluetoothGatt, Runnable> opTimers = new HashMap<>();
   final ScanCallback le = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); ble.add(a); rssi.put(a, r.getRssi()); add(r.getDevice()); } };
@@ -121,7 +121,23 @@ public class MainActivity extends Activity {
     String[] m = new String[all.size()];
     for (int i = 0; i < m.length; i++) m[i] = all.get(i)[1] + "\n" + android.text.format.DateFormat.format("dd/MM HH:mm", Long.parseLong(all.get(i)[0]));
     new AlertDialog.Builder(this).setTitle("ប្រវត្តិ (" + m.length + ")").setItems(m, null).setPositiveButton("OK", null)
+      .setNegativeButton("នាំចេញ", (x, n) -> new AlertDialog.Builder(this).setItems(new String[]{"CSV", "JSON"}, (y, i) -> export(i == 1)).show())
       .setNeutralButton("លុបប្រវត្តិ", (x, n) -> getSharedPreferences("history", 0).edit().clear().apply()).show();
+  }
+  String cell(String v) {
+    if (!v.isEmpty() && "=+-@".indexOf(v.charAt(0)) >= 0) v = "'" + v;
+    return "\"" + v.replace("\"", "\"\"") + "\"";
+  }
+  void export(boolean json) {
+    StringBuilder csv = new StringBuilder("time,name,address,rssi\n"); org.json.JSONArray list = new org.json.JSONArray();
+    for (Map.Entry<String, ?> e : getSharedPreferences("history", 0).getAll().entrySet()) {
+      String[] x = String.valueOf(e.getValue()).split("\t", -1);
+      String time = android.text.format.DateFormat.format("yyyy-MM-dd HH:mm:ss", Long.parseLong(x[0])).toString();
+      csv.append(cell(time)).append(',').append(cell(x[1])).append(',').append(cell(e.getKey())).append(',').append(cell(x[2])).append('\n');
+      try { list.put(new org.json.JSONObject().put("time", time).put("name", x[1]).put("address", e.getKey()).put("rssi", x[2])); } catch (org.json.JSONException ignored) { }
+    }
+    Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, json ? list.toString() : csv.toString());
+    startActivity(Intent.createChooser(i, "នាំចេញប្រវត្តិ"));
   }
   void button(LinearLayout v, String t, Runnable r) { Button x = new Button(this); x.setText(t); x.setAllCaps(false); x.setOnClickListener(y -> r.run()); v.addView(x); }
   String[] perms() { return Build.VERSION.SDK_INT >= 31 ? new String[]{"android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"} : new String[]{"android.permission.ACCESS_FINE_LOCATION"}; }
@@ -164,6 +180,7 @@ public class MainActivity extends Activity {
     if (up.contains(a) && info.containsKey(a)) m.add("អាន / សរសេរ / ជូនដំណឹង");
     if (d.getBondState() != BluetoothDevice.BOND_BONDED) m.add("ផ្គូផ្គង (Pair)");
     if (canBle(d)) m.add(watched.containsKey(a) ? "ឈប់តាមដាន" : "តាមដានសញ្ញា");
+    if (d.getBondState() == BluetoothDevice.BOND_BONDED && d.getType() != BluetoothDevice.DEVICE_TYPE_LE) m.add("SPP (Serial)");
     m.add("ភ្ជាប់/ផ្តាច់ក្នុងការកំណត់");
     new AlertDialog.Builder(this).setItems(m.toArray(new String[0]), (x, n) -> {
       String c = m.get(n);
@@ -171,6 +188,7 @@ public class MainActivity extends Activity {
       stop();
       if (c.startsWith("ផ្គូផ្គង")) d.createBond();
       else if (c.startsWith("មើល")) show(a);
+      else if (c.startsWith("SPP")) spp(d);
       else if (c.endsWith("តាមដាន") || c.equals("តាមដានសញ្ញា")) monitor(d);
       else if (c.startsWith("អាន /")) chars(a);
       else if (c.equals("ផ្តាច់ BLE")) close(a);
@@ -279,6 +297,33 @@ public class MainActivity extends Activity {
     byte[] value = !on ? BluetoothGattDescriptor.DISABLE_NOTIFICATION_VALUE : (c.getProperties() & 16) != 0 ? BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE : BluetoothGattDescriptor.ENABLE_INDICATION_VALUE;
     enqueue(g, () -> { x.setValue(value); return g.writeDescriptor(x); });
   }
+  void shut(BluetoothSocket k) { try { k.close(); } catch (java.io.IOException ignored) { } }
+  void spp(BluetoothDevice d) {
+    if (serial != null) shut(serial);
+    BluetoothSocket k;
+    try { k = d.createRfcommSocketToServiceRecord(UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")); }
+    catch (java.io.IOException e) { report("បើក SPP មិនបាន"); return; }
+    serial = k;
+    LinearLayout v = new LinearLayout(this); v.setOrientation(1); v.setPadding(24, 8, 24, 0);
+    EditText in = new EditText(this); in.setHint("អក្សរត្រូវផ្ញើ"); TextView out = new TextView(this); out.setText("កំពុងភ្ជាប់…");
+    ScrollView sv = new ScrollView(this); sv.addView(out); v.addView(in); v.addView(sv);
+    AlertDialog box = new AlertDialog.Builder(this).setTitle("SPP · " + label(d)).setView(v).setPositiveButton("ផ្ញើ", null).setNegativeButton("បិទ", null).create();
+    box.setOnDismissListener(x -> shut(k)); box.show();
+    box.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(x -> {
+      byte[] b = (in.getText() + "\r\n").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+      new Thread(() -> { try { k.getOutputStream().write(b); } catch (java.io.IOException e) { report("ផ្ញើមិនបាន"); } }).start();
+    });
+    Runnable slow = () -> shut(k); h.postDelayed(slow, 15000);
+    new Thread(() -> {
+      try {
+        k.connect(); h.removeCallbacks(slow); runOnUiThread(() -> out.setText("បានភ្ជាប់\n"));
+        java.io.Reader r = new java.io.InputStreamReader(k.getInputStream(), java.nio.charset.StandardCharsets.UTF_8);
+        char[] c = new char[512]; int n;
+        while ((n = r.read(c)) > 0) { String t = new String(c, 0, n); runOnUiThread(() -> { out.append(t); if (out.length() > 4000) out.setText(out.getText().subSequence(out.length() - 4000, out.length())); }); }
+      } catch (java.io.IOException e) { h.removeCallbacks(slow); runOnUiThread(() -> out.append("\nការភ្ជាប់បានបិទ ឬបរាជ័យ")); }
+      finally { shut(k); }
+    }).start();
+  }
   String describe(BluetoothGatt g) {
     Map<String, String> names = new HashMap<>();
     String[] k = {"1800", "Generic Access", "1801", "Generic Attribute", "180a", "Device Information", "180f", "Battery", "180d", "Heart Rate", "1812", "HID (Mouse/Keyboard)", "1809", "Thermometer", "1810", "Blood Pressure", "1805", "Current Time"};
@@ -297,5 +342,5 @@ public class MainActivity extends Activity {
   }
   void show(String a) { if (!isFinishing()) new AlertDialog.Builder(this).setTitle("Service / UUID").setMessage(info.get(a)).setPositiveButton("OK", null).show(); }
   void close(String a) { cancel(a); BluetoothGatt g = gatts.remove(a); if (g != null) { Runnable t = opTimers.remove(g); if (t != null) h.removeCallbacks(t); ops.remove(g); g.disconnect(); g.close(); } up.remove(a); draw(); }
-  protected void onDestroy() { stop(); unwatch(); for (Map.Entry<Integer, BluetoothProfile> e : proxies.entrySet()) bt.closeProfileProxy(e.getKey(), e.getValue()); status.removeCallbacks(end); h.removeCallbacksAndMessages(null); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); gatts.clear(); watched.clear(); super.onDestroy(); }
+  protected void onDestroy() { stop(); unwatch(); for (Map.Entry<Integer, BluetoothProfile> e : proxies.entrySet()) bt.closeProfileProxy(e.getKey(), e.getValue()); status.removeCallbacks(end); h.removeCallbacksAndMessages(null); unregisterReceiver(rx); for (BluetoothGatt g : gatts.values()) g.close(); gatts.clear(); watched.clear(); if (serial != null) shut(serial); super.onDestroy(); }
 }
