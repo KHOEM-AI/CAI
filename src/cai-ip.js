@@ -1,5 +1,5 @@
 (() => {
-  const at = document.getElementById("gmap"); if (!at) return;
+  const at = document.getElementById("gmap"); if (!at || document.getElementById("gip")) return;
   const T = {
     km: { ip: "IP", type: "ប្រភេទ", area: "តំបន់", tz: "ម៉ោងតំបន់", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
     en: { ip: "IP", type: "Type", area: "Region", tz: "Time zone", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
