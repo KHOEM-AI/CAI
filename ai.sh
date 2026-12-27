@@ -73,10 +73,23 @@ start_ki() {
   done
   echo "  ✘ KI not ready (log: ~/ki-start.log)"; return 1
 }
+TLOG="$HOME/cai-tunnel.log"; TFILE="$HOME/.cai-tunnel-url"
+stop_tunnel() { pkill -f "cloudflared tunnel --url http://127.0.0.1:$SPORT" 2>/dev/null; pkill -f go-sync.sh 2>/dev/null; rm -f "$TFILE"; return 0; }
+start_tunnel_bg() {
+  command -v cloudflared >/dev/null || { echo "  - tunnel         (cloudflared not installed, skipped)"; return 0; }
+  if pgrep -f "cloudflared tunnel --url http://127.0.0.1:$SPORT" >/dev/null; then echo "  ✔ tunnel         (already running)"; return 0; fi
+  rm -f "$TFILE"
+  nohup bash "$ROOT/ai.sh" tunnel >"$TLOG" 2>&1 &
+  for _ in $(seq 1 25); do
+    [ -s "$TFILE" ] && { echo "  ✔ tunnel         $(cat "$TFILE")"; return 0; }
+    sleep 1
+  done
+  echo "  ✘ tunnel not ready (log: ~/cai-tunnel.log)"; return 1
+}
 case "${1:-run}" in
-  start)   start_cai; start_share; start_geo; start_lang; start_ki ;;
-  stop)    stop_cai; stop_share; stop_geo; stop_lang; stop_ki; echo "CAI stopped" ;;
-  restart) stop_cai; stop_share; stop_geo; stop_lang; stop_ki; start_cai; start_share; start_geo; start_lang; start_ki ;;
+  start)   start_cai; start_share; start_geo; start_lang; start_ki; start_tunnel_bg ;;
+  stop)    stop_cai; stop_share; stop_geo; stop_lang; stop_ki; echo "CAI stopped"; stop_tunnel ;;
+  restart) stop_tunnel; stop_cai; stop_share; stop_geo; stop_lang; stop_ki; start_cai; start_share; start_geo; start_lang; start_ki; start_tunnel_bg ;;
   run)     start_cai && { start_share; start_geo; start_lang; start_ki; trap 'stop_cai; stop_share; stop_geo; stop_lang; stop_ki; exit' INT TERM; wait "$(cat "$PIDF")"; } ;;
   sync)    D="${CAI_UI_DIR:-$HOME/ai-project/AI/public/cai}"; mkdir -p "$D" && rm -f "$D/index.html" && cp "$ROOT/src/cai-scan.html" "$D/" && echo "  ✔ synced → $D" ;;
   tunnel)  command -v cloudflared >/dev/null || { echo "pkg install cloudflared"; exit 1; }; start_share; echo "  → add the https://….trycloudflare.com address to Google Authorized origins, then open it on the other phone"; TF="$HOME/.cai-tunnel-url"; rm -f "$TF"; trap 'rm -f "$TF"' EXIT INT TERM
