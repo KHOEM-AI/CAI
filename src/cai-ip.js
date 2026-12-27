@@ -1,0 +1,34 @@
+(() => {
+  const at = document.getElementById("glink"); if (!at) return;
+  const T = {
+    km: { ip: "IP", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
+    en: { ip: "IP", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
+    zh: { ip: "IP", cc: "国家", city: "城市（大约）", isp: "网络运营商", copy: "复制 IP", done: "已复制", wait: "查询中…", fail: "查询失败，请检查网络", note: "根据 IP 判断的城市可能有误，并非真实位置。点击后你的 IP 会发送给 ipwho.is。" }
+  };
+  const t = () => { let l = "km"; try { l = localStorage.getItem("cai:lang") || "km"; } catch (e) {} return T[l] || T.en; };
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const b = el("button"); b.id = "gip";
+  b.innerHTML = '<svg aria-hidden="true"><use href="#i-globe"/></svg> IP';
+  at.after(b);
+  const box = el("div", "", "card"); box.hidden = true; at.parentNode.after(box);
+  let data = null;
+  const draw = () => {
+    if (!data) return;
+    const L = t(); box.textContent = "";
+    [[L.ip, data.ip], [L.cc, data.country], [L.city, data.city], [L.isp, data.connection && data.connection.isp]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", v || "—")); box.append(r); });
+    const c = el("button", L.copy);
+    c.onclick = async () => { try { await navigator.clipboard.writeText(data.ip); c.textContent = L.done; } catch (e) {} };
+    box.append(c, el("div", L.note, "mu"));
+  };
+  b.onclick = async () => {
+    if (!box.hidden) { box.hidden = true; return; }
+    box.hidden = false; box.textContent = t().wait; b.disabled = true;
+    try {
+      const r = await fetch("https://ipwho.is/", { signal: AbortSignal.timeout(10000) }), j = await r.json();
+      if (!r.ok || !j.success) throw new Error("lookup");
+      data = j; draw();
+    } catch (e) { data = null; box.textContent = t().fail; }
+    b.disabled = false;
+  };
+  addEventListener("cai:lang", draw);
+})();
