@@ -1,9 +1,9 @@
 (() => {
   const at = document.getElementById("gmap"); if (!at || document.getElementById("gip")) return;
   const T = {
-    km: { ip: "IP", org: "អង្គភាព", net: "បណ្ដាញ", keep: "ចាំប្រវត្តិ IP ខ្ញុំ ក្នុងឧបករណ៍នេះ", changed: "IP បានប្ដូរ ពីមុន៖ ", type: "ប្រភេទ", area: "តំបន់", tz: "ម៉ោងតំបន់", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
-    en: { ip: "IP", org: "Organization", net: "Network", keep: "Keep my IP history on this device", changed: "Your IP changed, before: ", type: "Type", area: "Region", tz: "Time zone", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
-    zh: { ip: "IP", org: "组织", net: "网络", keep: "在本机保存我的 IP 历史", changed: "IP 已变化，之前：", type: "类型", area: "地区", tz: "时区", cc: "国家", city: "城市（大约）", isp: "网络运营商", copy: "复制 IP", done: "已复制", wait: "查询中…", fail: "查询失败，请检查网络", note: "根据 IP 判断的城市可能有误，并非真实位置。点击后你的 IP 会发送给 ipwho.is。" }
+    km: { ip: "IP", bad: "IP មិនត្រឹមត្រូវ", on: "browser ថាបានភ្ជាប់", off: "browser ថាផ្ដាច់", local: "ប្រវត្តិទុកតែក្នុងឧបករណ៍នេះ មិនផ្ញើទៅណាទេ។", org: "អង្គភាព", net: "បណ្ដាញ", keep: "ចាំប្រវត្តិ IP ខ្ញុំ ក្នុងឧបករណ៍នេះ", changed: "IP បានប្ដូរ ពីមុន៖ ", type: "ប្រភេទ", area: "តំបន់", tz: "ម៉ោងតំបន់", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
+    en: { ip: "IP", bad: "Not a valid IP address", on: "browser says connected", off: "browser says offline", local: "History stays on this device and is not sent anywhere.", org: "Organization", net: "Network", keep: "Keep my IP history on this device", changed: "Your IP changed, before: ", type: "Type", area: "Region", tz: "Time zone", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
+    zh: { ip: "IP", bad: "IP 地址无效", on: "浏览器显示已连接", off: "浏览器显示离线", local: "历史记录仅保存在本机，不会发送到任何地方。", org: "组织", net: "网络", keep: "在本机保存我的 IP 历史", changed: "IP 已变化，之前：", type: "类型", area: "地区", tz: "时区", cc: "国家", city: "城市（大约）", isp: "网络运营商", copy: "复制 IP", done: "已复制", wait: "查询中…", fail: "查询失败，请检查网络", note: "根据 IP 判断的城市可能有误，并非真实位置。点击后你的 IP 会发送给 ipwho.is。" }
   };
   const t = () => { let l = "km"; try { l = localStorage.getItem("cai:lang") || "km"; } catch (e) {} return T[l] || T.en; };
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -13,7 +13,8 @@
   const box = el("div", "", "card"); box.hidden = true; at.parentNode.after(box);
   let data = null, mine = false;
   const inp = el("input"); inp.type = "text"; inp.placeholder = "IP (ឧ. 8.8.8.8)"; inp.style.cssText = "flex:1;min-width:140px";
-  const go = el("button", "🔍"); const form = el("div", "", "row"); form.style.marginTop = "8px"; form.append(inp, go);
+  const go = el("button", "🔍"); const form = el("div", "", "row"); form.style.marginTop = "8px"; const msg = el("div", "", "warn"); form.append(inp, go, msg);
+  const valid = q => /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(q) || (q.includes(":") && /^[0-9a-fA-F:.]{2,45}$/.test(q) && (() => { try { new URL("http://[" + q + "]/"); return true; } catch (e) { return false; } })());
   const HK = "cai:iphist";
   const readH = () => { try { const v = JSON.parse(localStorage.getItem(HK)); return Array.isArray(v) ? v : null; } catch (e) { return null; } };
   const writeH = v => { try { if (v) localStorage.setItem(HK, JSON.stringify(v)); else localStorage.removeItem(HK); } catch (e) {} };
@@ -25,27 +26,27 @@
     }
     const lab = el("label"), ck = el("input"); ck.type = "checkbox"; ck.checked = !!h; lab.append(ck, el("span", L.keep));
     ck.onchange = () => { writeH(ck.checked ? (mine ? [{ ip: data.ip, t: Date.now() }] : []) : null); draw(); };
-    box.append(lab);
+    box.append(lab, el("div", L.local, "mu"));
     (h || []).slice(-5).reverse().forEach(x => box.append(el("div", new Date(x.t).toLocaleString() + " · " + x.ip, "mu")));
   };
   const draw = () => {
     if (!data) return;
     const L = t(); box.textContent = "";
-    [[L.ip, data.ip], [L.type, data.type], [L.cc, data.country], [L.area, data.region], [L.tz, data.timezone && data.timezone.id], [L.city, data.city], [L.isp, data.connection && data.connection.isp], ["ASN", data.connection && data.connection.asn], [L.org, data.connection && data.connection.org], [L.net, (navigator.onLine ? "online" : "offline") + (navigator.connection && navigator.connection.effectiveType ? " · " + navigator.connection.effectiveType : "")]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", v || "—")); box.append(r); });
+    [[L.ip, data.ip], [L.type, data.type], [L.cc, data.country], [L.area, data.region], [L.tz, data.timezone && data.timezone.id], [L.city, data.city], [L.isp, data.connection && data.connection.isp], ["ASN", data.connection && data.connection.asn], [L.org, data.connection && data.connection.org], [L.net, (navigator.onLine ? L.on : L.off) + (navigator.connection && navigator.connection.effectiveType ? " · " + navigator.connection.effectiveType : "")]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", v || "—")); box.append(r); });
     const c = el("button", L.copy);
     c.onclick = async () => { try { await navigator.clipboard.writeText(data.ip); c.textContent = L.done; } catch (e) {} };
     box.append(c); history(L); box.append(el("div", L.note, "mu"), form);
   };
   const look = async q => {
-    box.textContent = t().wait; b.disabled = true;
+    msg.textContent = ""; box.textContent = t().wait; b.disabled = go.disabled = true;
     try {
       const r = await fetch("https://ipwho.is/" + encodeURIComponent(q), { signal: AbortSignal.timeout(10000) }), j = await r.json();
       if (!r.ok || !j.success) throw new Error("lookup");
       data = j; mine = !q; draw();
     } catch (e) { data = null; box.textContent = t().fail; box.append(form); }
-    b.disabled = false;
+    b.disabled = go.disabled = false;
   };
   b.onclick = () => { box.hidden = !box.hidden; if (!box.hidden) { inp.value = ""; look(""); } };
-  go.onclick = () => { const q = inp.value.trim(); if (/^[0-9a-fA-F.:]{0,45}$/.test(q)) look(q); else inp.value = ""; };
+  go.onclick = () => { const q = inp.value.trim(); if (!q || valid(q)) look(q); else msg.textContent = t().bad; };
   addEventListener("cai:lang", draw);
 })();
