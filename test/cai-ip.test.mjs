@@ -10,14 +10,14 @@ const good = answer({ success: true, ip: "1.1.1.1" });
 
 // fake page and fake network: nothing leaves this machine
 function load(env = {}) {
-  const made = [], calls = [], timers = [];
+  const made = [], calls = [], timers = [], head = [];
   const node = (tag) => ({ tag, style: {}, value: "", textContent: "", className: "", disabled: false, append() {}, after() {} });
   const gmap = { parentNode: node("div") };
   vm.runInNewContext(code, {
     URL, AbortController, navigator: { onLine: true }, addEventListener() {},
     setTimeout: (f) => timers.push(f), clearTimeout() {},
     localStorage: { getItem: (k) => (k === "cai:ipok" ? "1" : null), setItem() {}, removeItem() {} },
-    document: { getElementById: (id) => (id === "gmap" ? gmap : null), createElement: (t) => { const e = node(t); made.push(e); return e; } },
+    document: { head: { appendChild: (e) => head.push(e) }, getElementById: (id) => (id === "gmap" ? gmap : null), createElement: (t) => { const e = node(t); made.push(e); return e; } },
     fetch: (url, o) => new Promise((ok, no) => {
       calls.push({ url, ok, no, signal: o.signal });
       o.signal?.addEventListener("abort", () => no(new Error("aborted")));
@@ -35,7 +35,7 @@ function load(env = {}) {
   const press = () => { if (!ip.disabled) ip.onclick(); };
   const reply = async (r) => { calls.at(-1).ok(r); await tick(); await tick(); };
   const checkboxes = () => made.filter((e) => e.type === "checkbox").length;
-  return { made, calls, timers, search, press, reply, checkboxes, msg, box, go };
+  return { head, made, calls, timers, search, press, reply, checkboxes, msg, box, go };
 }
 
 for (const ip of ["8.8.8.8", "2001:4860:4860::8888"]) {
@@ -291,3 +291,56 @@ for (const [latitude, longitude] of [[undefined, undefined], ["11.5", "104.9"], 
     assert.ok(p.made.some((e) => e.textContent.startsWith("គ្មានកូអរដោនេ")));
   });
 }
+
+const here = answer({ success: true, ip: "8.8.8.8", latitude: 11.5, longitude: 104.9 });
+const script = (p) => p.head.find((e) => e.tag === "script");
+const loaded = () => new Promise((r) => setImmediate(r));
+function counting() {
+  const seen = { made: 0, removed: 0, views: [] };
+  const map = { setView(p) { seen.views.push([...p]); return map; }, remove() { seen.removed++; } };
+  seen.L = { map: () => { seen.made++; return map; }, tileLayer: () => ({ addTo() {} }), marker: () => ({ addTo() {} }) };
+  return seen;
+}
+
+test("closing while the map library loads creates no map", async () => {
+  const m = counting(), win = {}, p = load({ window: win });
+  p.box.hidden = true; p.press();
+  await p.reply(here);
+  p.press();
+  win.L = m.L; script(p).onload(); await loaded();
+  assert.equal(m.made, 0);
+});
+
+test("a new lookup removes the old map", async () => {
+  const m = counting(), p = load({ window: { L: m.L } });
+  p.search("8.8.8.8"); await p.reply(here); await loaded();
+  p.search("8.8.8.8");
+  assert.equal(m.removed, 1);
+  await p.reply(here); await loaded();
+  assert.equal(m.made, 2);
+});
+
+test("a map library that fails to load shows a message", async () => {
+  const p = load({ window: {} });
+  p.search("8.8.8.8"); await p.reply(here);
+  script(p).onerror(new Error("offline")); await loaded();
+  assert.equal(p.made.find((e) => e.className === "rqmap").textContent, "បើកផែនទីមិនបាន");
+  assert.equal(p.go.disabled, false);
+});
+
+test("reset view returns to the original coordinates", async () => {
+  const m = counting(), p = load({ window: { L: m.L } });
+  p.search("8.8.8.8"); await p.reply(here); await loaded();
+  p.made.find((e) => e.textContent === "ត្រឡប់ទៅ Pin").onclick();
+  assert.deepEqual(m.views.at(-1), [11.5, 104.9]);
+});
+
+test("the IP panel stays usable when map tiles cannot be drawn", async () => {
+  const m = counting();
+  m.L.tileLayer = () => { throw new Error("no tiles"); };
+  const p = load({ window: { L: m.L } });
+  p.search("8.8.8.8"); await p.reply(here); await loaded();
+  assert.ok(shows(p, "ចម្លង IP"));
+  p.search("1.1.1.1");
+  assert.equal(p.calls.length, 2);
+});

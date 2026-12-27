@@ -32,6 +32,7 @@
     (h || []).slice(-5).reverse().forEach(x => box.append(el("div", new Date(x.t).toLocaleString() + " · " + x.ip, "mu")));
   };
   let map = null, drawn = 0;
+  const drop = () => { drawn++; if (map) { map.remove(); map = null; } };
   const coord = (v, max) => typeof v === "number" && Number.isFinite(v) && Math.abs(v) <= max;
   const leaflet = () => new Promise((ok, no) => {
     if (window.L) return ok(window.L);
@@ -54,7 +55,7 @@
   };
   const draw = () => {
     if (!data) return;
-    const L = t(); drawn++; if (map) { map.remove(); map = null; } box.textContent = "";
+    const L = t(); drop(); box.textContent = "";
     [[L.ip, data.ip], [L.type, data.type], [L.cc, data.country], [L.area, data.region], [L.tz, data.timezone && data.timezone.id], [L.city, data.city], [L.isp, data.connection && data.connection.isp], ["ASN", data.connection && data.connection.asn], [L.org, data.connection && data.connection.org], [L.net, (navigator.onLine ? L.on : L.off) + (navigator.connection && navigator.connection.effectiveType ? " · " + navigator.connection.effectiveType : "")]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", (typeof v === "string" && v) || typeof v === "number" ? String(v) : "—")); box.append(r); });
     showMap(L);
     const c = el("button", L.copy);
@@ -76,7 +77,7 @@
   const OK = "cai:ipok";
   const consented = () => { if (agreed) return true; try { return localStorage.getItem(OK) === "1"; } catch (e) { return false; } };
   const ask = q => {
-    state = "ask"; pending = q; box.textContent = ""; go.disabled = false;
+    drop(); state = "ask"; pending = q; box.textContent = ""; go.disabled = false;
     const L = t(), y = el("button", L.agree);
     y.onclick = () => { agreed = true; try { localStorage.setItem(OK, "1"); } catch (e) {} look(pending); };
     box.append(el("div", L.ask, "warn"), y);
@@ -86,7 +87,7 @@
     const own = ctl = typeof AbortController === "function" ? new AbortController() : { abort() {} };
     let timer;
     const late = new Promise((_, no) => { timer = setTimeout(() => { own.abort(); no(new Error("timeout")); }, 10000); });
-    state = "wait"; prev = ""; msg.textContent = ""; box.textContent = t().wait; go.disabled = true;
+    drop(); state = "wait"; prev = ""; msg.textContent = ""; box.textContent = t().wait; go.disabled = true;
     try {
       const [r, j] = await Promise.race([fetch("https://ipwho.is/" + encodeURIComponent(q), { signal: own.signal }).then(async r => [r, await r.json()]), late]);
       if (ctl !== own) return;
@@ -98,7 +99,7 @@
   };
   b.onclick = () => {
     box.hidden = !box.hidden;
-    if (box.hidden) { if (ctl) ctl.abort(); ctl = null; go.disabled = false; } else { inp.value = ""; look(""); }
+    if (box.hidden) { drop(); if (ctl) ctl.abort(); ctl = null; go.disabled = false; } else { inp.value = ""; look(""); }
   };
   go.onclick = () => { const q = inp.value.trim(); if (!q || valid(q)) look(q); else msg.textContent = t().bad; };
   addEventListener("cai:lang", () => {
