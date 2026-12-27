@@ -41,3 +41,21 @@ test("link lookup failure is fully translated, not mixed", () => {
   assert.equal(tr("រកមិនឃើញទីតាំងពី link/ឈ្មោះនេះ", "en"), "No location found for this link or name");
   assert.equal(tr("🔗 Link", "km"), "🔗 តំណ");
 });
+
+test("link error is translated in every added language (MORE + trx0)", async () => {
+  const fs = await import("node:fs"), vm = await import("node:vm");
+  const src = fs.readFileSync(new URL("../src/i18n.js", import.meta.url), "utf8");
+  const end = src.indexOf("\n", src.indexOf('let cur = "km";'));
+  const close = "})(globalThis);";
+  const box = { document: {} };
+  box.globalThis = box.window = box.self = box;
+  vm.runInNewContext(src.slice(0, end) + "\nroot.__t = (l, s) => { cur = l; return trx(s); };\n" + close, box);
+  const msg = "រកមិនឃើញទីតាំងពី link/ឈ្មោះនេះ";
+  const seen = new Set();
+  for (const l of ["en", "zh", "fr", "ja", "vi", "th", "lo", "my", "ko"]) {
+    const out = box.__t(l, msg);
+    assert.ok(!out.includes("ទីតាំង"), l + ": " + out);
+    seen.add(out);
+  }
+  assert.equal(seen.size, 9);
+});

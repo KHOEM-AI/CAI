@@ -1,9 +1,9 @@
 (() => {
   const at = document.getElementById("gmap"); if (!at || document.getElementById("gip")) return;
   const T = {
-    km: { ip: "IP", ph: "IP (ឧ. 8.8.8.8)", nocopy: "ចម្លងស្វ័យប្រវត្តិមិនបាន សូមចុចឱ្យជាប់លើ IP ខាងក្រោម ហើយចម្លង", nosave: "រក្សាទុកមិនបាន browser អាចបិទការរក្សាទុក ឬអស់ទំហំ", manual: "នេះជា IP ដែលស្វែងរកដោយដៃ មិនរក្សាក្នុងប្រវត្តិទេ។ ចង់ឃើញប្រវត្តិ សូមទុកប្រអប់ទទេ ហើយចុច 🔍", bad: "IP មិនត្រឹមត្រូវ", on: "browser ថាបានភ្ជាប់", off: "browser ថាផ្ដាច់", local: "ប្រវត្តិទុកតែក្នុងឧបករណ៍នេះ មិនផ្ញើទៅណាទេ។", org: "អង្គភាព", net: "បណ្ដាញ", keep: "ចាំប្រវត្តិ IP ខ្ញុំ ក្នុងឧបករណ៍នេះ", changed: "IP បានប្ដូរ ពីមុន៖ ", type: "ប្រភេទ", area: "តំបន់", tz: "ម៉ោងតំបន់", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
-    en: { ip: "IP", ph: "IP (e.g. 8.8.8.8)", nocopy: "Could not copy. Long-press the IP below and copy it.", nosave: "Could not save. The browser may block storage or be full.", manual: "This is an address you searched; it is not saved. Leave the box empty and tap 🔍 to see your history.", bad: "Not a valid IP address", on: "browser says connected", off: "browser says offline", local: "History stays on this device and is not sent anywhere.", org: "Organization", net: "Network", keep: "Keep my IP history on this device", changed: "Your IP changed, before: ", type: "Type", area: "Region", tz: "Time zone", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
-    zh: { ip: "IP", ph: "IP（例如 8.8.8.8）", nocopy: "无法自动复制，请长按下面的 IP 手动复制。", nosave: "保存失败，浏览器可能禁止存储或空间已满。", manual: "这是手动查询的地址，不会保存。清空输入框并点击 🔍 查看历史。", bad: "IP 地址无效", on: "浏览器显示已连接", off: "浏览器显示离线", local: "历史记录仅保存在本机，不会发送到任何地方。", org: "组织", net: "网络", keep: "在本机保存我的 IP 历史", changed: "IP 已变化，之前：", type: "类型", area: "地区", tz: "时区", cc: "国家", city: "城市（大约）", isp: "网络运营商", copy: "复制 IP", done: "已复制", wait: "查询中…", fail: "查询失败，请检查网络", note: "根据 IP 判断的城市可能有误，并非真实位置。点击后你的 IP 会发送给 ipwho.is。" }
+    km: { ip: "IP", ask: "ដើម្បីរក IP កម្មវិធីត្រូវផ្ញើ Public IP របស់អ្នក (និង IP ដែលអ្នកស្វែងរក) ទៅ ipwho.is។ អ្នកយល់ព្រមទេ?", agree: "យល់ព្រម ហើយរក", revoke: "ដកការយល់ព្រម", ph: "IP (ឧ. 8.8.8.8)", nocopy: "ចម្លងស្វ័យប្រវត្តិមិនបាន សូមចុចឱ្យជាប់លើ IP ខាងក្រោម ហើយចម្លង", nosave: "រក្សាទុកមិនបាន browser អាចបិទការរក្សាទុក ឬអស់ទំហំ", manual: "នេះជា IP ដែលស្វែងរកដោយដៃ មិនរក្សាក្នុងប្រវត្តិទេ។ ចង់ឃើញប្រវត្តិ សូមទុកប្រអប់ទទេ ហើយចុច 🔍", bad: "IP មិនត្រឹមត្រូវ", on: "browser ថាបានភ្ជាប់", off: "browser ថាផ្ដាច់", local: "ប្រវត្តិទុកតែក្នុងឧបករណ៍នេះ មិនផ្ញើទៅណាទេ។", org: "អង្គភាព", net: "បណ្ដាញ", keep: "ចាំប្រវត្តិ IP ខ្ញុំ ក្នុងឧបករណ៍នេះ", changed: "IP បានប្ដូរ ពីមុន៖ ", type: "ប្រភេទ", area: "តំបន់", tz: "ម៉ោងតំបន់", cc: "ប្រទេស", city: "ទីក្រុង (ប្រហែល)", isp: "ក្រុមហ៊ុនអ៊ីនធឺណិត", copy: "ចម្លង IP", done: "បានចម្លង", wait: "កំពុងរក…", fail: "រក IP មិនបាន សូមពិនិត្យអ៊ីនធឺណិត", note: "ទីក្រុងតាម IP អាចខុស មិនមែនទីតាំងពិតទេ។ ពេលចុច IP របស់អ្នកត្រូវបានផ្ញើទៅ ipwho.is។" },
+    en: { ip: "IP", ask: "To look up an IP, your public IP (and any IP you search) is sent to ipwho.is. Do you agree?", agree: "Agree and look up", revoke: "Withdraw consent", ph: "IP (e.g. 8.8.8.8)", nocopy: "Could not copy. Long-press the IP below and copy it.", nosave: "Could not save. The browser may block storage or be full.", manual: "This is an address you searched; it is not saved. Leave the box empty and tap 🔍 to see your history.", bad: "Not a valid IP address", on: "browser says connected", off: "browser says offline", local: "History stays on this device and is not sent anywhere.", org: "Organization", net: "Network", keep: "Keep my IP history on this device", changed: "Your IP changed, before: ", type: "Type", area: "Region", tz: "Time zone", cc: "Country", city: "City (approx.)", isp: "Internet provider", copy: "Copy IP", done: "Copied", wait: "Looking up…", fail: "Lookup failed, check your internet", note: "The city from an IP can be wrong; it is not your real position. Tapping sends your IP to ipwho.is." },
+    zh: { ip: "IP", ask: "查询 IP 需要把你的公网 IP（以及你搜索的 IP）发送给 ipwho.is。你同意吗？", agree: "同意并查询", revoke: "撤回同意", ph: "IP（例如 8.8.8.8）", nocopy: "无法自动复制，请长按下面的 IP 手动复制。", nosave: "保存失败，浏览器可能禁止存储或空间已满。", manual: "这是手动查询的地址，不会保存。清空输入框并点击 🔍 查看历史。", bad: "IP 地址无效", on: "浏览器显示已连接", off: "浏览器显示离线", local: "历史记录仅保存在本机，不会发送到任何地方。", org: "组织", net: "网络", keep: "在本机保存我的 IP 历史", changed: "IP 已变化，之前：", type: "类型", area: "地区", tz: "时区", cc: "国家", city: "城市（大约）", isp: "网络运营商", copy: "复制 IP", done: "已复制", wait: "查询中…", fail: "查询失败，请检查网络", note: "根据 IP 判断的城市可能有误，并非真实位置。点击后你的 IP 会发送给 ipwho.is。" }
   };
   const t = () => { let l = "km"; try { l = localStorage.getItem("cai:lang") || "km"; } catch (e) {} return T[l] || T.en; };
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -11,10 +11,10 @@
   b.innerHTML = '<svg aria-hidden="true"><use href="#i-globe"/></svg> IP';
   at.parentNode.append(b);
   const box = el("div", "", "card"); box.hidden = true; at.parentNode.after(box);
-  let data = null, mine = false, unsaved = false, state = "", prev = "";
+  let data = null, mine = false, unsaved = false, state = "", prev = "", agreed = false, pending = "";
   const inp = el("input"); inp.type = "text"; inp.placeholder = t().ph; inp.style.cssText = "flex:1;min-width:140px";
   const go = el("button", "🔍"); const form = el("div", "", "row"); form.style.marginTop = "8px"; const msg = el("div", "", "warn"); form.append(inp, go, msg);
-  const valid = q => /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/.test(q) || (q.includes(":") && /^[0-9a-fA-F:.]{2,45}$/.test(q) && (() => { try { new URL("http://[" + q + "]/"); return true; } catch (e) { return false; } })());
+  const valid = q => /^((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/.test(q) || (q.includes(":") && /^[0-9a-fA-F:.]{2,45}$/.test(q) && (() => { try { new URL("http://[" + q + "]/"); return true; } catch (e) { return false; } })());
   const HK = "cai:iphist";
   const readH = () => { try { const v = JSON.parse(localStorage.getItem(HK)); return Array.isArray(v) ? v.filter(x => x && typeof x.ip === "string" && valid(x.ip) && typeof x.t === "number" && x.t > 0 && x.t <= 8.64e15) : null; } catch (e) { return null; } };
   const writeH = v => { try { if (v) localStorage.setItem(HK, JSON.stringify(v)); else localStorage.removeItem(HK); return true; } catch (e) { return false; } };
@@ -34,7 +34,7 @@
   const draw = () => {
     if (!data) return;
     const L = t(); box.textContent = "";
-    [[L.ip, data.ip], [L.type, data.type], [L.cc, data.country], [L.area, data.region], [L.tz, data.timezone && data.timezone.id], [L.city, data.city], [L.isp, data.connection && data.connection.isp], ["ASN", data.connection && data.connection.asn], [L.org, data.connection && data.connection.org], [L.net, (navigator.onLine ? L.on : L.off) + (navigator.connection && navigator.connection.effectiveType ? " · " + navigator.connection.effectiveType : "")]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", v || "—")); box.append(r); });
+    [[L.ip, data.ip], [L.type, data.type], [L.cc, data.country], [L.area, data.region], [L.tz, data.timezone && data.timezone.id], [L.city, data.city], [L.isp, data.connection && data.connection.isp], ["ASN", data.connection && data.connection.asn], [L.org, data.connection && data.connection.org], [L.net, (navigator.onLine ? L.on : L.off) + (navigator.connection && navigator.connection.effectiveType ? " · " + navigator.connection.effectiveType : "")]].forEach(([k, v]) => { const r = el("div", "", "r"); r.append(el("span", k), el("b", (typeof v === "string" && v) || typeof v === "number" ? String(v) : "—")); box.append(r); });
     const c = el("button", L.copy);
     const alt = el("div");
     c.onclick = async () => {
@@ -46,10 +46,21 @@
         try { f.focus(); f.select(); } catch (x) {}
       }
     };
-    box.append(c, alt); if (mine) history(L); else box.append(el("div", L.manual, "warn")); box.append(el("div", L.note, "mu"), form);
+    box.append(c, alt); if (mine) history(L); else box.append(el("div", L.manual, "warn")); const no = el("button", L.revoke);
+    no.onclick = () => { agreed = false; try { localStorage.removeItem(OK); } catch (e) {} data = null; ask(""); };
+    box.append(el("div", L.note, "mu"), form, no);
   };
   let ctl = null;
+  const OK = "cai:ipok";
+  const consented = () => { if (agreed) return true; try { return localStorage.getItem(OK) === "1"; } catch (e) { return false; } };
+  const ask = q => {
+    state = "ask"; pending = q; box.textContent = ""; go.disabled = false;
+    const L = t(), y = el("button", L.agree);
+    y.onclick = () => { agreed = true; try { localStorage.setItem(OK, "1"); } catch (e) {} look(pending); };
+    box.append(el("div", L.ask, "warn"), y);
+  };
   const look = async q => {
+    if (!consented()) return ask(q);
     const own = ctl = typeof AbortController === "function" ? new AbortController() : { abort() {} };
     let timer;
     const late = new Promise((_, no) => { timer = setTimeout(() => { own.abort(); no(new Error("timeout")); }, 10000); });
@@ -57,7 +68,7 @@
     try {
       const [r, j] = await Promise.race([fetch("https://ipwho.is/" + encodeURIComponent(q), { signal: own.signal }).then(async r => [r, await r.json()]), late]);
       if (ctl !== own) return;
-      if (!r.ok || !j.success) throw new Error("lookup");
+      if (!r.ok || !j.success || typeof j.ip !== "string" || !valid(j.ip)) throw new Error("lookup");
       data = j; mine = !q; state = "ok"; draw();
     } catch (e) { if (ctl !== own) return; data = null; state = "fail"; box.textContent = t().fail; box.append(form); }
     finally { clearTimeout(timer); }
@@ -73,6 +84,7 @@
     if (msg.textContent) msg.textContent = t().bad;
     if (state === "wait") box.textContent = t().wait;
     else if (state === "fail") { box.textContent = t().fail; box.append(form); }
+    else if (state === "ask") ask(pending);
     else draw();
   });
 })();

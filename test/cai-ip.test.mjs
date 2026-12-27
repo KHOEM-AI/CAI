@@ -16,7 +16,7 @@ function load(env = {}) {
   vm.runInNewContext(code, {
     URL, AbortController, navigator: { onLine: true }, addEventListener() {},
     setTimeout: (f) => timers.push(f), clearTimeout() {},
-    localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+    localStorage: { getItem: (k) => (k === "cai:ipok" ? "1" : null), setItem() {}, removeItem() {} },
     document: { getElementById: (id) => (id === "gmap" ? gmap : null), createElement: (t) => { const e = node(t); made.push(e); return e; } },
     fetch: (url, o) => new Promise((ok, no) => {
       calls.push({ url, ok, no, signal: o.signal });
@@ -138,7 +138,7 @@ test("lookup works and can time out without AbortController", async () => {
 });
 
 test("a failed save is reported", async () => {
-  const p = load({ localStorage: { getItem: () => null, setItem: blocked, removeItem: blocked } });
+  const p = load({ localStorage: { getItem: (k) => (k === "cai:ipok" ? "1" : null), setItem: blocked, removeItem: blocked } });
   p.search("");
   await p.reply(good);
   const ck = p.made.find((e) => e.type === "checkbox");
@@ -148,7 +148,7 @@ test("a failed save is reported", async () => {
 });
 
 function withLang(extra = {}) {
-  const store = { "cai:lang": "km", ...extra }, on = {};
+  const store = { "cai:lang": "km", "cai:ipok": "1", ...extra }, on = {};
   const p = load({
     addEventListener: (n, f) => { on[n] = f; },
     localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } },
@@ -200,4 +200,68 @@ test("the IP-changed notice survives a language change", async () => {
   p.made.length = 0;
   p.to("en");
   assert.ok(p.made.some((e) => e.textContent === "Your IP changed, before: 9.9.9.9"));
+});
+
+const button = (p, text) => p.made.findLast((e) => e.textContent === text);
+
+test("nothing is sent before consent; consent can be withdrawn", async () => {
+  const p = withLang({ "cai:ipok": "0" });
+  p.search("");
+  assert.equal(p.calls.length, 0);
+  button(p, "យល់ព្រម ហើយរក").onclick();
+  assert.equal(p.calls.length, 1);
+  await p.reply(good);
+  button(p, "ដកការយល់ព្រម").onclick();
+  p.search("8.8.8.8");
+  assert.equal(p.calls.length, 1);
+});
+
+for (const ip of ["001.002.003.004", "01.2.3.4"]) {
+  test("leading zeros are rejected: " + ip, () => {
+    const p = load();
+    p.search(ip);
+    assert.equal(p.calls.length, 0);
+  });
+}
+
+test("a late old answer cannot replace a newer one", async () => {
+  const p = load({ AbortController: undefined });
+  p.box.hidden = true;
+  p.press(); p.press(); p.press();
+  p.calls[1].ok(answer({ success: true, ip: "2.2.2.2" }));
+  await tick(); await tick();
+  p.calls[0].ok(good);
+  await tick(); await tick();
+  assert.ok(shows(p, "2.2.2.2"));
+  assert.ok(!shows(p, "1.1.1.1"));
+});
+
+test("history keeps 20 entries and unticking deletes it", async () => {
+  const old = Array.from({ length: 20 }, (_, i) => ({ ip: "10.0.0." + i, t: i + 1 }));
+  const p = withLang({ "cai:iphist": JSON.stringify(old) });
+  p.search("");
+  await p.reply(good);
+  const saved = JSON.parse(p.store["cai:iphist"]);
+  assert.equal(saved.length, 20);
+  assert.equal(saved.at(-1).ip, "1.1.1.1");
+  const ck = p.made.findLast((e) => e.type === "checkbox");
+  ck.checked = false;
+  ck.onchange();
+  assert.equal(p.store["cai:iphist"], undefined);
+});
+
+for (const body of [null, { success: true }, { success: true, ip: 5 }, { success: true, ip: "<b>" }]) {
+  test("malformed answer is a failure: " + JSON.stringify(body), async () => {
+    const p = load();
+    p.search("");
+    await p.reply(answer(body));
+    assert.ok(shows(p, "រក IP មិនបាន"));
+  });
+}
+
+test("wrong-typed fields are not shown as objects", async () => {
+  const p = load();
+  p.search("");
+  await p.reply(answer({ success: true, ip: "1.1.1.1", country: { a: 1 }, connection: "x" }));
+  assert.ok(!shows(p, "[object"));
 });
