@@ -494,3 +494,58 @@ for (const [name, setup] of [
     assert.ok(shows(p, "±25 m"));
   });
 }
+
+function mapping() {
+  const seen = counting();
+  seen.pins = 0; seen.dots = [];
+  seen.L.marker = () => ({ addTo() { seen.pins++; } });
+  seen.L.circle = () => ({ addTo() { return this; }, remove() {} });
+  seen.L.circleMarker = (at) => ({ addTo() { seen.dots.push([...at]); return this; }, remove() {} });
+  return seen;
+}
+const nowhere = answer({ success: true, ip: "8.8.8.8" });
+
+test("an IP without coordinates still maps the GPS position, with no IP pin", async () => {
+  const m = mapping(), p = phone({ window: { L: m.L } });
+  p.search(""); await p.reply(nowhere); await loaded();
+  assert.equal(m.made, 0);
+  p.button(GET).onclick(); p.fix(); await loaded();
+  assert.equal(m.made, 1);
+  assert.deepEqual(m.dots, [[11.6, 104.9]]);
+  assert.equal(m.pins, 0);
+});
+
+test("a failed IP lookup still allows GPS and its map", async () => {
+  const m = mapping(), p = phone({ window: { L: m.L } });
+  p.search(""); await p.reply(answer({ success: false }));
+  p.button(GET).onclick(); p.fix(); await loaded();
+  assert.deepEqual(m.dots, [[11.6, 104.9]]);
+  assert.equal(m.pins, 0);
+});
+
+test("GPS works without agreeing to the IP lookup", async () => {
+  const m = mapping(), p = phone({ window: { L: m.L }, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } });
+  p.box.hidden = true; p.press();
+  p.button(GET).onclick(); p.fix(); await loaded();
+  assert.equal(p.calls.length, 0);
+  assert.deepEqual(m.dots, [[11.6, 104.9]]);
+});
+
+test("updating GPS reuses the GPS-only map", async () => {
+  const m = mapping(), p = phone({ window: { L: m.L } });
+  p.search(""); await p.reply(nowhere);
+  p.button(GET).onclick(); p.fix(); await loaded();
+  p.button(UPDATE).onclick(); p.fix(11.7); await loaded();
+  assert.equal(m.made, 1);
+  assert.deepEqual(m.views.at(-1), [11.7, 104.9]);
+});
+
+test("closing while the GPS map library loads creates no map", async () => {
+  const m = mapping(), win = {}, p = phone({ window: win });
+  p.box.hidden = true; p.press();
+  await p.reply(nowhere);
+  p.button(GET).onclick(); p.fix();
+  p.press();
+  win.L = m.L; script(p).onload(); await loaded();
+  assert.equal(m.made, 0);
+});
