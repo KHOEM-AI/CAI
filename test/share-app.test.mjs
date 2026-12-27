@@ -48,3 +48,9 @@ test("share app: its own workflow publishes only the APK and runs only for its f
   assert.ok(w.includes("share-apk-latest") && w.includes("khoem-share.apk"));
   assert.ok(!w.includes("secrets."));
 });
+
+test("share app: opens the short link CAI sends (go/r.html#code) and the tunnel address only comes from current.json", () => {
+  const main = rd(A + "java/ai/khoem/share/MainActivity.java");
+  assert.ok(main.includes("/go/r") && main.includes("/go/current.json") && main.includes("trycloudflare"));
+  assert.ok(rd(A + "AndroidManifest.xml").includes('android:pathPrefix="/go/"'));
+});

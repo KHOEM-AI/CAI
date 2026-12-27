@@ -21,6 +21,12 @@
         <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="https" android:host="*.trycloudflare.com" android:pathPrefix="/rq/"/>
       </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https" android:host="khoem-ai.github.io" android:pathPrefix="/go/"/>
+      </intent-filter>
     </activity>
     <service android:name=".ShareService" android:exported="false" android:foregroundServiceType="location"/>
     <receiver android:name=".BootReceiver" android:exported="true">

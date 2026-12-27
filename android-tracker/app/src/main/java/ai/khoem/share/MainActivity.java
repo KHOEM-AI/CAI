@@ -26,6 +26,9 @@ import java.util.regex.Pattern;
 /** Paste or open the link, answer once (yes / no), and from then on sharing runs by itself until the visitor stops it. */
 public class MainActivity extends Activity {
   private static final Pattern LINK = Pattern.compile("^(https://[A-Za-z0-9.-]+(?::\\d+)?)/rq/([A-Za-z0-9_-]{32})(?:[/?#].*)?$");
+  // Short link sent by CAI (carries only the code); the live tunnel address is read from the same site's current.json.
+  private static final Pattern SHORT = Pattern.compile("^(https://[A-Za-z0-9-]+\\.github\\.io)/go/r\\.html#([A-Za-z0-9_-]{32})$");
+  private static final Pattern CUR = Pattern.compile("\"url\"\\s*:\\s*\"(https://[A-Za-z0-9.-]+\\.trycloudflare\\.com)\"");
   private static final Pattern WHO = Pattern.compile("id=\"who\" hidden>(.*?)</span>");
   private static final Pattern MIN = Pattern.compile("id=\"min\" hidden>(\\d+)</span>");
 
@@ -111,7 +114,28 @@ public class MainActivity extends Activity {
   }
 
   private void open(String link) {
-    Matcher m = LINK.matcher(link.trim());
+    final String in = link.trim();
+    final Matcher sm = SHORT.matcher(in);
+    if (sm.find()) {
+      reset();
+      root.addView(text("…", 18, false));
+      final String origin = sm.group(1), code = sm.group(2);
+      new Thread(new Runnable() {
+        @Override public void run() {
+          final Api.Res c = Api.call("GET", origin + "/go/current.json", null);
+          final Matcher cm = CUR.matcher(c.body);
+          final String addr = c.code == 200 && cm.find() ? cm.group(1) : null;
+          runOnUiThread(new Runnable() {
+            @Override public void run() {
+              if (addr != null) open(addr + "/rq/" + code);
+              else message(R.string.no_net);
+            }
+          });
+        }
+      }).start();
+      return;
+    }
+    Matcher m = LINK.matcher(in);
     if (!m.find()) {
       Toast.makeText(this, R.string.bad_link, Toast.LENGTH_LONG).show();
       if (Store.active(this)) showActive(); else showPaste();
