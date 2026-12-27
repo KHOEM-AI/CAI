@@ -10,7 +10,7 @@ public class MainActivity extends Activity {
   final HashMap<String, Runnable> timers = new HashMap<>(); final HashMap<String, Integer> tries = new HashMap<>();
   final Handler h = new Handler(Looper.getMainLooper());
   final List<BluetoothDevice> shown = new ArrayList<>(); final HashMap<Integer, BluetoothProfile> proxies = new HashMap<>();
-  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing, wasOff; BluetoothSocket serial; boolean failed; String pending; int scanTries;
+  final HashMap<String, Long> watched = new HashMap<>(); final HashSet<String> lost = new HashSet<>(); boolean drawing, wasOff; BluetoothSocket serial; boolean failed; String pending; int scanTries; boolean visible;
   final HashMap<BluetoothGatt, ArrayDeque<java.util.function.BooleanSupplier>> ops = new HashMap<>(); final HashMap<BluetoothGatt, Runnable> opTimers = new HashMap<>();
   final ScanCallback le = new ScanCallback() { public void onScanResult(int t, ScanResult r) {
     String a = r.getDevice().getAddress(); ble.add(a); rssi.put(a, r.getRssi()); add(r.getDevice()); } };
@@ -19,15 +19,11 @@ public class MainActivity extends Activity {
     scanTries = 0;
     watched.put(a, SystemClock.elapsedRealtime()); rssi.put(a, r.getRssi());
     if (lost.remove(a)) report("រកឃើញវិញ៖ " + label(r.getDevice())); redraw(); }
-    public void onScanFailed(int e) {
-      failed = true; lost.clear(); h.removeCallbacks(check); h.removeCallbacks(rescan); unwatch(); getWindow().clearFlags(128);
-      if (scanTries >= 3) report("តាមដានមិនបាន " + e + " · ចុច «ស្វែងរកឧបករណ៍» ដើម្បីសាកម្តងទៀត");
-      else { long wait = 10000L << scanTries++; report("Scan បរាជ័យ " + e + " · សាកម្តងទៀត " + scanTries + "/3 ក្នុង " + wait / 1000 + " វិនាទី"); h.postDelayed(rescan, wait); }
-      redraw(); } };
+    public void onScanFailed(int e) { fail("" + e); } };
   final Runnable rescan = () -> restart();
   final Runnable check = new Runnable() { public void run() {
     long now = SystemClock.elapsedRealtime();
-    boolean off = bt == null || !bt.isEnabled(); if (wasOff && !off) { unwatch(); watch(); } wasOff = off;
+    boolean off = bt == null || !bt.isEnabled(); wasOff |= off; if (wasOff && !off) { wasOff = false; unwatch(); if (!watch()) return; }
     for (String a : watched.keySet()) {
       if (up.contains(a) || bt == null || !bt.isEnabled()) watched.put(a, now);
       else if (now - watched.get(a) > 20000 && lost.add(a)) alarm("បាត់សញ្ញា៖ " + label(bt.getRemoteDevice(a)));
@@ -66,17 +62,17 @@ public class MainActivity extends Activity {
     h.removeCallbacks(check); h.removeCallbacks(rescan); unwatch();
     if (watched.isEmpty() || bt == null || !allowed()) return;
     long now = SystemClock.elapsedRealtime(); for (String a : watched.keySet()) watched.put(a, now);
-    lost.clear(); failed = false; wasOff = !bt.isEnabled(); if (!wasOff) watch();
+    lost.clear(); failed = false; wasOff = !bt.isEnabled(); if (!wasOff && !watch()) return;
     getWindow().addFlags(128); h.postDelayed(check, 3000); redraw();
   }
   void resume() {
     if (bt == null || !allowed()) return;
     long now = SystemClock.elapsedRealtime(); for (String a : saved()) watched.put(a, now);
     if (watched.isEmpty()) return;
-    scanTries = 0; restart(); showWatched(); status.setText("កំពុងតាមដាន " + watched.size());
+    scanTries = 0; restart(); showWatched(); if (!failed) status.setText("កំពុងតាមដាន " + watched.size());
   }
-  protected void onStart() { super.onStart(); trim(); resume(); }
-  protected void onStop() { h.removeCallbacks(check); h.removeCallbacks(rescan); status.removeCallbacks(end); stop(); unwatch(); getWindow().clearFlags(128); super.onStop(); }
+  protected void onStart() { super.onStart(); visible = true; trim(); resume(); }
+  protected void onStop() { visible = false; h.removeCallbacks(check); h.removeCallbacks(rescan); status.removeCallbacks(end); stop(); unwatch(); getWindow().clearFlags(128); super.onStop(); }
   void profiles() {
     if (bt == null || (Build.VERSION.SDK_INT >= 31 && checkSelfPermission("android.permission.BLUETOOTH_CONNECT") != 0)) return;
     for (int id : new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET}) {
@@ -111,24 +107,40 @@ public class MainActivity extends Activity {
     getSharedPreferences("watch", 0).edit().putStringSet("a", new HashSet<>(watched.keySet())).apply();
     lost.remove(a); scanTries = 0; restart();
     if (watched.isEmpty()) { getWindow().clearFlags(128); status.setText("បានឈប់តាមដាន"); return; }
-    status.setText("កំពុងតាមដាន " + watched.size() + " · ទុក app បើក");
+    if (!failed) status.setText("កំពុងតាមដាន " + watched.size() + " · ទុក app បើក");
   }
-  void watch() {
-    if (watched.isEmpty() || !allowed()) return;
-    failed = false;
-    BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s == null) return;
-    List<ScanFilter> f = new ArrayList<>(); for (String x : watched.keySet()) f.add(new ScanFilter.Builder().setDeviceAddress(x).build());
-    s.startScan(f, new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), watcher);
+  boolean watch() {
+    if (watched.isEmpty() || !allowed()) return false;
+    try {
+      BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s == null) { fail("គ្មាន Scanner"); return false; }
+      List<ScanFilter> f = new ArrayList<>(); for (String x : watched.keySet()) f.add(new ScanFilter.Builder().setDeviceAddress(x).build());
+      s.startScan(f, new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build(), watcher);
+      failed = false; return true;
+    } catch (RuntimeException e) { fail(e.getClass().getSimpleName()); return false; }
+  }
+  void fail(String why) {
+    if (!visible) return;
+    failed = true; lost.clear(); h.removeCallbacks(check); h.removeCallbacks(rescan); getWindow().clearFlags(128);
+    try { unwatch(); } catch (RuntimeException ignored) { }
+    if (scanTries >= 3) report("តាមដានមិនបាន " + why + " · ចុច «ស្វែងរកឧបករណ៍» ដើម្បីសាកម្តងទៀត");
+    else { long wait = 10000L << scanTries++; report("Scan បរាជ័យ " + why + " · សាកម្តងទៀត " + scanTries + "/3 ក្នុង " + wait / 1000 + " វិនាទី"); h.postDelayed(rescan, wait); }
+    redraw();
   }
   void unwatch() { if (bt == null || !bt.isEnabled() || !allowed()) return; BluetoothLeScanner s = bt.getBluetoothLeScanner(); if (s != null) s.stopScan(watcher); }
   void remember(BluetoothDevice d) {
     Integer r = rssi.get(d.getAddress());
-    getSharedPreferences("history", 0).edit().putString(d.getAddress(), System.currentTimeMillis() + "\t" + label(d) + "\t" + (r == null ? "" : r + " dBm")).apply();
+    getSharedPreferences("history", 0).edit().putString(d.getAddress(), System.currentTimeMillis() + "\t" + label(d).replace('\t', ' ') + "\t" + (r == null ? "" : r + " dBm")).apply();
   }
+  String[] parts(Object v) {
+    String[] x = String.valueOf(v).split("\t", -1); if (x.length < 3) return null;
+    try { Long.parseLong(x[0]); } catch (NumberFormatException e) { return null; }
+    return x;
+  }
+  long when(Object v) { String[] x = parts(v); return x == null ? 0 : Long.parseLong(x[0]); }
   void trim() {
     android.content.SharedPreferences p = getSharedPreferences("history", 0);
     List<Map.Entry<String, ?>> all = new ArrayList<>(p.getAll().entrySet()); if (all.size() <= 500) return;
-    all.sort((x, y) -> Long.compare(Long.parseLong(String.valueOf(y.getValue()).split("\t")[0]), Long.parseLong(String.valueOf(x.getValue()).split("\t")[0])));
+    all.sort((x, y) -> Long.compare(when(y.getValue()), when(x.getValue())));
     android.content.SharedPreferences.Editor e = p.edit();
     for (Map.Entry<String, ?> x : all.subList(500, all.size())) e.remove(x.getKey());
     e.apply();
@@ -137,7 +149,7 @@ public class MainActivity extends Activity {
     trim();
     List<String[]> all = new ArrayList<>();
     for (Map.Entry<String, ?> e : getSharedPreferences("history", 0).getAll().entrySet()) {
-      String[] x = String.valueOf(e.getValue()).split("\t", -1); all.add(new String[]{x[0], x[1] + "\n" + e.getKey() + " " + x[2]}); }
+      String[] x = parts(e.getValue()); if (x == null) continue; all.add(new String[]{x[0], x[1] + "\n" + e.getKey() + " " + x[2]}); }
     all.sort((x, y) -> Long.compare(Long.parseLong(y[0]), Long.parseLong(x[0])));
     String[] m = new String[all.size()];
     for (int i = 0; i < m.length; i++) m[i] = all.get(i)[1] + "\n" + android.text.format.DateFormat.format("dd/MM HH:mm", Long.parseLong(all.get(i)[0]));
@@ -152,7 +164,7 @@ public class MainActivity extends Activity {
   void export(boolean json) {
     StringBuilder csv = new StringBuilder("time,name,address,rssi\n"); org.json.JSONArray list = new org.json.JSONArray();
     for (Map.Entry<String, ?> e : getSharedPreferences("history", 0).getAll().entrySet()) {
-      String[] x = String.valueOf(e.getValue()).split("\t", -1);
+      String[] x = parts(e.getValue()); if (x == null) continue;
       String time = android.text.format.DateFormat.format("yyyy-MM-dd HH:mm:ss", Long.parseLong(x[0])).toString();
       csv.append(cell(time)).append(',').append(cell(x[1])).append(',').append(cell(e.getKey())).append(',').append(cell(x[2])).append('\n');
       try { list.put(new org.json.JSONObject().put("time", time).put("name", x[1]).put("address", e.getKey()).put("rssi", x[2])); } catch (org.json.JSONException ignored) { }
