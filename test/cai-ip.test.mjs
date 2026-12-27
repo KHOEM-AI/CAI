@@ -549,3 +549,37 @@ test("closing while the GPS map library loads creates no map", async () => {
   win.L = m.L; script(p).onload(); await loaded();
   assert.equal(m.made, 0);
 });
+
+const BACK = "ត្រឡប់ទៅ GPS";
+
+test("the GPS-only map has a reset button that returns to the latest position", async () => {
+  const m = mapping(), p = phone({ window: { L: m.L } });
+  p.search(""); await p.reply(nowhere);
+  assert.equal(p.button(BACK).hidden, true);
+  p.button(GET).onclick(); p.fix(); await loaded();
+  p.button(UPDATE).onclick(); p.fix(11.7);
+  assert.equal(p.button(BACK).hidden, false);
+  m.views.length = 0;
+  p.button(BACK).onclick();
+  assert.deepEqual(m.views, [[11.7, 104.9]]);
+});
+
+test("reset shows both positions when IP and GPS are known", async () => {
+  const m = mapping(), fits = [];
+  const make = m.L.map;
+  m.L.map = () => Object.assign(make(), { fitBounds: (b) => fits.push(JSON.parse(JSON.stringify(b))) });
+  const p = phone({ window: { L: m.L } }); await p.look();
+  p.button(GET).onclick(); p.fix();
+  fits.length = 0;
+  p.button("ត្រឡប់ទៅ Pin").onclick();
+  assert.deepEqual(fits, [[[11.5, 104.9], [11.6, 104.9]]]);
+  assert.equal(p.button(BACK).hidden, true);
+});
+
+test("the IP map still works when GPS is denied", async () => {
+  const m = mapping(), p = phone({ window: { L: m.L } }); await p.look();
+  p.button(GET).onclick(); p.asked[0].no({ code: 1 });
+  assert.equal(m.pins, 1);
+  p.button("ត្រឡប់ទៅ Pin").onclick();
+  assert.deepEqual(m.views.at(-1), [11.5, 104.9]);
+});
