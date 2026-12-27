@@ -81,7 +81,7 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Noto
 b.l{font-size:22px}b.l i{color:var(--g);font-style:normal}.mu{color:var(--mu);font-size:13px}
 button{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--g);background:none;color:var(--g);margin-top:10px;margin-right:8px}
 button.danger{border-color:var(--r);color:var(--r)}button[disabled]{opacity:.5}</style></head><body>
-<b class="l">KHOEM<i>-AI</i></b><h3 id="t"></h3><div id="w" class="mu"></div><span id="who" hidden>__NAME__</span><span id="min" hidden>__MIN__</span><span id="gr" hidden>__GR__</span>
+<b class="l">KHOEM<i>-AI</i></b><h3 id="t"></h3><div id="w" class="mu"></div><span id="who" hidden>__NAME__</span><span id="min" hidden>__MIN__</span><span id="gr" hidden>__GR__</span><span id="kb" hidden>__KB__</span>
 <div><button id="b2"></button><button class="danger" id="b3"></button></div>
 <div id="w2" class="mu" style="margin-top:10px;color:var(--r)"></div><div id="s" class="mu" style="margin-top:10px"></div><div class="mu" id="n" style="margin-top:14px"></div><script>
 var L=/^km/.test(navigator.language)?"km":/^zh/.test(navigator.language)?"zh":"en";
@@ -94,7 +94,10 @@ T.t=[A.en.t,A.zh.t].join(" · ");
 var $=function(i){return document.getElementById(i)},tok=location.pathname.split("/")[2],watch=null,lastT=0;
 document.title="KHOEM-AI · "+T.t;$("t").textContent=T.t;$("w").textContent=["en","zh"].map(function(l){var m=$("min").textContent;return A[l].who.split("{n}").join($("who").textContent)+" "+(m==="30"?A[l].dur30:m==="60"?A[l].dur60:A[l].dur0)}).join(NL+NL);$("n").textContent=T.n+" "+T.next;
 $("b2").textContent=T.live;$("b3").textContent=T.no;
-function post(b){return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+var SK="rqk:"+tok,isB=0,AGM={en:"This link was already used on another device. Ask the sender for a new link.",km:"តំណនេះត្រូវបានប្រើលើឧបករណ៍មួយទៀតរួចហើយ។ សូមសុំតំណថ្មីពីអ្នកផ្ញើ។",zh:"此链接已在另一台设备上使用。请向发送者索取新链接。"};
+function sec(){try{var s=localStorage.getItem(SK);if(!s){var a=new Uint8Array(16);crypto.getRandomValues(a);s="";for(var i=0;i<a.length;i++)s+=("0"+a[i].toString(16)).slice(-2);localStorage.setItem(SK,s)}return s}catch(e){return ""}}
+function bound(){isB=1;try{stopW()}catch(e){}clearTimeout(wt);$("w").textContent=AGM[L];$("b2").style.display="none";$("b3").style.display="none";$("s").textContent=""}
+function post(b){b.sec=sec();return fetch("/rq/"+tok+"/consent",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){if(!r.ok){if(r.status===403)bound();throw 0}return r.json()})}
 var rqUA=navigator.userAgent,rqDV=/iPhone|iPad|iPod/.test(rqUA)||(/Macintosh/.test(rqUA)&&navigator.maxTouchPoints>1)?"iOS":/Android/.test(rqUA)?"Android":"Other";function pt(p){return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,dev:rqDV}}
 var wl=null;function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){wl=l}).catch(function(){})}catch(e){}}
 function beat(){if(watch==null||!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(function(p){lastT=Date.now();post(pt(p)).then(function(){got=true;lastFault=0;$("s").textContent=T.live_on+" · "+new Date().toLocaleTimeString()}).catch(function(){})},function(){},{enableHighAccuracy:true,maximumAge:15000,timeout:20000})}
@@ -105,10 +108,10 @@ function fault(c){if(lastFault===c)return;lastFault=c;post({fault:c}).catch(func
 addEventListener("pagehide",function(){if(watch!=null){try{fetch("/rq/"+tok+"/consent",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify({fault:5})})}catch(e){}}});
 function hint(c){$("s").textContent=(c===1?T.d1:c===2?T.d2:T.d3)+NL+NL+T.ios}
 var key="rq:"+tok;function mem(on){try{if(on)localStorage.setItem(key,"1");else localStorage.removeItem(key)}catch(e){}}
-var wt=null;function chk(){clearTimeout(wt);fetch("/rq/"+tok,{cache:"no-store"}).then(function(r){if(r.status===410||r.status===404){stopW();$("s").textContent=T.end}else{$("s").textContent=T.wait;wt=setTimeout(beat,10000)}}).catch(function(){$("s").textContent=T.wait;wt=setTimeout(chk,10000)})}
+var wt=null;function chk(){clearTimeout(wt);if(isB)return;fetch("/rq/"+tok,{cache:"no-store"}).then(function(r){if(r.status===410||r.status===404){stopW();$("s").textContent=T.end}else{$("s").textContent=T.wait;wt=setTimeout(beat,10000)}}).catch(function(){$("s").textContent=T.wait;wt=setTimeout(chk,10000)})}
 addEventListener("online",function(){if(watch!=null)beat()});
 function stopW(){if(watch!=null)navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(tm);try{wl&&wl.release()}catch(e){}$("b2").textContent=T.live;$("b3").disabled=false}
-function startW(){
+function startW(){if(isB)return;
  if(!navigator.geolocation||!window.isSecureContext){$("s").textContent=T.nogeo;fault(4);return}
  mem(1);$("b3").disabled=true;wake();got=false;$("s").textContent=T.wait;$("b2").textContent=T.stop;
  tm=setTimeout(function(){if(!got){hint(3);fault(3)}},25000);
@@ -116,7 +119,7 @@ function startW(){
 $("b2").onclick=function(){if(watch!=null){mem(0);try{localStorage.setItem("rqs:"+tok,"1")}catch(e){}stopW();post({fault:6}).catch(function(){});$("s").textContent=""}else{try{localStorage.removeItem("rqs:"+tok)}catch(e){}startW()}};
 var AG={en:"Already allowed. Sharing resumes by itself while this page is open.",zh:"你已同意。此页面打开时将自动继续分享。"},stp=false;try{stp=!!localStorage.getItem("rqs:"+tok)}catch(e){}
 var own=false;try{own=!!localStorage.getItem(key)}catch(e){}
-if($("gr").textContent==="1"&&own){$("b3").style.display="none";$("w").textContent=[AG.en,AG.zh].join(NL)+NL+NL+$("w").textContent;if(!stp)startW()}
+if($("gr").textContent==="1"&&own){$("b3").style.display="none";$("w").textContent=[AG.en,AG.zh].join(NL)+NL+NL+$("w").textContent;if(!stp)startW()}else if($("kb").textContent==="1"){bound()}
 try{if(localStorage.getItem(key)&&navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:"geolocation"}).then(function(q){if(q.state==="granted"&&watch==null)startW()}).catch(function(){})}catch(e){}
 $("b3").onclick=function(){post({decline:true}).then(function(){$("s").textContent=T.declined;$("b2").disabled=true;$("b3").disabled=true}).catch(function(){})};
 </script></body></html>`;
@@ -388,11 +391,13 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       const alive = !!r && liveReq(r);
       if (!rqm[2]) {
         res.writeHead(alive ? 200 : r ? 410 : 404, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "DENY", "Content-Security-Policy": RQ_CSP, "Permissions-Policy": "geolocation=(self), camera=(), microphone=(), payment=(), usb=()", "Cross-Origin-Opener-Policy": "same-origin" });
-        return res.end(alive ? REQUEST_PAGE.replace(/__GR__/g, () => (r.state === "granted" ? "1" : "0")).replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.minutes !== undefined ? (r.minutes >= 45 ? "60" : r.minutes > 0 ? "30" : "0") : r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
+        return res.end(alive ? REQUEST_PAGE.replace(/__KB__/g, () => (r.kh ? "1" : "0")).replace(/__GR__/g, () => (r.state === "granted" ? "1" : "0")).replace(/__NAME__/g, () => escHtml(r.fromName || "KHOEM-AI")).replace(/__MIN__/g, () => (r.minutes !== undefined ? (r.minutes >= 45 ? "60" : r.minutes > 0 ? "30" : "0") : r.until ? (Math.round((r.until - r.created) / 60000) >= 45 ? "60" : "30") : "0")) : "<!doctype html><meta charset=utf-8><title>KHOEM-AI</title><p>Request expired · សំណើផុតកំណត់ · 请求已失效");
       }
       if (!r) throw err(404, "not_found");
       if (!alive) throw err(410, "gone");
       const b = await body(req);
+      const sec = typeof b.sec === "string" && /^[\w-]{22,64}$/.test(b.sec) ? sha(b.sec) : "";
+      if (r.kh && r.kh !== sec) throw err(403, "bound");
       if (b.decline === true) {
         if (r.state !== "pending") throw err(409, "answered");
         r.state = "declined"; r.ended = Date.now(); save();
@@ -409,7 +414,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
       r.loc = { lat: la, lon: lo, acc: num(b.acc, 0, 1e6) ?? 0, t: Date.now() };
       if (["iOS", "Android", "Other"].includes(b.dev)) r.dev = b.dev;
       if (!r.granted && r.minutes) r.until = Date.now() + r.minutes * 60000;
-      r.state = "granted"; r.granted ||= Date.now();
+      r.state = "granted"; r.granted ||= Date.now(); if (sec && !r.kh) r.kh = sec;
       save();
       return send(res, 200, { ok: true });
     }
