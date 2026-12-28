@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">KHOEM-AI Share</string>
+  <string name="app_name">KHOEM-AI</string>
   <string name="paste_hint">បិទភ្ជាប់តំណដែលអ្នកបានទទួល</string>
   <string name="next">បន្ត</string>
   <string name="bad_link">តំណនេះមិនត្រឹមត្រូវទេ។</string>

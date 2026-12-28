@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">KHOEM-AI Share</string>
+  <string name="app_name">KHOEM-AI</string>
   <string name="paste_hint">Paste the link you received</string>
   <string name="next">Continue</string>
   <string name="bad_link">This link is not valid.</string>

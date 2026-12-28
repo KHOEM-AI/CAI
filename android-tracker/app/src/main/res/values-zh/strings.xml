@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name">KHOEM-AI Share</string>
+  <string name="app_name">KHOEM-AI</string>
   <string name="paste_hint">粘贴你收到的链接</string>
   <string name="next">继续</string>
   <string name="bad_link">链接无效。</string>
