@@ -183,8 +183,8 @@ const CAI_TH=60;let cfg=Object.assign({th:CAI_TH,agg:'sum',rs:8,light:0,dd:1,sg:
 const say=(t,k)=>{const e=$('#st');e.textContent=t;e.className=k||''},toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)};
 const load=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('ទាញមិនបាន'));document.head.appendChild(s)});
 async function getModel(){if(model)return model;say('កំពុងទាញម៉ូដែល (ត្រូវអ៊ីនធឺណិតលើកដំបូង)…');
- await load('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await load('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
- model=await cocoSsd.load({base:'lite_mobilenet_v2'});return model}
+ const L2=async(a,b)=>{try{await load(a)}catch(e){await load(b)}};await L2('vendor/jsdelivr/@tensorflow/tfjs@4.22.0/dist/tf.min.js','https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');await L2('vendor/jsdelivr/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js','https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+ try{model=await cocoSsd.load({modelUrl:'vendor/coco/model.json'})}catch(e){model=await cocoSsd.load({base:'lite_mobilenet_v2'})}return model}
 let mapOn=0,place='',cap={scans:false,scan:false};
 const cn=s=>s.runs[s.cur].counts;
 function busy(on,done){document.body.classList.toggle('busy',!!on);const b=$('#sc');b.classList.toggle('busy',!!on);b.classList.toggle('done',!!done);b.innerHTML=on?'<svg aria-hidden="true"><use href="#i-loading"/></svg>':done?'<svg aria-hidden="true"><use href="#i-check"/></svg>':'<svg aria-hidden="true"><use href="#i-plus"/></svg>';if(done)setTimeout(()=>{b.classList.remove('done');b.innerHTML='<svg aria-hidden="true"><use href="#i-plus"/></svg>'},2500)}
