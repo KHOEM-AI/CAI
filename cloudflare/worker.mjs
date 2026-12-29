@@ -1,35 +1,60 @@
-// CAI share server លើ Cloudflare Workers៖ កូដ server ដដែល + Durable Object មួយសម្រាប់ទិន្នន័យ
+// CAI share server លើ Cloudflare Workers៖ កូដ server ដដែល + Durable Object មួយ
 import { DurableObject } from "cloudflare:workers";
 import { handleAsNodeRequest } from "cloudflare:node";
+import { timingSafeEqual, createHash } from "node:crypto";
 import { makeServer } from "../src/share-server.mjs";
+import { rowStore } from "./store.mjs";
 
 const PORT = 5181;
-const PART = 400000; // ជួរ SQLite មួយមានកម្រិត 2 MB
+const EVERY = 10 * 60e3;
+const hash = (s) => createHash("sha256").update(String(s)).digest();
+const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export class Share extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    const sql = ctx.storage.sql;
-    sql.exec("CREATE TABLE IF NOT EXISTS db (i INTEGER PRIMARY KEY, t TEXT NOT NULL)");
-    const store = {
-      load: () => sql.exec("SELECT t FROM db ORDER BY i").toArray().map((r) => r.t).join(""),
-      save: (text) => ctx.storage.transactionSync(() => {
-        sql.exec("DELETE FROM db");
-        for (let i = 0; i * PART < text.length; i++) sql.exec("INSERT INTO db (i, t) VALUES (?, ?)", i, text.slice(i * PART, (i + 1) * PART));
-      }),
-    };
-    const app = makeServer({ store });
-    app.server.listen(PORT);
-    this.flush = app.flush;
-    this.sweep = app.sweep;
-    this.swept = 0;
+    this.store = rowStore(ctx.storage.sql, (fn) => ctx.storage.transactionSync(fn));
+    this.app = null;
+  }
+
+  start() {
+    if (!this.app) { const store = this.store; this.app = makeServer({ store }); this.app.server.listen(PORT); }
+    return this.app;
+  }
+
+  // ផ្ទេរទិន្នន័យចាស់៖ ត្រូវមាន IMPORT_KEY; បើ database មិនទទេ ត្រូវស្នើជំនួសដោយច្បាស់
+  async importData(request) {
+    const want = this.env.IMPORT_KEY;
+    if (!want || !timingSafeEqual(hash(request.headers.get("x-import-key") || ""), hash(want))) return json({ error: "not_found" }, 404);
+    const used = Object.keys(this.store.counts()).length; // អានជួរចាស់ ដើម្បីឱ្យ save() លុបបានត្រឹមត្រូវ
+    if (used && request.headers.get("x-import-replace") !== "yes") return json({ error: "not_empty" }, 409);
+    let data;
+    try { data = await request.json(); } catch { return json({ error: "bad_body" }, 400); }
+    if (!data || typeof data !== "object" || Array.isArray(data) || Object.values(data).some((v) => !v || typeof v !== "object" || Array.isArray(v))) return json({ error: "bad_body" }, 400);
+    this.store.save(JSON.stringify(data));
+    if (this.app) { this.app.server.close(); this.app = null; } // ផ្ទុកទិន្នន័យថ្មីនៅសំណើបន្ទាប់
+    return json({ counts: this.store.counts() });
   }
 
   async fetch(request) {
-    if (Date.now() - this.swept > 10 * 60e3) { this.swept = Date.now(); this.sweep(); }
-    const res = await handleAsNodeRequest(PORT, request);
-    this.flush();
-    return res;
+    try {
+      if (request.method === "POST" && new URL(request.url).pathname === "/admin/import") return await this.importData(request);
+      const app = this.start();
+      if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
+      const res = await handleAsNodeRequest(PORT, request);
+      app.flush();
+      return res;
+    } catch (e) {
+      console.error("[CAI] request failed:", e?.message || e);
+      return json({ error: "unavailable" }, 503);
+    }
+  }
+
+  // ការងារផ្ទៃខាងក្រោយ៖ បញ្ចប់ការចែករំលែកដែលផុតកំណត់
+  async alarm() {
+    try { const app = this.start(); app.sweep(); app.flush(); }
+    catch (e) { console.error("[CAI] sweep failed:", e?.message || e); }
+    finally { await this.ctx.storage.setAlarm(Date.now() + EVERY); }
   }
 }
 
