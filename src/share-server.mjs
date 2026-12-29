@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const DAY = 864e5;
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+const HERE = import.meta.url ? path.dirname(fileURLToPath(import.meta.url)) : "/";
 const sha = (s) => crypto.createHash("sha256").update(String(s)).digest("hex");
 const b64 = (s) => Buffer.from(s, "base64url");
 const num = (v, lo, hi) => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
@@ -145,7 +145,7 @@ export function clientIp(headers, remote) {
   }
   return r || "unknown";
 }
-export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = {}) {
+export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile, store } = {}) {
   const home = os.homedir();
   dbFile ||= path.join(home, ".cai-share.json");
   pageFile ||= path.join(HERE, "cai-scan.html");
@@ -160,7 +160,10 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
 
   let db = { sessions: {}, shares: {}, devices: {}, loc: {}, blocks: {}, devkeys: {}, links: {}, scans: {}, hist: {}, hset: {}, requests: {} };
   let restored = false;
-  {
+  if (store) { // Cloudflare Workers
+    const t = store.load();
+    if (t) Object.assign(db, JSON.parse(t));
+  } else {
     const readJson = (f) => { const j = JSON.parse(fs.readFileSync(f, "utf8")); if (!j || typeof j !== "object" || Array.isArray(j)) throw new Error("wrong shape"); return j; };
     let loaded = null;
     try { loaded = readJson(dbFile); } catch (e) {
@@ -206,6 +209,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   };
   const flush = () => {
     if (!dirty) return true;
+    if (store) { const t = JSON.stringify(db); store.save(t); dbBytes = t.length; dirty = false; return true; }
     const tmp = dbFile + ".tmp";
     try {
       const txt = JSON.stringify(db);
@@ -749,7 +753,7 @@ export function makeServer({ dbFile, clientId, verify, pageFile, tunnelFile } = 
   });
   server.headersTimeout = 15000;
   server.requestTimeout = 20000;
-  server.maxConnections = 300;
+  try { server.maxConnections = 300; } catch {} // Workers: read-only
   return { server, flush, sweep, clientId };
 }
 

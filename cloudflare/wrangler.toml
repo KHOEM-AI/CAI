@@ -1,0 +1,11 @@
+name = "cai-share"
+main = "worker.mjs"
+compatibility_date = "2026-09-01"
+
+[[durable_objects.bindings]]
+name = "SHARE"
+class_name = "Share"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Share"]
