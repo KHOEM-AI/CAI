@@ -10,6 +10,7 @@ const EVERY = 10 * 60e3;
 const hash = (s) => createHash("sha256").update(String(s)).digest();
 const json = (body, status = 200) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
+let nextPort = PORT;
 export class Share extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -18,7 +19,7 @@ export class Share extends DurableObject {
   }
 
   start() {
-    if (!this.app) { const store = this.store; this.app = makeServer({ store }); this.app.server.listen(PORT); }
+    if (!this.app) { const store = this.store; this.app = makeServer({ store }); this.port = nextPort++; this.app.server.listen(this.port); }
     return this.app;
   }
 
@@ -41,7 +42,7 @@ export class Share extends DurableObject {
       if (request.method === "POST" && new URL(request.url).pathname === "/admin/import") return await this.importData(request);
       const app = this.start();
       if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
-      const res = await handleAsNodeRequest(PORT, request);
+      const res = await handleAsNodeRequest(this.port, request);
       app.flush();
       return res;
     } catch (e) {
