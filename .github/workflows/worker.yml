@@ -6,10 +6,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: node --test test/worker-store.test.mjs
+      - run: bash cloudflare/e2e.sh
       - uses: cloudflare/wrangler-action@v3
+        env:
+          IMPORT_KEY: ${{ secrets.IMPORT_KEY }}
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4.170.0"
           workingDirectory: cloudflare
           command: deploy --var GOOGLE_CLIENT_ID:${{ vars.GOOGLE_CLIENT_ID }} --var CAI_CORS_ORIGINS:https://khoem-ai.github.io
+          secrets: |
+            IMPORT_KEY
