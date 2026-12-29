@@ -444,7 +444,7 @@ $('#gmap').onclick=()=>{if(!anyg())return toast('មិនទាន់មាន�
 $('#gplace').onclick=async()=>{const g=anyg();if(!g)return toast('មិនទាន់មានទីតាំង');let r=null;try{r=await CaiGeo.lookup(g.lat,g.lon,g.acc,async n=>{const x=await fetch('geo/'+n+'.json');if(!x.ok)throw 0;return x.json()})}catch(e){toast('ផ្ទុកទិន្នន័យព្រំដែនមិនបាន')}if(r&&r.status==='approx')try{const k=(await(await fetch('geo/names-km.json')).json())[r.code]||[];r={...r,commune:k[0]?k[0]+' ('+r.commune+')':r.commune,district:k[1]?k[1]+' ('+r.district+')':r.district,province:k[2]?k[2]+' ('+r.province+')':r.province}}catch(e){}window.__placeAt=g.lat+','+g.lon;place=geoHtml(g,r);renderGps()};
 document.body.classList.toggle('light',!!cfg.light);function fit(){document.documentElement.style.zoom=Math.min(3,Math.max(1,innerWidth/520))}rp();probe();addEventListener('resize',fit);fit();if(self!==top)$('#back').hidden=true;else $('#back').onclick=()=>{location.href='cai-scan.html'};
 </script><!--share-js--><script>(function(){
-const A0=window.CAI_SHARE_API||'http://'+(location.hostname||'localhost')+':5181',api=()=>String(ls.get('cai:shareapi','')||A0).replace(/\/+$/,'');
+const A0='https://cai-share.khoemaikhoemai.workers.dev',api=()=>A0;
 const ER={bad_email:'អ៊ីមែលមិនត្រឹមត្រូវ',self:'មិនអាចចែករំលែកទៅខ្លួនឯងបានទេ',exists:'មានសំណើនេះរួចហើយ',too_many:'ច្រើនពេក សូមបិទខ្លះសិន',not_found:'រកមិនឃើញ',rate:'ញឹកពេក សូមរង់ចាំបន្តិច',unauthorized:'សូមចូលម្តងទៀត',forbidden:'មិនអនុញ្ញាត',bad_token:'ចូលមិនបាន (Google មិនទទួលស្គាល់)',no_client_id:'server មិនទាន់មាន Google Client ID'};
 const er=e=>ER[e.message]||e.message||'error',DUR={30:'កន្លះម៉ោង',60:'១ ម៉ោង',0:'24/7'};
 let tok=ls.get('cai:sharetok','')||'',me=null,watch=null,pos=null,lastPush=0,sel=null,gsi=false,wl=null,S={out:[],in:[]},D=[],B=[];
@@ -498,9 +498,9 @@ async function push(force){if(!tok||!pos||(!force&&Date.now()-lastPush<10000))re
  try{if(S.out.some(s=>s.state==='active'))await call('/loc',pos);if(track)await call('/device',Object.assign({id:devId,name:devName,kind:mob?'phone':'laptop'},pos))}catch(e){}}
 async function refresh(){if(!tok)return;
  try{const[a,b,c]=await Promise.all([call('/shares'),call('/devices'),call('/blocks')]);S=a;D=b.devices;B=c.blocks;if(track&&!D.some(x=>x.id===devId)){try{await call('/device',{id:devId,name:devName,kind:mob?'phone':'laptop'});D=(await call('/devices')).devices}catch(e2){}}render();wantWatch();push(true);if(!document.hidden&&window._stTok!==tok){window._stTok=tok;stSend('open')}}catch(e){if(view==='share')toast(er(e))}}
-window.shareOpen=async()=>{$('#sh-api').placeholder=A0;$('#sh-api').value=ls.get('cai:shareapi','')||'';$('#sh-dn').value=devName;$('#sh-awake').checked=awake;
+window.shareOpen=async()=>{$('#sh-api').placeholder=A0;$('#sh-api').value=A0;$('#sh-api').readOnly=true;$('#sh-dn').value=devName;$('#sh-awake').checked=awake;
  if(tok&&!me){try{me=await call('/me')}catch(e){}}paint();if(me)refresh();else initLogin()};
-on('#sh-apisave',()=>{const v=$('#sh-api').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('Server URL ត្រូវចាប់ផ្តើមដោយ http:// ឬ https://');ls.set('cai:shareapi',v);initLogin()});
+on('#sh-apisave',()=>toast('CAI Share ប្រើ Worker ដោយស្វ័យប្រវត្តិ'));
 on('#sh-logout',async()=>{try{await call('/auth/logout',{})}catch(e){}tok='';me=null;S={out:[],in:[]};ls.set('cai:sharetok','');stopWatch();paint();if(window.google&&google.accounts)google.accounts.id.disableAutoSelect();initLogin()});
 on('#sh-send',async()=>{const to=$('#sh-to').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to))return toast('អ៊ីមែលមិនត្រឹមត្រូវ');
  try{await call('/share',{to,minutes:+$('#sh-min').value,mutual:!!$('#sh-mutual').checked});$('#sh-to').value='';toast('បានផ្ញើសំណើ · រង់ចាំគេយល់ព្រម');refresh()}catch(e){toast(er(e))}});

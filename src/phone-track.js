@@ -2,7 +2,8 @@
   if (window.__phTrack) return; window.__phTrack = 1;
   const CO = [["កម្ពុជា","855",8,9],["中国 · ចិន","86",11,11],["USA / Canada","1",10,10],["UK","44",10,10],["ไทย · ថៃ","66",9,9],["Việt Nam","84",9,10],["ລາວ · ឡាវ","856",8,10],["日本 · ជប៉ុន","81",9,10],["한국 · កូរ៉េ","82",9,10],["Singapore","65",8,8],["Malaysia","60",9,10],["Indonesia","62",9,12],["France","33",9,9],["Deutschland","49",10,11],["Australia","61",9,9],["India","91",10,10]];
   const ls = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
-  const api = () => String(ls("cai:shareapi") || window.CAI_SHARE_API || "http://" + (location.hostname || "localhost") + ":5181").replace(/\/+$/, "");
+  const SHARE_API = "https://cai-share.khoemaikhoemai.workers.dev";
+  const api = () => SHARE_API;
   const tk = () => ls("cai:sharetok") || "";
   const h = (t, a, ...k) => { const e = document.createElement(t); a = a || {}; if (a.style) { e.style.cssText = a.style; delete a.style; } Object.assign(e, a); k.forEach(x => e.append(x)); return e; };
   const fmt = t => new Date(t).toLocaleString();
@@ -37,7 +38,8 @@
   const lblIn = h("input", { type: "text", maxLength: 40, placeholder: "ស្លាក (ឧ. ម៉ាក់ ឬមិត្ត) · មិនបាច់ដាក់លេខ", style: "flex:1;min-width:140px;padding:8px" });
   const bLink = h("button", { textContent: "🔗 បង្កើតតំណ (គ្មានលេខ)" });
   const base = h("input", { type: "text", placeholder: "អាសយដ្ឋានសាធារណៈ (tunnel) សម្រាប់តំណ", style: "width:100%;margin-top:6px;padding:8px" });
-  base.value = ls("cai:rqbase") || "";
+  base.value = "https://cai-share.khoemaikhoemai.workers.dev";
+  base.readOnly = true;
   (async () => { try { if (!tk()) return; const j = await call("/tunnel"); if (j && j.url && (!base.value.trim() || /trycloudflare\.com/.test(base.value))) base.value = j.url; } catch (e) {} })();
   const out = h("input", { type: "text", readOnly: true, style: "width:100%;margin-top:6px;padding:8px" });
   const bCopy = h("button", { textContent: "ចម្លង/ចែក" });

@@ -25,6 +25,12 @@
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
+        <data android:scheme="https" android:host="cai-share.khoemaikhoemai.workers.dev" android:pathPrefix="/rq/"/>
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <category android:name="android.intent.category.BROWSABLE"/>
         <data android:scheme="https" android:host="khoem-ai.github.io" android:pathPrefix="/go/"/>
       </intent-filter>
     </activity>
