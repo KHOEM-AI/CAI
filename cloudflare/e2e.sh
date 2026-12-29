@@ -9,7 +9,7 @@ trap 'kill ${P:-0} 2>/dev/null || true; rm -rf "$S" worker.tmp.mjs tmp.toml .wra
 # Google login ក្លែងសម្រាប់ test តែប៉ុណ្ណោះ មិនដែល deploy
 sed 's|makeServer({ store })|makeServer({ store, verify: async () => ({ email: "a@b.co", name: "A" }) })|' worker.mjs > worker.tmp.mjs
 sed 's|main = "worker.mjs"|main = "worker.tmp.mjs"|' wrangler.toml > tmp.toml
-start(){ $W dev -c tmp.toml --local --port 8798 --persist-to "$S" --var GOOGLE_CLIENT_ID:x --var IMPORT_KEY:k1 >"$S/log" 2>&1 & P=$!; for i in $(seq 60); do curl -sf -m 2 $H/health >/dev/null && return; sleep 1; done; cat "$S/log"; exit 1; }
+start(){ $W dev -c tmp.toml --local --port 8798 --persist-to "$S" --var GOOGLE_CLIENT_ID:x --var IMPORT_KEY:k1 >"$S/log" 2>&1 & P=$!; for i in $(seq 60); do c=$(curl -s -m 5 -o /dev/null -w '%{http_code}' $H/health || true); [ "$c" = 200 ] && return; [ "$c" = 000 ] || { echo "✘ first request: $c"; break; }; sleep 1; done; cat "$S/log"; exit 1; }
 code(){ curl -s -m 10 -o /dev/null -w '%{http_code}' "$@"; }
 is(){ [ "$2" = "$3" ] && echo "✔ $1" || { echo "✘ $1: $2 ≠ $3"; exit 1; }; }
 field(){ node -e 'console.log(JSON.parse(require("fs").readFileSync(0,"utf8"))[process.argv[1]])' "$1"; }

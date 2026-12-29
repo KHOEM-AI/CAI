@@ -15,10 +15,16 @@ export class Share extends DurableObject {
     super(ctx, env);
     this.store = rowStore(ctx.storage.sql, (fn) => ctx.storage.transactionSync(fn));
     this.app = null;
+    this.ready = null;
   }
 
   start() {
-    if (!this.app) { const store = this.store; this.app = makeServer({ store }); this.app.server.listen(PORT); }
+    if (!this.app) {
+      const store = this.store, app = makeServer({ store });
+      // រង់ចាំ server ចុះឈ្មោះរួច មុនបញ្ជូនសំណើទី១ (មិនឱ្យរង់ចាំលើស ១ វិនាទី)
+      this.ready = new Promise((ok) => { app.server.listen(PORT, ok); setTimeout(ok, 1000); });
+      this.app = app;
+    }
     return this.app;
   }
 
@@ -40,13 +46,20 @@ export class Share extends DurableObject {
     try {
       if (request.method === "POST" && new URL(request.url).pathname === "/admin/import") return await this.importData(request);
       const app = this.start();
+      await this.ready;
       if ((await this.ctx.storage.getAlarm()) === null) await this.ctx.storage.setAlarm(Date.now() + EVERY);
-      const res = await handleAsNodeRequest(PORT, request);
+      const spare = request.clone();
+      let res;
+      try { res = await handleAsNodeRequest(PORT, request); }
+      catch (e) { console.error("[CAI] retrying:", e?.message || e); await new Promise((ok) => setTimeout(ok, 200)); res = await handleAsNodeRequest(PORT, spare); }
       app.flush();
       return res;
     } catch (e) {
       console.error("[CAI] request failed:", e?.message || e);
-      return json({ error: "unavailable" }, 503);
+      const res = json({ error: "unavailable" }, 503), o = request.headers.get("origin");
+      // ដាក់ CORS ដើម្បីឱ្យទំព័រអានកំហុសបាន មិនមែនឃើញត្រឹម "Failed to fetch"
+      if (o && String(this.env.CAI_CORS_ORIGINS || "").split(/[\s,]+/).includes(o)) { res.headers.set("Access-Control-Allow-Origin", o); res.headers.set("Vary", "Origin"); }
+      return res;
     }
   }
 
